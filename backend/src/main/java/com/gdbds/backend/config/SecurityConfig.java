@@ -15,6 +15,8 @@ import com.gdbds.backend.security.JwtAccessDeniedHandler;
 import com.gdbds.backend.security.JwtAuthenticationEntryPoint;
 import com.gdbds.backend.security.JwtAuthenticationFilter;
 
+import org.springframework.security.config.Customizer;
+
 
 @Configuration
 public class SecurityConfig {
@@ -74,6 +76,9 @@ public class SecurityConfig {
                 // API SỬ DỤNG JWT
                 // =================================================
 
+.cors(
+        Customizer.withDefaults()
+)
                 .csrf(
                         AbstractHttpConfigurer::disable
                 )
