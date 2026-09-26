@@ -1,0 +1,2389 @@
+/* =========================================================
+   AGENT CONSIGNMENT PAGE
+   GDBDS - Agent Workspace
+========================================================= */
+
+.agent-consignment-page {
+  --ac-blue: #2563eb;
+  --ac-blue-dark: #1d4ed8;
+  --ac-blue-light: #eff6ff;
+
+  --ac-navy: #0f172a;
+  --ac-text: #334155;
+  --ac-muted: #64748b;
+  --ac-light: #94a3b8;
+
+  --ac-border: #e2e8f0;
+  --ac-border-soft: #edf2f7;
+
+  --ac-bg: #f6f8fc;
+  --ac-card: #ffffff;
+
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 24px;
+
+  color: var(--ac-navy);
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.agent-consignment-heading {
+  position: relative;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 28px;
+
+  padding: 29px 30px;
+
+  border:
+    1px solid
+    #dce6f3;
+
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #f7faff 55%,
+      #eef5ff 100%
+    );
+
+  box-shadow:
+    0 12px 35px
+    rgba(
+      15,
+      23,
+      42,
+      0.055
+    );
+}
+
+
+.agent-consignment-heading::before {
+  content: "";
+
+  position: absolute;
+
+  width: 240px;
+  height: 240px;
+
+  top: -150px;
+  right: 110px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(
+      37,
+      99,
+      235,
+      0.07
+    );
+
+  pointer-events: none;
+}
+
+
+.agent-consignment-heading::after {
+  content: "";
+
+  position: absolute;
+
+  width: 120px;
+  height: 120px;
+
+  right: -45px;
+  bottom: -70px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(
+      37,
+      99,
+      235,
+      0.06
+    );
+
+  pointer-events: none;
+}
+
+
+.agent-consignment-heading > div {
+  position: relative;
+
+  z-index: 2;
+}
+
+
+.agent-consignment-heading > div > span {
+  display: inline-flex;
+  align-items: center;
+
+  margin-bottom: 9px;
+
+  padding: 5px 9px;
+
+  border:
+    1px solid #dbeafe;
+
+  border-radius: 999px;
+
+  background: #eff6ff;
+
+  color: var(--ac-blue);
+
+  font-size: 10px;
+  font-weight: 850;
+
+  letter-spacing: 0.13em;
+}
+
+
+.agent-consignment-heading h1 {
+  margin: 0 0 9px;
+
+  color: var(--ac-navy);
+
+  font-size:
+    clamp(
+      26px,
+      3vw,
+      34px
+    );
+
+  line-height: 1.15;
+
+  letter-spacing: -0.035em;
+}
+
+
+.agent-consignment-heading p {
+  max-width: 720px;
+
+  margin: 0;
+
+  color: var(--ac-muted);
+
+  font-size: 13px;
+
+  line-height: 1.7;
+}
+
+
+/* =========================================================
+   REFRESH BUTTON
+========================================================= */
+
+.agent-consignment-refresh {
+  position: relative;
+
+  z-index: 2;
+
+  min-height: 43px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  flex-shrink: 0;
+
+  padding: 0 16px;
+
+  border:
+    1px solid #d7e1ee;
+
+  border-radius: 11px;
+
+  background: #ffffff;
+
+  color: #475569;
+
+  font-family: inherit;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 5px 15px
+    rgba(
+      15,
+      23,
+      42,
+      0.05
+    );
+
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+
+.agent-consignment-refresh:hover:not(:disabled) {
+  transform: translateY(-1px);
+
+  border-color: #bfdbfe;
+
+  background: #f8fbff;
+
+  color: var(--ac-blue);
+
+  box-shadow:
+    0 8px 18px
+    rgba(
+      37,
+      99,
+      235,
+      0.09
+    );
+}
+
+
+.agent-consignment-refresh:disabled {
+  opacity: 0.58;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+.agent-consignment-stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+  gap: 15px;
+}
+
+
+.agent-consignment-stat {
+  position: relative;
+
+  overflow: hidden;
+
+  min-height: 108px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 20px;
+
+  border:
+    1px solid
+    var(--ac-border);
+
+  border-radius: 17px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 7px 22px
+    rgba(
+      15,
+      23,
+      42,
+      0.045
+    );
+
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+
+.agent-consignment-stat:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 12px 28px
+    rgba(
+      15,
+      23,
+      42,
+      0.075
+    );
+}
+
+
+.agent-consignment-stat::after {
+  content: "";
+
+  position: absolute;
+
+  width: 85px;
+  height: 85px;
+
+  top: -42px;
+  right: -30px;
+
+  border-radius: 50%;
+
+  opacity: 0.55;
+
+  pointer-events: none;
+}
+
+
+.agent-consignment-stat.new::after {
+  background: #dbeafe;
+}
+
+
+.agent-consignment-stat.contacted::after {
+  background: #fef3c7;
+}
+
+
+.agent-consignment-stat.success::after {
+  background: #dcfce7;
+}
+
+
+.agent-consignment-stat.rejected::after {
+  background: #fee2e2;
+}
+
+
+.agent-consignment-stat-icon {
+  width: 48px;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 13px;
+}
+
+
+.agent-consignment-stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+
+.agent-consignment-stat strong {
+  display: block;
+
+  margin-bottom: 3px;
+
+  color: var(--ac-navy);
+
+  font-size: 27px;
+  font-weight: 850;
+
+  line-height: 1;
+}
+
+
+.agent-consignment-stat span {
+  color: var(--ac-muted);
+
+  font-size: 11px;
+  font-weight: 650;
+}
+
+
+.agent-consignment-stat.new
+.agent-consignment-stat-icon {
+  background: #eff6ff;
+
+  color: #2563eb;
+}
+
+
+.agent-consignment-stat.contacted
+.agent-consignment-stat-icon {
+  background: #fffbeb;
+
+  color: #d97706;
+}
+
+
+.agent-consignment-stat.success
+.agent-consignment-stat-icon {
+  background: #f0fdf4;
+
+  color: #16a34a;
+}
+
+
+.agent-consignment-stat.rejected
+.agent-consignment-stat-icon {
+  background: #fef2f2;
+
+  color: #dc2626;
+}
+
+
+/* =========================================================
+   FILTER TABS
+========================================================= */
+
+.agent-consignment-tabs {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  overflow-x: auto;
+
+  padding: 6px;
+
+  border:
+    1px solid
+    var(--ac-border);
+
+  border-radius: 13px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 5px 18px
+    rgba(
+      15,
+      23,
+      42,
+      0.035
+    );
+
+  scrollbar-width: none;
+}
+
+
+.agent-consignment-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+
+.agent-consignment-tabs button {
+  min-height: 37px;
+
+  flex-shrink: 0;
+
+  padding: 0 14px;
+
+  border: 0;
+
+  border-radius: 9px;
+
+  background: transparent;
+
+  color: #64748b;
+
+  font-family: inherit;
+
+  font-size: 11px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+
+.agent-consignment-tabs button:hover {
+  background: #f8fafc;
+
+  color: var(--ac-blue);
+}
+
+
+.agent-consignment-tabs button.active {
+  background:
+    linear-gradient(
+      135deg,
+      #2563eb,
+      #1d4ed8
+    );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 6px 14px
+    rgba(
+      37,
+      99,
+      235,
+      0.2
+    );
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.agent-consignment-error {
+  padding: 14px 16px;
+
+  border:
+    1px solid #fecaca;
+
+  border-radius: 12px;
+
+  background: #fff7f7;
+
+  color: #991b1b;
+
+  font-size: 12px;
+
+  line-height: 1.6;
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.agent-consignment-loading {
+  min-height: 320px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  border:
+    1px solid
+    var(--ac-border);
+
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  color: var(--ac-muted);
+
+  font-size: 12px;
+
+  box-shadow:
+    0 8px 26px
+    rgba(
+      15,
+      23,
+      42,
+      0.04
+    );
+}
+
+
+.agent-consignment-spinner {
+  animation:
+    agent-consignment-spin
+    0.85s
+    linear
+    infinite;
+}
+
+
+@keyframes agent-consignment-spin {
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.agent-empty-queue {
+  min-height: 330px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 36px;
+
+  border:
+    1px dashed #d3deec;
+
+  border-radius: 19px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff,
+      #f9fbfe
+    );
+
+  text-align: center;
+}
+
+
+.agent-empty-queue-icon {
+  width: 68px;
+  height: 68px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 17px;
+
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #eff6ff,
+      #dbeafe
+    );
+
+  color: var(--ac-blue);
+
+  box-shadow:
+    0 9px 22px
+    rgba(
+      37,
+      99,
+      235,
+      0.1
+    );
+}
+
+
+.agent-empty-queue h2 {
+  margin: 0 0 7px;
+
+  color: var(--ac-navy);
+
+  font-size: 19px;
+}
+
+
+.agent-empty-queue p {
+  max-width: 460px;
+
+  margin: 0;
+
+  color: var(--ac-muted);
+
+  font-size: 12px;
+
+  line-height: 1.7;
+}
+
+
+/* =========================================================
+   CONSIGNMENT LIST
+========================================================= */
+
+.agent-consignment-list {
+  display: grid;
+
+  gap: 16px;
+}
+
+
+/* =========================================================
+   CONSIGNMENT CARD
+========================================================= */
+
+.agent-consignment-card {
+  position: relative;
+
+  overflow: hidden;
+
+  border:
+    1px solid
+    var(--ac-border);
+
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 7px 24px
+    rgba(
+      15,
+      23,
+      42,
+      0.045
+    );
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+.agent-consignment-card:hover {
+  transform: translateY(-2px);
+
+  border-color: #d4e2f5;
+
+  box-shadow:
+    0 15px 38px
+    rgba(
+      15,
+      23,
+      42,
+      0.085
+    );
+}
+
+
+.agent-consignment-card-body {
+  display: grid;
+
+  grid-template-columns:
+    255px minmax(0, 1fr);
+
+  min-height: 238px;
+}
+
+
+/* =========================================================
+   COVER
+========================================================= */
+
+.agent-consignment-cover {
+  position: relative;
+
+  min-height: 238px;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      #eef2f7,
+      #e2e8f0
+    );
+}
+
+
+.agent-consignment-cover::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      to top,
+      rgba(
+        15,
+        23,
+        42,
+        0.25
+      ),
+      transparent 50%
+    );
+}
+
+
+.agent-consignment-cover img {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transition:
+    transform 0.35s ease;
+}
+
+
+.agent-consignment-card:hover
+.agent-consignment-cover img {
+  transform: scale(1.025);
+}
+
+
+.agent-consignment-no-image {
+  width: 100%;
+  height: 100%;
+
+  min-height: 238px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  color: #94a3b8;
+
+  font-size: 11px;
+}
+
+
+.agent-consignment-image-count {
+  position: absolute;
+
+  z-index: 2;
+
+  right: 11px;
+  bottom: 11px;
+
+  padding: 6px 9px;
+
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      0.18
+    );
+
+  border-radius: 8px;
+
+  background:
+    rgba(
+      15,
+      23,
+      42,
+      0.72
+    );
+
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  backdrop-filter: blur(7px);
+}
+
+
+/* =========================================================
+   CARD CONTENT
+========================================================= */
+
+.agent-consignment-content {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 21px 23px 19px;
+}
+
+
+.agent-consignment-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 18px;
+
+  margin-bottom: 14px;
+}
+
+
+.agent-consignment-card-top > div {
+  min-width: 0;
+}
+
+
+.agent-consignment-code {
+  display: inline-flex;
+
+  margin-bottom: 7px;
+
+  padding: 4px 7px;
+
+  border-radius: 6px;
+
+  background: #f1f5f9;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: 0.055em;
+}
+
+
+.agent-consignment-title {
+  margin: 0;
+
+  overflow: hidden;
+
+  color: var(--ac-navy);
+
+  font-size: 19px;
+  font-weight: 800;
+
+  line-height: 1.35;
+
+  letter-spacing: -0.02em;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   STATUS BADGES
+========================================================= */
+
+.agent-consignment-status {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  min-height: 28px;
+
+  padding: 0 9px;
+
+  flex-shrink: 0;
+
+  border:
+    1px solid transparent;
+
+  border-radius: 999px;
+
+  font-size: 9.5px;
+  font-weight: 800;
+
+  white-space: nowrap;
+}
+
+
+.agent-consignment-status.NEW {
+  border-color: #bfdbfe;
+
+  background: #eff6ff;
+
+  color: #1d4ed8;
+}
+
+
+.agent-consignment-status.CONTACTED {
+  border-color: #fde68a;
+
+  background: #fffbeb;
+
+  color: #a16207;
+}
+
+
+.agent-consignment-status.VERIFIED {
+  border-color: #ddd6fe;
+
+  background: #f5f3ff;
+
+  color: #6d28d9;
+}
+
+
+.agent-consignment-status.CONVERTED {
+  border-color: #bbf7d0;
+
+  background: #f0fdf4;
+
+  color: #15803d;
+}
+
+
+.agent-consignment-status.REJECTED {
+  border-color: #fecaca;
+
+  background: #fef2f2;
+
+  color: #b91c1c;
+}
+
+
+/* =========================================================
+   CUSTOMER META
+========================================================= */
+
+.agent-consignment-meta-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap: 8px 20px;
+}
+
+
+.agent-consignment-meta {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  color: #64748b;
+
+  font-size: 11.5px;
+
+  line-height: 1.4;
+}
+
+
+.agent-consignment-meta svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  color: #94a3b8;
+}
+
+
+.agent-consignment-meta span {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   PROPERTY SPECS
+========================================================= */
+
+.agent-consignment-specs {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin-top: 15px;
+}
+
+
+.agent-consignment-spec {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 29px;
+
+  padding: 0 9px;
+
+  border:
+    1px solid #e8edf4;
+
+  border-radius: 8px;
+
+  background: #f8fafc;
+
+  color: #475569;
+
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+
+.agent-consignment-spec:first-child {
+  border-color: #dbeafe;
+
+  background: #eff6ff;
+
+  color: #2563eb;
+}
+
+
+.agent-consignment-spec:nth-child(2) {
+  border-color: #d1fae5;
+
+  background: #f0fdf4;
+
+  color: #15803d;
+}
+
+
+/* =========================================================
+   CARD FOOTER
+========================================================= */
+
+.agent-consignment-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-top: auto;
+
+  padding-top: 16px;
+
+  border-top:
+    1px solid
+    var(--ac-border-soft);
+}
+
+
+.agent-consignment-created {
+  display: inline-flex;
+  align-items: center;
+
+  color: #94a3b8;
+
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+
+.agent-consignment-view-button {
+  min-height: 38px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  padding: 0 14px;
+
+  border: 0;
+
+  border-radius: 9px;
+
+  background: #0f172a;
+
+  color: #ffffff;
+
+  font-family: inherit;
+
+  font-size: 10.5px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 6px 15px
+    rgba(
+      15,
+      23,
+      42,
+      0.13
+    );
+
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+
+.agent-consignment-view-button:hover {
+  transform: translateY(-1px);
+
+  background: var(--ac-blue);
+
+  box-shadow:
+    0 8px 18px
+    rgba(
+      37,
+      99,
+      235,
+      0.2
+    );
+}
+
+
+/* =========================================================
+   MODAL BACKDROP
+========================================================= */
+
+.agent-consignment-modal-backdrop {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background:
+    rgba(
+      2,
+      6,
+      23,
+      0.66
+    );
+
+  backdrop-filter:
+    blur(6px);
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.agent-consignment-modal {
+  width:
+    min(
+      1080px,
+      100%
+    );
+
+  max-height:
+    calc(
+      100vh
+      -
+      40px
+    );
+
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      0.25
+    );
+
+  border-radius: 22px;
+
+  background: #f8fafc;
+
+  box-shadow:
+    0 32px 100px
+    rgba(
+      0,
+      0,
+      0,
+      0.34
+    );
+
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    #cbd5e1 transparent;
+}
+
+
+.agent-consignment-modal::-webkit-scrollbar {
+  width: 7px;
+}
+
+
+.agent-consignment-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+.agent-consignment-modal::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+
+  background: #cbd5e1;
+}
+
+
+/* =========================================================
+   MODAL HEADER
+========================================================= */
+
+.agent-consignment-modal-header {
+  position: sticky;
+
+  top: 0;
+
+  z-index: 20;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 18px;
+
+  padding: 18px 23px;
+
+  border-bottom:
+    1px solid
+    #e2e8f0;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.96
+    );
+
+  backdrop-filter:
+    blur(15px);
+}
+
+
+.agent-consignment-modal-header > div {
+  min-width: 0;
+}
+
+
+.agent-consignment-modal-header span {
+  display: block;
+
+  margin-bottom: 3px;
+
+  color: var(--ac-blue);
+
+  font-size: 9px;
+  font-weight: 850;
+
+  letter-spacing: 0.11em;
+}
+
+
+.agent-consignment-modal-header h2 {
+  margin: 0;
+
+  overflow: hidden;
+
+  color: var(--ac-navy);
+
+  font-size: 21px;
+
+  letter-spacing: -0.02em;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.agent-consignment-modal-close {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  padding: 0;
+
+  border:
+    1px solid
+    #e2e8f0;
+
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  cursor: pointer;
+
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+
+.agent-consignment-modal-close:hover {
+  transform: rotate(3deg);
+
+  border-color: #fecaca;
+
+  background: #fff7f7;
+
+  color: #dc2626;
+}
+
+
+/* =========================================================
+   DETAIL GALLERY
+========================================================= */
+
+.agent-consignment-detail-gallery {
+  padding:
+    22px 22px 0;
+}
+
+
+.agent-consignment-detail-main-image {
+  width: 100%;
+
+  height: 460px;
+
+  display: block;
+
+  object-fit: cover;
+
+  border:
+    1px solid
+    #e2e8f0;
+
+  border-radius: 17px;
+
+  background: #e2e8f0;
+
+  box-shadow:
+    0 10px 30px
+    rgba(
+      15,
+      23,
+      42,
+      0.08
+    );
+}
+
+
+.agent-consignment-thumbnails {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      6,
+      minmax(0, 1fr)
+    );
+
+  gap: 9px;
+
+  margin-top: 10px;
+}
+
+
+.agent-consignment-thumbnail {
+  position: relative;
+
+  overflow: hidden;
+
+  aspect-ratio: 4 / 3;
+
+  padding: 0;
+
+  border:
+    2px solid transparent;
+
+  border-radius: 10px;
+
+  background: #e2e8f0;
+
+  cursor: pointer;
+
+  opacity: 0.72;
+
+  transition:
+    border-color 0.18s ease,
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+
+.agent-consignment-thumbnail:hover {
+  opacity: 1;
+
+  transform: translateY(-1px);
+}
+
+
+.agent-consignment-thumbnail.active {
+  border-color: var(--ac-blue);
+
+  opacity: 1;
+
+  box-shadow:
+    0 0 0 2px
+    rgba(
+      37,
+      99,
+      235,
+      0.1
+    );
+}
+
+
+.agent-consignment-thumbnail img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+
+/* =========================================================
+   MODAL DETAIL CONTENT
+========================================================= */
+
+.agent-consignment-detail-content {
+  padding:
+    22px 22px 28px;
+}
+
+
+.agent-consignment-detail-content
+> .agent-consignment-status {
+  margin-bottom: 3px;
+}
+
+
+/* =========================================================
+   DETAIL SECTIONS
+========================================================= */
+
+.agent-consignment-detail-section {
+  margin-top: 18px;
+
+  padding: 22px;
+
+  border:
+    1px solid
+    var(--ac-border);
+
+  border-radius: 16px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 6px 20px
+    rgba(
+      15,
+      23,
+      42,
+      0.035
+    );
+}
+
+
+.agent-consignment-detail-section h3 {
+  position: relative;
+
+  margin:
+    0 0 17px;
+
+  padding-left: 12px;
+
+  color: var(--ac-navy);
+
+  font-size: 15px;
+  font-weight: 800;
+
+  letter-spacing: -0.01em;
+}
+
+
+.agent-consignment-detail-section h3::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 1px;
+
+  width: 4px;
+  height: 18px;
+
+  border-radius: 999px;
+
+  background: var(--ac-blue);
+}
+
+
+/* =========================================================
+   DETAIL GRID
+========================================================= */
+
+.agent-consignment-detail-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap: 10px;
+}
+
+
+.agent-consignment-detail-item {
+  min-width: 0;
+
+  padding: 12px 13px;
+
+  border:
+    1px solid
+    #e8edf4;
+
+  border-radius: 11px;
+
+  background: #f8fafc;
+
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+
+.agent-consignment-detail-item:hover {
+  border-color: #dbe6f4;
+
+  background: #fbfdff;
+}
+
+
+.agent-consignment-detail-item span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #94a3b8;
+
+  font-size: 8.5px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.055em;
+}
+
+
+.agent-consignment-detail-item strong {
+  display: block;
+
+  overflow-wrap: anywhere;
+
+  color: #334155;
+
+  font-size: 11.5px;
+  font-weight: 750;
+
+  line-height: 1.55;
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.agent-consignment-description {
+  margin: 0;
+
+  padding: 15px 16px;
+
+  border:
+    1px solid
+    #e8edf4;
+
+  border-radius: 11px;
+
+  background: #f8fafc;
+
+  color: #475569;
+
+  font-size: 12px;
+
+  line-height: 1.8;
+
+  white-space: pre-wrap;
+}
+
+
+/* =========================================================
+   AMENITY OVERRIDES
+   JSX hiện tại đang dùng inline-style
+========================================================= */
+
+.agent-consignment-detail-section
+div[style*="flex-wrap"] {
+  gap: 8px !important;
+}
+
+
+.agent-consignment-detail-section
+div[style*="border-radius: 999px"],
+.agent-consignment-detail-section
+div[style*="borderRadius: \"999px\""] {
+  font-size: 11px !important;
+}
+
+
+/* =========================================================
+   GOOGLE MAP
+========================================================= */
+
+.agent-consignment-detail-section iframe {
+  width: 100%;
+
+  border-radius: 13px;
+}
+
+
+/* =========================================================
+   WORKFLOW ACTIONS
+========================================================= */
+
+.agent-consignment-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 9px;
+
+  margin-top: 19px;
+
+  padding-top: 18px;
+
+  border-top:
+    1px solid
+    #edf2f7;
+}
+
+
+.agent-consignment-action {
+  min-height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 16px;
+
+  border: 0;
+
+  border-radius: 9px;
+
+  font-family: inherit;
+
+  font-size: 11px;
+  font-weight: 780;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.16s ease,
+    opacity 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+
+.agent-consignment-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+
+.agent-consignment-action:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+
+.agent-consignment-action.primary {
+  background:
+    linear-gradient(
+      135deg,
+      #2563eb,
+      #1d4ed8
+    );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 16px
+    rgba(
+      37,
+      99,
+      235,
+      0.19
+    );
+}
+
+
+.agent-consignment-action.primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+
+.agent-consignment-action.success {
+  background:
+    linear-gradient(
+      135deg,
+      #22c55e,
+      #16a34a
+    );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 16px
+    rgba(
+      22,
+      163,
+      74,
+      0.17
+    );
+}
+
+
+.agent-consignment-action.success:hover:not(:disabled) {
+  background: #15803d;
+}
+
+
+.agent-consignment-action.publish {
+  background:
+    linear-gradient(
+      135deg,
+      #8b5cf6,
+      #7c3aed
+    );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 16px
+    rgba(
+      124,
+      58,
+      237,
+      0.19
+    );
+}
+
+
+.agent-consignment-action.publish:hover:not(:disabled) {
+  background: #6d28d9;
+}
+
+
+.agent-consignment-action.danger {
+  border:
+    1px solid
+    #fecaca;
+
+  background: #fff7f7;
+
+  color: #dc2626;
+}
+
+
+.agent-consignment-action.danger:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+
+/* =========================================================
+   WORKFLOW ERROR
+========================================================= */
+
+.agent-consignment-action-error {
+  margin-top: 16px;
+
+  padding: 12px 14px;
+
+  border:
+    1px solid
+    #fecaca;
+
+  border-radius: 10px;
+
+  background: #fff7f7;
+
+  color: #991b1b;
+
+  font-size: 11px;
+
+  line-height: 1.6;
+}
+
+
+/* =========================================================
+   VERIFIED NOTE
+========================================================= */
+
+.agent-consignment-verified-note {
+  margin-top: 18px;
+
+  padding: 13px 14px;
+
+  border:
+    1px solid
+    #ddd6fe;
+
+  border-radius: 10px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #faf8ff,
+      #f5f3ff
+    );
+
+  color: #6d28d9;
+
+  font-size: 11px;
+
+  line-height: 1.7;
+}
+
+
+/* =========================================================
+   FINISHED
+========================================================= */
+
+.agent-consignment-finished {
+  position: relative;
+
+  margin-top: 18px;
+
+  padding:
+    14px 15px
+    14px 42px;
+
+  border-radius: 11px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  line-height: 1.65;
+}
+
+
+.agent-consignment-finished::before {
+  content: "✓";
+
+  position: absolute;
+
+  top: 13px;
+  left: 14px;
+
+  width: 20px;
+  height: 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  font-size: 10px;
+  font-weight: 900;
+}
+
+
+.agent-consignment-finished.success {
+  border:
+    1px solid
+    #bbf7d0;
+
+  background: #f0fdf4;
+
+  color: #166534;
+}
+
+
+.agent-consignment-finished.success::before {
+  background: #dcfce7;
+
+  color: #15803d;
+}
+
+
+.agent-consignment-finished.rejected {
+  border:
+    1px solid
+    #fecaca;
+
+  background: #fef2f2;
+
+  color: #991b1b;
+}
+
+
+.agent-consignment-finished.rejected::before {
+  content: "×";
+
+  background: #fee2e2;
+
+  color: #dc2626;
+}
+
+
+/* =========================================================
+   RESPONSIVE - LARGE TABLET
+========================================================= */
+
+@media (
+  max-width: 1100px
+) {
+
+  .agent-consignment-stats {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+
+  .agent-consignment-card-body {
+    grid-template-columns:
+      220px
+      minmax(
+        0,
+        1fr
+      );
+  }
+
+
+  .agent-consignment-thumbnails {
+    grid-template-columns:
+      repeat(
+        5,
+        minmax(0, 1fr)
+      );
+  }
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET
+========================================================= */
+
+@media (
+  max-width: 780px
+) {
+
+  .agent-consignment-heading {
+    align-items: stretch;
+
+    flex-direction: column;
+
+    padding: 23px;
+  }
+
+
+  .agent-consignment-refresh {
+    width: fit-content;
+  }
+
+
+  .agent-consignment-card-body {
+    grid-template-columns:
+      1fr;
+  }
+
+
+  .agent-consignment-cover {
+    min-height: 280px;
+  }
+
+
+  .agent-consignment-no-image {
+    min-height: 280px;
+  }
+
+
+  .agent-consignment-content {
+    padding: 19px;
+  }
+
+
+  .agent-consignment-detail-main-image {
+    height: 340px;
+  }
+
+
+  .agent-consignment-thumbnails {
+    grid-template-columns:
+      repeat(
+        4,
+        minmax(0, 1fr)
+      );
+  }
+
+
+  .agent-consignment-modal-backdrop {
+    padding: 10px;
+  }
+
+
+  .agent-consignment-modal {
+    max-height:
+      calc(
+        100vh
+        -
+        20px
+      );
+
+    border-radius: 17px;
+  }
+}
+
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+========================================================= */
+
+@media (
+  max-width: 600px
+) {
+
+  .agent-consignment-page {
+    gap: 17px;
+  }
+
+
+  .agent-consignment-heading {
+    padding: 20px 17px;
+
+    border-radius: 16px;
+  }
+
+
+  .agent-consignment-heading h1 {
+    font-size: 25px;
+  }
+
+
+  .agent-consignment-heading p {
+    font-size: 11.5px;
+  }
+
+
+  .agent-consignment-stats {
+    grid-template-columns:
+      1fr 1fr;
+
+    gap: 9px;
+  }
+
+
+  .agent-consignment-stat {
+    min-height: 94px;
+
+    gap: 10px;
+
+    padding: 14px;
+
+    border-radius: 14px;
+  }
+
+
+  .agent-consignment-stat-icon {
+    width: 39px;
+    height: 39px;
+
+    border-radius: 10px;
+  }
+
+
+  .agent-consignment-stat strong {
+    font-size: 22px;
+  }
+
+
+  .agent-consignment-stat span {
+    font-size: 9.5px;
+  }
+
+
+  .agent-consignment-tabs {
+    border-radius: 11px;
+  }
+
+
+  .agent-consignment-tabs button {
+    min-height: 35px;
+
+    padding: 0 12px;
+
+    font-size: 10px;
+  }
+
+
+  .agent-consignment-card {
+    border-radius: 15px;
+  }
+
+
+  .agent-consignment-cover {
+    min-height: 230px;
+  }
+
+
+  .agent-consignment-no-image {
+    min-height: 230px;
+  }
+
+
+  .agent-consignment-card-top {
+    flex-direction: column;
+
+    gap: 10px;
+  }
+
+
+  .agent-consignment-title {
+    font-size: 18px;
+
+    white-space: normal;
+  }
+
+
+  .agent-consignment-meta-grid {
+    grid-template-columns:
+      1fr;
+
+    gap: 8px;
+  }
+
+
+  .agent-consignment-card-footer {
+    align-items: stretch;
+
+    flex-direction: column;
+  }
+
+
+  .agent-consignment-view-button {
+    width: 100%;
+  }
+
+
+  .agent-consignment-detail-gallery {
+    padding:
+      14px 14px 0;
+  }
+
+
+  .agent-consignment-detail-main-image {
+    height: 270px;
+
+    border-radius: 13px;
+  }
+
+
+  .agent-consignment-detail-content {
+    padding:
+      15px 14px 20px;
+  }
+
+
+  .agent-consignment-detail-section {
+    padding: 17px 14px;
+
+    border-radius: 13px;
+  }
+
+
+  .agent-consignment-detail-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+
+  .agent-consignment-thumbnails {
+    grid-template-columns:
+      repeat(
+        3,
+        minmax(0, 1fr)
+      );
+  }
+
+
+  .agent-consignment-actions {
+    flex-direction: column;
+  }
+
+
+  .agent-consignment-action {
+    width: 100%;
+  }
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (
+  max-width: 420px
+) {
+
+  .agent-consignment-stats {
+    grid-template-columns:
+      1fr;
+  }
+
+
+  .agent-consignment-stat {
+    min-height: 82px;
+  }
+
+
+  .agent-consignment-detail-main-image {
+    height: 220px;
+  }
+
+
+  .agent-consignment-thumbnails {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+}

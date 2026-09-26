@@ -1,0 +1,119 @@
+# ============================================================
+# GDBDS - Git Ignore
+# React + Spring Boot
+# ============================================================
+
+# ----------------------------
+# Backend - Spring Boot / Maven
+# ----------------------------
+backend/target/
+target/
+*.class
+*.jar
+*.war
+
+# Maven wrapper jar vẫn có thể commit
+!backend/.mvn/wrapper/maven-wrapper.jar
+
+# ----------------------------
+# Frontend - React / Vite
+# ----------------------------
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+
+# ----------------------------
+# Environment variables / secrets
+# ----------------------------
+.env
+.env.*
+!.env.example
+
+backend/.env
+frontend/.env
+frontend/.env.*
+
+# ----------------------------
+# Database dumps
+# ----------------------------
+*.sql
+*.sql.gz
+
+# ----------------------------
+# User uploaded files
+# Không push ảnh runtime lên GitHub
+# ----------------------------
+backend/uploads/
+uploads/
+
+# ----------------------------
+# Backup files
+# ----------------------------
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+
+backup/
+backups/
+
+# ----------------------------
+# Logs
+# ----------------------------
+*.log
+logs/
+
+# ----------------------------
+# IDE
+# ----------------------------
+.idea/
+.vscode/
+*.iml
+
+# ----------------------------
+# Operating System
+# ----------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ----------------------------
+# Temporary files
+# ----------------------------
+*.tmp
+*.temp
+*.swp
+*~
+
+# ----------------------------
+# Java / Eclipse
+# ----------------------------
+.classpath
+.project
+.settings/
+.factorypath
+
+# ----------------------------
+# Spring Boot
+# ----------------------------
+spring-shell.log
+hs_err_pid*
+
+# ----------------------------
+# Frontend cache
+# ----------------------------
+frontend/.vite/
+.vite/
+.eslintcache
+
+# ----------------------------
+# Coverage
+# ----------------------------
+coverage/
+
+# ----------------------------
+# Internal documents
+# ----------------------------
+doc/

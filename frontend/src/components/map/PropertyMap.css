@@ -1,0 +1,122 @@
+.property-map-block {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.property-map-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.property-map-description {
+  margin-top: 6px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #6b7280;
+}
+
+.property-map {
+  position: relative;
+
+  width: 100%;
+  height: 380px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+
+  overflow: hidden;
+
+  z-index: 1;
+}
+
+.property-map-coordinates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  margin-top: 10px;
+
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.property-map-viewer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-bottom: 12px;
+}
+
+.property-map-address {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-top: 7px;
+
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.property-map-google-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 42px;
+  padding: 0 15px;
+
+  border-radius: 10px;
+
+  background: #111827;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  text-decoration: none;
+
+  white-space: nowrap;
+}
+
+.property-map-google-button:hover {
+  opacity: 0.9;
+}
+
+.property-map-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  width: 100%;
+
+  padding: 16px;
+
+  border: 1px dashed #d1d5db;
+  border-radius: 12px;
+
+  color: #6b7280;
+  background: #ffffff;
+}
+
+@media (max-width: 768px) {
+
+  .property-map {
+    height: 300px;
+  }
+
+  .property-map-viewer-header {
+    flex-direction: column;
+  }
+
+  .property-map-google-button {
+    width: 100%;
+  }
+}
