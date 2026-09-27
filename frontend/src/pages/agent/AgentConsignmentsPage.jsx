@@ -28,6 +28,10 @@ import {
 import PropertyGoogleMap
   from "../../components/map/PropertyGoogleMap";
 
+  import {
+  resolveImageUrl,
+} from "../../utils/imageUrl";
+
 import "./AgentConsignmentsPage.css";
 
 
@@ -799,7 +803,9 @@ function ConsignmentCard({
 
                 <img
                   src={
-                    coverImage
+                    resolveImageUrl(
+                      coverImage
+                    )
                   }
                   alt={
                     item.title
@@ -1182,7 +1188,9 @@ function ConsignmentDetailModal({
             <img
               className="agent-consignment-detail-main-image"
               src={
-                currentImage
+                resolveImageUrl(
+                  currentImage
+                )
               }
               alt={
                 item.title
@@ -1224,8 +1232,10 @@ function ConsignmentDetailModal({
                     >
 
                       <img
-                        src={
-                          imageUrl
+                       src={
+                          resolveImageUrl(
+                            imageUrl
+                          )
                         }
                         alt={
                           `Ảnh ${index + 1}`

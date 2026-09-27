@@ -1,33 +1,23 @@
 package com.gdbds.backend.service;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.gdbds.backend.dto.request.ConsignmentSubmitRequest;
 import com.gdbds.backend.dto.response.ConsignmentSubmitResponse;
-
 import com.gdbds.backend.entity.Consignment;
 import com.gdbds.backend.entity.ConsignmentImage;
 import com.gdbds.backend.entity.Project;
 import com.gdbds.backend.entity.PropertyType;
 import com.gdbds.backend.entity.User;
-
 import com.gdbds.backend.enums.ConsignmentStatus;
-
 import com.gdbds.backend.exception.BadRequestException;
 import com.gdbds.backend.exception.ResourceNotFoundException;
-
 import com.gdbds.backend.repository.ConsignmentImageRepository;
 import com.gdbds.backend.repository.ConsignmentRepository;
 import com.gdbds.backend.repository.ProjectRepository;
@@ -41,9 +31,7 @@ public class ConsignmentSubmissionService {
     private static final int MAX_IMAGES = 20;
 
     private static final long MAX_IMAGE_SIZE =
-            10L
-                    * 1024
-                    * 1024;
+            10L * 1024L * 1024L;
 
 
     private final ConsignmentRepository
@@ -67,21 +55,28 @@ public class ConsignmentSubmissionService {
     private final ConsignmentMailService
             consignmentMailService;
 
-
-    private final Path uploadRoot;
+    private final ImageStorageService
+            imageStorageService;
 
 
     public ConsignmentSubmissionService(
+
             ConsignmentRepository consignmentRepository,
+
             ConsignmentImageRepository consignmentImageRepository,
+
             PropertyTypeRepository propertyTypeRepository,
+
             ProjectRepository projectRepository,
+
             UserRepository userRepository,
+
             CurrentUserService currentUserService,
+
             ConsignmentMailService consignmentMailService,
 
-            @Value("${app.upload.dir:uploads}")
-            String uploadDir
+            ImageStorageService imageStorageService
+
     ) {
 
         this.consignmentRepository =
@@ -105,13 +100,8 @@ public class ConsignmentSubmissionService {
         this.consignmentMailService =
                 consignmentMailService;
 
-
-        this.uploadRoot =
-                Path.of(
-                        uploadDir
-                )
-                        .toAbsolutePath()
-                        .normalize();
+        this.imageStorageService =
+                imageStorageService;
     }
 
 
@@ -125,7 +115,7 @@ public class ConsignmentSubmissionService {
     ) {
 
         // =================================================
-        // 1. LẤY USER ĐANG ĐĂNG NHẬP TỪ JWT
+        // 1. USER HIỆN TẠI
         // =================================================
 
         User currentUser =
@@ -133,25 +123,12 @@ public class ConsignmentSubmissionService {
                         .getCurrentUser();
 
 
-        /*
-         * Điều này áp dụng cho cả:
-         *
-         * 1. User đăng ký email/password
-         *
-         * 2. User đăng nhập bằng Google
-         *
-         * Vì cuối cùng cả hai đều nằm
-         * trong bảng users.
-         */
-
-
         // =================================================
-        // 2. KIỂM TRA FILE ẢNH
+        // 2. KIỂM TRA ẢNH
         // =================================================
 
         MultipartFile[] files =
                 request.getFiles();
-
 
         validateImages(
                 files
@@ -182,7 +159,6 @@ public class ConsignmentSubmissionService {
         Project project =
                 null;
 
-
         if (
                 request.getProjectId()
                         != null
@@ -203,7 +179,7 @@ public class ConsignmentSubmissionService {
 
 
         // =================================================
-        // 5. SỐ ĐIỆN THOẠI
+        // 5. PHONE
         // =================================================
 
         String phone =
@@ -211,11 +187,6 @@ public class ConsignmentSubmissionService {
                         request.getPhone()
                 );
 
-
-        /*
-         * Nếu form không nhập SĐT,
-         * lấy từ tài khoản.
-         */
         if (phone == null) {
 
             phone =
@@ -225,14 +196,6 @@ public class ConsignmentSubmissionService {
                     );
         }
 
-
-        /*
-         * Google Login thông thường
-         * không cung cấp số điện thoại.
-         *
-         * Nên nếu tài khoản chưa có,
-         * user bắt buộc nhập lúc ký gửi.
-         */
         if (phone == null) {
 
             throw new BadRequestException(
@@ -241,14 +204,10 @@ public class ConsignmentSubmissionService {
         }
 
 
-        /*
-         * Nếu tài khoản chưa có phone,
-         * lưu luôn SĐT user vừa nhập.
-         */
         if (
                 currentUser.getPhone()
                         == null
-                ||
+                        ||
                 currentUser.getPhone()
                         .isBlank()
         ) {
@@ -257,7 +216,6 @@ public class ConsignmentSubmissionService {
                     phone
             );
 
-
             userRepository.save(
                     currentUser
             );
@@ -265,14 +223,13 @@ public class ConsignmentSubmissionService {
 
 
         // =================================================
-        // 6. TÊN KHÁCH HÀNG
+        // 6. FULL NAME
         // =================================================
 
         String fullName =
                 trimToNull(
                         request.getFullName()
                 );
-
 
         if (fullName == null) {
 
@@ -281,10 +238,9 @@ public class ConsignmentSubmissionService {
                             .getFullName();
         }
 
-
         if (
                 fullName == null
-                ||
+                        ||
                 fullName.isBlank()
         ) {
 
@@ -296,27 +252,15 @@ public class ConsignmentSubmissionService {
 
         // =================================================
         // 7. EMAIL
-        //
-        // RẤT QUAN TRỌNG:
-        //
-        // KHÔNG tin email frontend gửi lên.
-        //
-        // LOCAL:
-        // users.email = email lúc đăng ký
-        //
-        // GOOGLE:
-        // users.email = Gmail Google
-        //
         // =================================================
 
         String accountEmail =
                 currentUser
                         .getEmail();
 
-
         if (
                 accountEmail == null
-                ||
+                        ||
                 accountEmail.isBlank()
         ) {
 
@@ -324,7 +268,6 @@ public class ConsignmentSubmissionService {
                     "Tài khoản chưa có email"
             );
         }
-
 
         accountEmail =
                 accountEmail
@@ -335,40 +278,27 @@ public class ConsignmentSubmissionService {
 
 
         // =================================================
-        // 8. TẠO CONSIGNMENT
+        // 8. CREATE CONSIGNMENT
         // =================================================
 
         Consignment consignment =
                 new Consignment();
 
-
-        /*
-         * Liên kết hồ sơ với User đã submit.
-         */
         consignment.setSubmittedBy(
                 currentUser
         );
-
 
         consignment.setFullName(
                 fullName.trim()
         );
 
-
         consignment.setPhone(
                 phone
         );
 
-
-        /*
-         * Luôn dùng email của account.
-         *
-         * Không dùng request.getEmail().
-         */
         consignment.setEmail(
                 accountEmail
         );
-
 
         consignment.setTitle(
                 requireText(
@@ -393,16 +323,13 @@ public class ConsignmentSubmissionService {
                 request.getTransactionType()
         );
 
-
         consignment.setPropertyType(
                 propertyType
         );
 
-
         consignment.setProject(
                 project
         );
-
 
         consignment.setAddress(
                 trimToNull(
@@ -410,41 +337,33 @@ public class ConsignmentSubmissionService {
                 )
         );
 
-
         consignment.setExpectedPrice(
                 request.getExpectedPrice()
         );
-
 
         consignment.setArea(
                 request.getArea()
         );
 
-
         consignment.setBedrooms(
                 request.getBedrooms()
         );
-
 
         consignment.setBathrooms(
                 request.getBathrooms()
         );
 
-
         consignment.setDirection(
                 request.getDirection()
         );
-
 
         consignment.setFurnitureStatus(
                 request.getFurnitureStatus()
         );
 
-
         consignment.setLegalStatus(
                 request.getLegalStatus()
         );
-
 
         consignment.setDescription(
                 trimToNull(
@@ -454,31 +373,24 @@ public class ConsignmentSubmissionService {
 
 
         // =================================================
-        // HỒ SƠ MỚI
+        // 9. INITIAL STATUS
         // =================================================
 
         consignment.setStatus(
                 ConsignmentStatus.NEW
         );
 
-
-        /*
-         * Chưa Agent nào nhận.
-         */
         consignment.setAssignedAgent(
                 null
         );
-
 
         consignment.setClaimedAt(
                 null
         );
 
-
         consignment.setCompletedAt(
                 null
         );
-
 
         consignment.setConvertedProperty(
                 null
@@ -486,7 +398,7 @@ public class ConsignmentSubmissionService {
 
 
         // =================================================
-        // 9. SAVE CONSIGNMENT
+        // 10. SAVE CONSIGNMENT
         // =================================================
 
         Consignment savedConsignment =
@@ -494,34 +406,36 @@ public class ConsignmentSubmissionService {
                         consignment
                 );
 
-
         /*
-         * Flush để chắc chắn có ID
-         * trước khi tạo thư mục ảnh.
+         * Cần ID trước khi upload ảnh,
+         * vì ID được dùng trong folder Cloudinary.
          */
         consignmentRepository.flush();
 
 
         // =================================================
-        // 10. SAVE IMAGES
+        // 11. SAVE IMAGES
         // =================================================
 
-        List<Path> savedPhysicalFiles =
+        List<String> uploadedImageUrls =
                 new ArrayList<>();
-
 
         try {
 
             saveImages(
                     savedConsignment,
                     files,
-                    savedPhysicalFiles
+                    uploadedImageUrls
             );
 
         } catch (RuntimeException exception) {
 
-            deletePhysicalFiles(
-                    savedPhysicalFiles
+            /*
+             * Nếu một ảnh lỗi giữa chừng,
+             * xóa các ảnh đã upload trước đó.
+             */
+            deleteUploadedImages(
+                    uploadedImageUrls
             );
 
             throw exception;
@@ -529,12 +443,9 @@ public class ConsignmentSubmissionService {
 
 
         // =================================================
-        // 11. GỬI GMAIL CHO TẤT CẢ AGENT
+        // 12. SEND EMAIL
         //
-        // Email lỗi KHÔNG được rollback hồ sơ.
-        //
-        // User đã gửi thành công thì dữ liệu
-        // vẫn phải tồn tại.
+        // Mail lỗi không rollback hồ sơ.
         // =================================================
 
         try {
@@ -554,7 +465,7 @@ public class ConsignmentSubmissionService {
 
 
         // =================================================
-        // 12. RESPONSE
+        // 13. RESPONSE
         // =================================================
 
         return new ConsignmentSubmitResponse(
@@ -576,53 +487,14 @@ public class ConsignmentSubmissionService {
     // =====================================================
 
     private void saveImages(
+
             Consignment consignment,
+
             MultipartFile[] files,
-            List<Path> savedPhysicalFiles
+
+            List<String> uploadedImageUrls
+
     ) {
-
-        Path consignmentDirectory =
-                uploadRoot
-                        .resolve(
-                                "consignments"
-                        )
-                        .resolve(
-                                String.valueOf(
-                                        consignment.getId()
-                                )
-                        )
-                        .normalize();
-
-
-        /*
-         * Chống path traversal.
-         */
-        if (
-                !consignmentDirectory
-                        .startsWith(
-                                uploadRoot
-                        )
-        ) {
-
-            throw new BadRequestException(
-                    "Đường dẫn upload không hợp lệ"
-            );
-        }
-
-
-        try {
-
-            Files.createDirectories(
-                    consignmentDirectory
-            );
-
-        } catch (IOException exception) {
-
-            throw new BadRequestException(
-                    "Không thể tạo thư mục lưu ảnh"
-            );
-        }
-
 
         for (
                 int index = 0;
@@ -634,93 +506,44 @@ public class ConsignmentSubmissionService {
                     files[index];
 
 
-            String extension =
-                    getExtension(
-                            file
+            /*
+             * ImageStorageService sẽ tự quyết định:
+             *
+             * Localhost:
+             * -> backend/uploads
+             *
+             * Render:
+             * -> Cloudinary
+             */
+            String imageUrl =
+                    imageStorageService.store(
+                            file,
+                            "consignments",
+                            consignment.getId()
                     );
 
 
-            String fileName =
-                    UUID.randomUUID()
-                            .toString()
-                            .replace(
-                                    "-",
-                                    ""
-                            )
-                            + "."
-                            + extension;
-
-
-            Path destination =
-                    consignmentDirectory
-                            .resolve(
-                                    fileName
-                            )
-                            .normalize();
-
-
-            if (
-                    !destination
-                            .startsWith(
-                                    consignmentDirectory
-                            )
-            ) {
-
-                throw new BadRequestException(
-                        "Tên file không hợp lệ"
-                );
-            }
-
-
-            try {
-
-                Files.copy(
-                        file.getInputStream(),
-                        destination,
-                        StandardCopyOption.REPLACE_EXISTING
-                );
-
-            } catch (IOException exception) {
-
-                throw new BadRequestException(
-                        "Không thể lưu ảnh "
-                                + file.getOriginalFilename()
-                );
-            }
-
-
-            savedPhysicalFiles.add(
-                    destination
+            uploadedImageUrls.add(
+                    imageUrl
             );
-
-
-            String imageUrl =
-                    "/uploads/consignments/"
-                            + consignment.getId()
-                            + "/"
-                            + fileName;
 
 
             ConsignmentImage image =
                     new ConsignmentImage();
 
-
             image.setConsignment(
                     consignment
             );
 
-
             image.setImageUrl(
                     imageUrl
             );
-
 
             image.setAltText(
                     trimToNull(
                             file.getOriginalFilename()
                     )
             );
-
 
             image.setSortOrder(
                     index
@@ -736,6 +559,32 @@ public class ConsignmentSubmissionService {
 
 
     // =====================================================
+    // DELETE UPLOADED IMAGES IF ERROR
+    // =====================================================
+
+    private void deleteUploadedImages(
+            List<String> imageUrls
+    ) {
+
+        for (String imageUrl : imageUrls) {
+
+            try {
+
+                imageStorageService.delete(
+                        imageUrl
+                );
+
+            } catch (Exception ignored) {
+
+                /*
+                 * Không che lỗi nghiệp vụ chính.
+                 */
+            }
+        }
+    }
+
+
+    // =====================================================
     // VALIDATE IMAGES
     // =====================================================
 
@@ -745,7 +594,7 @@ public class ConsignmentSubmissionService {
 
         if (
                 files == null
-                ||
+                        ||
                 files.length == 0
         ) {
 
@@ -783,7 +632,7 @@ public class ConsignmentSubmissionService {
 
         if (
                 file == null
-                ||
+                        ||
                 file.isEmpty()
         ) {
 
@@ -810,87 +659,25 @@ public class ConsignmentSubmissionService {
 
         if (
                 contentType == null
-                ||
+                        ||
                 (
-                    !contentType.equalsIgnoreCase(
-                            "image/jpeg"
-                    )
-                    &&
-                    !contentType.equalsIgnoreCase(
-                            "image/png"
-                    )
-                    &&
-                    !contentType.equalsIgnoreCase(
-                            "image/webp"
-                    )
+                        !contentType.equalsIgnoreCase(
+                                "image/jpeg"
+                        )
+                                &&
+                        !contentType.equalsIgnoreCase(
+                                "image/png"
+                        )
+                                &&
+                        !contentType.equalsIgnoreCase(
+                                "image/webp"
+                        )
                 )
         ) {
 
             throw new BadRequestException(
                     "Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP"
             );
-        }
-    }
-
-
-    // =====================================================
-    // GET EXTENSION
-    // =====================================================
-
-    private String getExtension(
-            MultipartFile file
-    ) {
-
-        String contentType =
-                file.getContentType();
-
-
-        if (
-                "image/png"
-                        .equalsIgnoreCase(
-                                contentType
-                        )
-        ) {
-
-            return "png";
-        }
-
-
-        if (
-                "image/webp"
-                        .equalsIgnoreCase(
-                                contentType
-                        )
-        ) {
-
-            return "webp";
-        }
-
-
-        return "jpg";
-    }
-
-
-    // =====================================================
-    // DELETE FILE IF ERROR
-    // =====================================================
-
-    private void deletePhysicalFiles(
-            List<Path> paths
-    ) {
-
-        for (Path path : paths) {
-
-            try {
-
-                Files.deleteIfExists(
-                        path
-                );
-
-            } catch (IOException ignored) {
-
-                // Không làm che lỗi chính.
-            }
         }
     }
 
@@ -909,14 +696,12 @@ public class ConsignmentSubmissionService {
                         value
                 );
 
-
         if (result == null) {
 
             throw new BadRequestException(
                     message
             );
         }
-
 
         return result;
     }
@@ -935,10 +720,8 @@ public class ConsignmentSubmissionService {
             return null;
         }
 
-
         String trimmed =
                 value.trim();
-
 
         return trimmed.isEmpty()
                 ? null

@@ -11,6 +11,11 @@ import {
   imageApi,
 } from "../../api/imageApi";
 
+import {
+  resolveImageUrl,
+} from "../../utils/imageUrl";
+
+
 export default function EntityCoverImage({
   type,
   entityId,
@@ -27,9 +32,11 @@ export default function EntityCoverImage({
   const [imageError, setImageError] =
     useState(false);
 
+
   useEffect(() => {
 
     let cancelled = false;
+
 
     const loadImage =
       async () => {
@@ -40,6 +47,7 @@ export default function EntityCoverImage({
           setImageError(false);
 
           let response;
+
 
           if (type === "project") {
 
@@ -58,9 +66,11 @@ export default function EntityCoverImage({
                 );
           }
 
+
           if (cancelled) {
             return;
           }
+
 
           const images =
             Array.isArray(
@@ -69,10 +79,11 @@ export default function EntityCoverImage({
               ? response.data
               : [];
 
+
           /*
-           * Ưu tiên primary.
-           * Nếu không có primary thì
-           * lấy ảnh đầu tiên.
+           * Ưu tiên ảnh primary.
+           * Nếu không có thì lấy
+           * ảnh đầu tiên.
            */
           const primaryImage =
             images.find(
@@ -84,9 +95,11 @@ export default function EntityCoverImage({
             ||
             null;
 
+
           setImage(
             primaryImage
           );
+
 
         } catch (error) {
 
@@ -100,19 +113,30 @@ export default function EntityCoverImage({
             setImage(null);
           }
 
+
         } finally {
 
           if (!cancelled) {
+
             setLoading(false);
           }
         }
       };
 
+
     if (entityId) {
+
       loadImage();
+
+    } else {
+
+      setImage(null);
+      setLoading(false);
     }
 
+
     return () => {
+
       cancelled = true;
     };
 
@@ -121,11 +145,32 @@ export default function EntityCoverImage({
     entityId,
   ]);
 
+
   /*
-   * Có ảnh và browser load được ảnh.
+   * Chuyển URL ảnh về đúng dạng:
+   *
+   * Cloudinary:
+   * https://res.cloudinary.com/...
+   *
+   * Ảnh cũ:
+   * /uploads/...
+   * ->
+   * backend Render /uploads/...
+   */
+  const resolvedImageUrl =
+    image?.imageUrl
+      ? resolveImageUrl(
+          image.imageUrl
+        )
+      : "";
+
+
+  /*
+   * Có ảnh và browser
+   * load được ảnh.
    */
   if (
-    image?.imageUrl
+    resolvedImageUrl
     &&
     !imageError
   ) {
@@ -135,7 +180,9 @@ export default function EntityCoverImage({
       <div className="entity-cover-media">
 
         <img
-          src={image.imageUrl}
+          src={
+            resolvedImageUrl
+          }
           alt={
             image.altText
             ||
@@ -150,6 +197,7 @@ export default function EntityCoverImage({
       </div>
     );
   }
+
 
   /*
    * Loading vẫn dùng placeholder
@@ -170,9 +218,10 @@ export default function EntityCoverImage({
       <Building2 size={48} />
 
       <span>
-        {loading
-          ? "Đang tải ảnh..."
-          : fallbackText
+        {
+          loading
+            ? "Đang tải ảnh..."
+            : fallbackText
         }
       </span>
 

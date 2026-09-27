@@ -13,6 +13,11 @@ import {
   X,
 } from "lucide-react";
 
+import {
+  resolveImageUrl,
+} from "../../utils/imageUrl";
+
+
 export default function ImageGallery({
   images = [],
   title = "Bất động sản",
@@ -48,21 +53,20 @@ export default function ImageGallery({
 
     }, [images]);
 
+
   const [selectedIndex, setSelectedIndex] =
     useState(0);
 
   const [lightboxOpen, setLightboxOpen] =
     useState(false);
 
-  /*
-   * Nếu danh sách ảnh thay đổi,
-   * quay về ảnh đầu tiên.
-   */
+
   useEffect(() => {
 
     setSelectedIndex(0);
 
   }, [sortedImages.length]);
+
 
   const selectedImage =
     sortedImages[selectedIndex]
@@ -70,6 +74,15 @@ export default function ImageGallery({
 
   const total =
     sortedImages.length;
+
+
+  const selectedImageUrl =
+    selectedImage?.imageUrl
+      ? resolveImageUrl(
+          selectedImage.imageUrl
+        )
+      : "";
+
 
   const previousImage = () => {
 
@@ -85,6 +98,7 @@ export default function ImageGallery({
     );
   };
 
+
   const nextImage = () => {
 
     if (total <= 1) {
@@ -99,6 +113,7 @@ export default function ImageGallery({
     );
   };
 
+
   /*
    * Keyboard trong lightbox.
    */
@@ -107,6 +122,7 @@ export default function ImageGallery({
     if (!lightboxOpen) {
       return;
     }
+
 
     const handleKeyDown =
       (event) => {
@@ -120,12 +136,14 @@ export default function ImageGallery({
           );
         }
 
+
         if (
           event.key === "ArrowLeft"
         ) {
 
           previousImage();
         }
+
 
         if (
           event.key === "ArrowRight"
@@ -135,20 +153,21 @@ export default function ImageGallery({
         }
       };
 
+
     window.addEventListener(
       "keydown",
       handleKeyDown
     );
 
-    /*
-     * Khóa scroll phía sau modal.
-     */
+
     const oldOverflow =
       document.body.style
         .overflow;
 
+
     document.body.style
       .overflow = "hidden";
+
 
     return () => {
 
@@ -156,6 +175,7 @@ export default function ImageGallery({
         "keydown",
         handleKeyDown
       );
+
 
       document.body.style
         .overflow =
@@ -166,6 +186,7 @@ export default function ImageGallery({
     lightboxOpen,
     total,
   ]);
+
 
   /*
    * Không có ảnh.
@@ -195,6 +216,7 @@ export default function ImageGallery({
     );
   }
 
+
   return (
 
     <>
@@ -216,7 +238,7 @@ export default function ImageGallery({
 
             <img
               src={
-                selectedImage.imageUrl
+                selectedImageUrl
               }
               alt={
                 selectedImage.altText
@@ -234,6 +256,7 @@ export default function ImageGallery({
 
           </button>
 
+
           {/* COUNTER */}
 
           <div className="gallery-counter">
@@ -245,6 +268,7 @@ export default function ImageGallery({
             {total}
 
           </div>
+
 
           {/* MAIN ARROWS */}
 
@@ -265,6 +289,7 @@ export default function ImageGallery({
                 <ChevronLeft />
               </button>
 
+
               <button
                 type="button"
                 className="
@@ -283,6 +308,7 @@ export default function ImageGallery({
 
         </div>
 
+
         {/* ======================
             THUMBNAILS
         ====================== */}
@@ -295,52 +321,65 @@ export default function ImageGallery({
               (
                 image,
                 index
-              ) => (
+              ) => {
 
-                <button
-                  type="button"
-                  key={image.id}
-                  className={
-                    `gallery-thumbnail ${
-                      selectedIndex
-                        === index
-                        ? "active"
-                        : ""
-                    }`
-                  }
-                  onClick={() =>
-                    setSelectedIndex(
-                      index
-                    )
-                  }
-                >
+                const imageUrl =
+                  resolveImageUrl(
+                    image.imageUrl
+                  );
 
-                  <img
-                    src={
-                      image.imageUrl
+
+                return (
+
+                  <button
+                    type="button"
+                    key={
+                      image.id
+                      ?? `${image.imageUrl}-${index}`
                     }
-                    alt={
-                      image.altText
-                      || `${title} ${index + 1}`
+                    className={
+                      `gallery-thumbnail ${
+                        selectedIndex
+                          === index
+                          ? "active"
+                          : ""
+                      }`
                     }
-                    loading="lazy"
-                  />
+                    onClick={() =>
+                      setSelectedIndex(
+                        index
+                      )
+                    }
+                  >
 
-                  {image.primary && (
+                    <img
+                      src={
+                        imageUrl
+                      }
+                      alt={
+                        image.altText
+                        || `${title} ${index + 1}`
+                      }
+                      loading="lazy"
+                    />
 
-                    <span className="gallery-primary-mark">
-                      Đại diện
-                    </span>
-                  )}
+                    {image.primary && (
 
-                </button>
-              )
+                      <span className="gallery-primary-mark">
+                        Đại diện
+                      </span>
+                    )}
+
+                  </button>
+                );
+              }
             )}
 
           </div>
         )}
 
       </div>
+
 
       {/* =========================
           LIGHTBOX
@@ -372,6 +411,7 @@ export default function ImageGallery({
             <X />
           </button>
 
+
           {/* IMAGE COUNT */}
 
           <div className="lightbox-counter">
@@ -381,6 +421,7 @@ export default function ImageGallery({
             {total}
 
           </div>
+
 
           {/* PREVIOUS */}
 
@@ -404,6 +445,7 @@ export default function ImageGallery({
             </button>
           )}
 
+
           {/* FULL IMAGE */}
 
           <div
@@ -415,13 +457,14 @@ export default function ImageGallery({
 
             <img
               src={
-                selectedImage.imageUrl
+                selectedImageUrl
               }
               alt={
                 selectedImage.altText
                 || title
               }
             />
+
 
             {selectedImage.altText && (
 
@@ -431,6 +474,7 @@ export default function ImageGallery({
             )}
 
           </div>
+
 
           {/* NEXT */}
 
@@ -454,6 +498,7 @@ export default function ImageGallery({
             </button>
           )}
 
+
           {/* BOTTOM THUMBNAILS */}
 
           {total > 1 && (
@@ -469,33 +514,48 @@ export default function ImageGallery({
                 (
                   image,
                   index
-                ) => (
+                ) => {
 
-                  <button
-                    type="button"
-                    key={image.id}
-                    className={
-                      selectedIndex
-                        === index
-                        ? "active"
-                        : ""
-                    }
-                    onClick={() =>
-                      setSelectedIndex(
-                        index
-                      )
-                    }
-                  >
+                  const imageUrl =
+                    resolveImageUrl(
+                      image.imageUrl
+                    );
 
-                    <img
-                      src={
-                        image.imageUrl
+
+                  return (
+
+                    <button
+                      type="button"
+                      key={
+                        image.id
+                        ?? `${image.imageUrl}-${index}`
                       }
-                      alt=""
-                    />
+                      className={
+                        selectedIndex
+                          === index
+                          ? "active"
+                          : ""
+                      }
+                      onClick={() =>
+                        setSelectedIndex(
+                          index
+                        )
+                      }
+                    >
 
-                  </button>
-                )
+                      <img
+                        src={
+                          imageUrl
+                        }
+                        alt={
+                          image.altText
+                          || ""
+                        }
+                      />
+
+                    </button>
+                  );
+                }
               )}
 
             </div>

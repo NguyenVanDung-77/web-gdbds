@@ -26,6 +26,11 @@ import {
 import MultiImageUploader
   from "../../components/common/MultiImageUploader";
 
+import {
+  resolveImageUrl,
+} from "../../utils/imageUrl";
+
+
 export default function AdminImageManagerPage() {
 
   const {
@@ -571,7 +576,9 @@ export default function AdminImageManagerPage() {
 
                     <img
                       src={
-                        image.imageUrl
+                        resolveImageUrl(
+                          image.imageUrl
+                        )
                       }
                       alt={
                         image.altText
@@ -749,7 +756,9 @@ export default function AdminImageManagerPage() {
 
                   <img
                     src={
-                      image.imageUrl
+                      resolveImageUrl(
+                        image.imageUrl
+                      )
                     }
                     alt={
                       image.altText
@@ -811,7 +820,9 @@ export default function AdminImageManagerPage() {
             <img
               className="edit-image-preview"
               src={
-                editingImage.imageUrl
+                resolveImageUrl(
+                  editingImage.imageUrl
+                )
               }
               alt=""
             />
