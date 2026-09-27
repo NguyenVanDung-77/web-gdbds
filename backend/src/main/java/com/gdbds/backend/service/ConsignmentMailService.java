@@ -1,13 +1,17 @@
 package com.gdbds.backend.service;
 
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import com.gdbds.backend.entity.Consignment;
@@ -21,37 +25,85 @@ import com.gdbds.backend.repository.UserRepository;
 @Service
 public class ConsignmentMailService {
 
-    private final JavaMailSender mailSender;
+    // =====================================================
+    // BREVO
+    // =====================================================
+
+    private static final String BREVO_SEND_EMAIL_URL =
+            "https://api.brevo.com/v3/smtp/email";
+
+
+    // =====================================================
+    // REPOSITORY
+    // =====================================================
 
     private final UserRepository userRepository;
 
+
+    // =====================================================
+    // HTTP CLIENT
+    // =====================================================
+
+    private final HttpClient httpClient;
+
+
+    // =====================================================
+    // CONFIG
+    // =====================================================
+
+    private final String brevoApiKey;
+
     private final String senderEmail;
+
+    private final String senderName;
 
     private final String frontendBaseUrl;
 
 
+    // =====================================================
+    // CONSTRUCTOR
+    // =====================================================
+
     public ConsignmentMailService(
-            JavaMailSender mailSender,
+
             UserRepository userRepository,
 
-            @Value("${spring.mail.username:}")
+            @Value("${BREVO_API_KEY:}")
+            String brevoApiKey,
+
+            @Value("${BREVO_SENDER_EMAIL:}")
             String senderEmail,
+
+            @Value("${BREVO_SENDER_NAME:GDBDS}")
+            String senderName,
 
             @Value("${app.frontend-base-url:http://localhost:5173}")
             String frontendBaseUrl
-    ) {
 
-        this.mailSender =
-                mailSender;
+    ) {
 
         this.userRepository =
                 userRepository;
 
+        this.brevoApiKey =
+                brevoApiKey;
+
         this.senderEmail =
                 senderEmail;
 
+        this.senderName =
+                senderName;
+
         this.frontendBaseUrl =
                 frontendBaseUrl;
+
+        this.httpClient =
+                HttpClient
+                        .newBuilder()
+                        .connectTimeout(
+                                Duration.ofSeconds(15)
+                        )
+                        .build();
     }
 
 
@@ -64,17 +116,17 @@ public class ConsignmentMailService {
     ) {
 
         // =================================================
-        // 1. KIỂM TRA EMAIL HỆ THỐNG
+        // 1. KIỂM TRA BREVO API KEY
         // =================================================
 
         if (
-                senderEmail == null
-                ||
-                senderEmail.isBlank()
+                brevoApiKey == null
+                        ||
+                brevoApiKey.isBlank()
         ) {
 
-            System.out.println(
-                    "[MAIL] Chưa cấu hình MAIL_USERNAME."
+            System.err.println(
+                    "[CONSIGNMENT MAIL] Chưa cấu hình BREVO_API_KEY."
             );
 
             return;
@@ -82,7 +134,25 @@ public class ConsignmentMailService {
 
 
         // =================================================
-        // 2. LẤY TẤT CẢ AGENT ACTIVE
+        // 2. KIỂM TRA SENDER EMAIL
+        // =================================================
+
+        if (
+                senderEmail == null
+                        ||
+                senderEmail.isBlank()
+        ) {
+
+            System.err.println(
+                    "[CONSIGNMENT MAIL] Chưa cấu hình BREVO_SENDER_EMAIL."
+            );
+
+            return;
+        }
+
+
+        // =================================================
+        // 3. LẤY TẤT CẢ AGENT ACTIVE
         // =================================================
 
         List<User> agents =
@@ -96,20 +166,22 @@ public class ConsignmentMailService {
         if (agents.isEmpty()) {
 
             System.out.println(
-                    "[MAIL] Chưa có Agent ACTIVE."
+                    "[CONSIGNMENT MAIL] Chưa có Agent ACTIVE."
             );
 
             return;
         }
 
 
-        int successCount = 0;
+        int successCount =
+                0;
 
-        int failedCount = 0;
+        int failedCount =
+                0;
 
 
         // =================================================
-        // 3. GỬI RIÊNG CHO TỪNG AGENT
+        // 4. GỬI RIÊNG CHO TỪNG AGENT
         // =================================================
 
         for (User agent : agents) {
@@ -139,10 +211,11 @@ public class ConsignmentMailService {
 
 
                 System.out.println(
-                        "[MAIL] Đã gửi ký gửi #"
+                        "[CONSIGNMENT MAIL] Đã gửi ký gửi #"
                                 + consignment.getId()
                                 + " tới "
                                 + receiver
+                                + " qua Brevo API."
                 );
 
 
@@ -152,7 +225,7 @@ public class ConsignmentMailService {
 
 
                 System.err.println(
-                        "[MAIL] Không gửi được tới "
+                        "[CONSIGNMENT MAIL] Không gửi được tới "
                                 + receiver
                                 + ": "
                                 + exception.getMessage()
@@ -161,46 +234,238 @@ public class ConsignmentMailService {
         }
 
 
+        // =================================================
+        // 5. LOG KẾT QUẢ
+        // =================================================
+
         System.out.println(
-                "[MAIL] Hồ sơ #"
+                "[CONSIGNMENT MAIL] Hồ sơ #"
                         + consignment.getId()
                         + " | Thành công: "
                         + successCount
-                        + " | Lỗi: "
+                        + " | Thất bại: "
                         + failedCount
         );
     }
 
 
     // =====================================================
-    // GỬI MAIL CHO 1 AGENT
+    // GỬI CHO 1 AGENT
     // =====================================================
 
     private void sendToAgent(
+
             User agent,
+
             String receiver,
+
             Consignment consignment
+
     ) {
 
-        SimpleMailMessage mail =
-                new SimpleMailMessage();
-
-
-        mail.setFrom(
-                senderEmail
-        );
-
-
-        mail.setTo(
-                receiver
-        );
-
-
-        mail.setSubject(
+        String subject =
                 "[GDBDS] Có hồ sơ ký gửi bất động sản mới #"
-                        + consignment.getId()
-        );
+                        + consignment.getId();
 
+
+        String content =
+                buildBody(
+                        agent,
+                        consignment
+                );
+
+
+        sendViaBrevo(
+                receiver,
+                safe(
+                        agent.getFullName(),
+                        "Agent"
+                ),
+                subject,
+                content
+        );
+    }
+
+
+    // =====================================================
+    // BREVO HTTP API
+    // =====================================================
+
+    private void sendViaBrevo(
+
+            String receiverEmail,
+
+            String receiverName,
+
+            String subject,
+
+            String body
+
+    ) {
+
+        String payload =
+                "{"
+                        + "\"sender\":{"
+                        + "\"name\":"
+                        + jsonString(
+                                safe(
+                                        senderName,
+                                        "GDBDS"
+                                )
+                        )
+                        + ","
+                        + "\"email\":"
+                        + jsonString(
+                                senderEmail.trim()
+                        )
+                        + "},"
+
+                        + "\"to\":[{"
+                        + "\"email\":"
+                        + jsonString(
+                                receiverEmail
+                        )
+                        + ","
+                        + "\"name\":"
+                        + jsonString(
+                                receiverName
+                        )
+                        + "}],"
+
+                        + "\"subject\":"
+                        + jsonString(
+                                subject
+                        )
+                        + ","
+
+                        + "\"textContent\":"
+                        + jsonString(
+                                body
+                        )
+
+                        + "}";
+
+
+        HttpRequest request =
+                HttpRequest
+                        .newBuilder()
+                        .uri(
+                                URI.create(
+                                        BREVO_SEND_EMAIL_URL
+                                )
+                        )
+                        .timeout(
+                                Duration.ofSeconds(30)
+                        )
+                        .header(
+                                "accept",
+                                "application/json"
+                        )
+                        .header(
+                                "content-type",
+                                "application/json"
+                        )
+                        .header(
+                                "api-key",
+                                brevoApiKey.trim()
+                        )
+                        .POST(
+                                HttpRequest.BodyPublishers
+                                        .ofString(
+                                                payload,
+                                                StandardCharsets.UTF_8
+                                        )
+                        )
+                        .build();
+
+
+        HttpResponse<String> response;
+
+        try {
+
+            response =
+                    httpClient.send(
+                            request,
+                            HttpResponse.BodyHandlers.ofString(
+                                    StandardCharsets.UTF_8
+                            )
+                    );
+
+        } catch (InterruptedException exception) {
+
+            Thread.currentThread()
+                    .interrupt();
+
+            throw new IllegalStateException(
+                    "Luồng gửi email Brevo bị gián đoạn.",
+                    exception
+            );
+
+        } catch (Exception exception) {
+
+            throw new IllegalStateException(
+                    "Không thể kết nối tới Brevo API: "
+                            + exception.getMessage(),
+                    exception
+            );
+        }
+
+
+        int statusCode =
+                response.statusCode();
+
+
+        if (
+                statusCode < 200
+                        ||
+                statusCode >= 300
+        ) {
+
+            String responseBody =
+                    response.body();
+
+
+            if (responseBody == null) {
+
+                responseBody =
+                        "";
+            }
+
+
+            if (responseBody.length() > 500) {
+
+                responseBody =
+                        responseBody.substring(
+                                0,
+                                500
+                        );
+            }
+
+
+            throw new IllegalStateException(
+                    "Brevo trả về HTTP "
+                            + statusCode
+                            + (
+                            responseBody.isBlank()
+                                    ? ""
+                                    : " - " + responseBody
+                    )
+            );
+        }
+    }
+
+
+    // =====================================================
+    // MAIL BODY
+    // =====================================================
+
+    private String buildBody(
+
+            User agent,
+
+            Consignment consignment
+
+    ) {
 
         String agentName =
                 safe(
@@ -256,12 +521,11 @@ public class ConsignmentMailService {
 
 
         String agentLink =
-                frontendBaseUrl
+                normalizeFrontendBaseUrl()
                         + "/agent/consignments";
 
 
-        String content =
-                """
+        return """
                 Xin chào %s,
 
                 Hệ thống GDBDS vừa nhận được một hồ sơ ký gửi bất động sản mới.
@@ -315,28 +579,18 @@ public class ConsignmentMailService {
 
                 GDBDS
                 """
-                        .formatted(
-                                agentName,
-                                consignment.getId(),
-                                customerName,
-                                customerPhone,
-                                customerEmail,
-                                transaction,
-                                price,
-                                area,
-                                address,
-                                agentLink
-                        );
-
-
-        mail.setText(
-                content
-        );
-
-
-        mailSender.send(
-                mail
-        );
+                .formatted(
+                        agentName,
+                        consignment.getId(),
+                        customerName,
+                        customerPhone,
+                        customerEmail,
+                        transaction,
+                        price,
+                        area,
+                        address,
+                        agentLink
+                );
     }
 
 
@@ -355,7 +609,8 @@ public class ConsignmentMailService {
 
 
         if (
-                value == TransactionType.SALE
+                value
+                        == TransactionType.SALE
         ) {
 
             return "Bán";
@@ -363,7 +618,8 @@ public class ConsignmentMailService {
 
 
         if (
-                value == TransactionType.RENT
+                value
+                        == TransactionType.RENT
         ) {
 
             return "Cho thuê";
@@ -434,7 +690,7 @@ public class ConsignmentMailService {
 
         if (
                 email == null
-                ||
+                        ||
                 email.isBlank()
         ) {
 
@@ -451,17 +707,148 @@ public class ConsignmentMailService {
 
 
     // =====================================================
+    // FRONTEND URL
+    // =====================================================
+
+    private String normalizeFrontendBaseUrl() {
+
+        if (
+                frontendBaseUrl == null
+                        ||
+                frontendBaseUrl.isBlank()
+        ) {
+
+            return "http://localhost:5173";
+        }
+
+
+        String url =
+                frontendBaseUrl.trim();
+
+
+        while (
+                url.endsWith("/")
+        ) {
+
+            url =
+                    url.substring(
+                            0,
+                            url.length() - 1
+                    );
+        }
+
+
+        return url;
+    }
+
+
+    // =====================================================
+    // JSON STRING
+    // =====================================================
+
+    private String jsonString(
+            String value
+    ) {
+
+        if (value == null) {
+
+            return "\"\"";
+        }
+
+
+        StringBuilder result =
+                new StringBuilder();
+
+        result.append('"');
+
+
+        for (
+                int index = 0;
+                index < value.length();
+                index++
+        ) {
+
+            char character =
+                    value.charAt(
+                            index
+                    );
+
+
+            switch (character) {
+
+                case '"':
+                    result.append("\\\"");
+                    break;
+
+                case '\\':
+                    result.append("\\\\");
+                    break;
+
+                case '\b':
+                    result.append("\\b");
+                    break;
+
+                case '\f':
+                    result.append("\\f");
+                    break;
+
+                case '\n':
+                    result.append("\\n");
+                    break;
+
+                case '\r':
+                    result.append("\\r");
+                    break;
+
+                case '\t':
+                    result.append("\\t");
+                    break;
+
+                default:
+
+                    if (character < 32) {
+
+                        result.append(
+                                String.format(
+                                        "\\u%04x",
+                                        (int) character
+                                )
+                        );
+
+                    } else {
+
+                        result.append(
+                                character
+                        );
+                    }
+
+                    break;
+            }
+        }
+
+
+        result.append('"');
+
+
+        return result.toString();
+    }
+
+
+    // =====================================================
     // TEXT
     // =====================================================
 
     private String safe(
+
             String value,
+
             String fallback
+
     ) {
 
         if (
                 value == null
-                ||
+                        ||
                 value.isBlank()
         ) {
 
