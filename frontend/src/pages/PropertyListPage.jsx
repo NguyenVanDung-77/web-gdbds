@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useMemo,
@@ -7,12 +8,15 @@ import {
 
 import {
   Building2,
+  CheckCircle2,
   SlidersHorizontal,
 } from "lucide-react";
 
 import {
   useSearchParams,
 } from "react-router-dom";
+
+import http from "../api/http";
 
 import {
   propertyApi,
@@ -26,1091 +30,971 @@ import {
   propertyTypeApi,
 } from "../api/propertyTypeApi";
 
-import PropertyFilter
-  from "../components/property/PropertyFilter";
+import PropertyFilter from "../components/property/PropertyFilter";
+import PropertyGrid from "../components/property/PropertyGrid";
+import PropertySort from "../components/property/PropertySort";
+import Pagination from "../components/property/Pagination";
 
-import PropertyGrid
-  from "../components/property/PropertyGrid";
+// =====================================================
+// CAC TRUONG TIM KIEM DUNG CHUNG
+// =====================================================
 
-import PropertySort
-  from "../components/property/PropertySort";
+const COMMON_FILTER_KEYS = [
+  "keyword",
+  "transactionType",
+  "projectId",
+  "propertyTypeId",
+  "addressKeyword",
 
-import Pagination
-  from "../components/property/Pagination";
+  "minPrice",
+  "maxPrice",
+  "priceNegotiable",
 
+  "minArea",
+  "maxArea",
 
-const EMPTY_FILTERS = {
+  "bedrooms",
+  "bathrooms",
+  "floor",
 
-  keyword: "",
+  "direction",
+  "balconyDirection",
 
-  transactionType: "",
+  "furnitureStatus",
+  "legalStatus",
+  "interiorKeyword",
 
-  projectId: "",
+  "status",
+  "featured",
+  "verified",
 
-  propertyTypeId: "",
+  "propertyViewKeyword",
+  "descriptionKeyword",
 
-  minPrice: "",
+  "amenityId",
+  "buildingAmenitiesKeyword",
+  "externalAmenitiesKeyword",
+];
 
-  maxPrice: "",
+// =====================================================
+// CAC TRUONG RIENG CUA BDS CHO THUE
+// =====================================================
 
-  minArea: "",
+const RENT_FILTER_KEYS = [
+  "minDepositMonths",
+  "maxDepositMonths",
+  "paymentCycleMonths",
+  "monthlyCostsKeyword",
+];
 
-  maxArea: "",
+// =====================================================
+// CAC TRUONG RIENG CUA BDS BAN
+// =====================================================
 
-  bedrooms: "",
+const SALE_FILTER_KEYS = [
+  "saleTransferType",
+  "occupancyStatus",
+  "transferFeeKeyword",
+];
 
-  bathrooms: "",
+// =====================================================
+// TAT CA CAC TRUONG
+// =====================================================
 
-  direction: "",
+const ALL_FILTER_KEYS = [
+  ...COMMON_FILTER_KEYS,
+  ...RENT_FILTER_KEYS,
+  ...SALE_FILTER_KEYS,
+];
 
-  furnitureStatus: "",
+const EMPTY_FILTERS = Object.fromEntries(
+  ALL_FILTER_KEYS.map((key) => [key, ""])
+);
 
-  legalStatus: "",
-};
+const DEFAULT_SORT = "createdAt,desc";
+const DEFAULT_PAGE_SIZE = 12;
 
+// =====================================================
+// XAC DINH TRUONG LOC THEO GIAO DICH
+// =====================================================
+
+function getAllowedFilterKeys(transactionType) {
+  if (transactionType === "RENT") {
+    return [
+      ...COMMON_FILTER_KEYS,
+      ...RENT_FILTER_KEYS,
+    ];
+  }
+
+  if (transactionType === "SALE") {
+    return [
+      ...COMMON_FILTER_KEYS,
+      ...SALE_FILTER_KEYS,
+    ];
+  }
+
+  return COMMON_FILTER_KEYS;
+}
+
+// =====================================================
+// DOC BO LOC TU URL
+// =====================================================
+
+function readFiltersFromUrl(searchParams) {
+  const result = { ...EMPTY_FILTERS };
+
+  const transactionType =
+    searchParams.get("transactionType") || "";
+
+  const allowedKeys =
+    getAllowedFilterKeys(transactionType);
+
+  for (const key of allowedKeys) {
+    result[key] = searchParams.get(key) ?? "";
+  }
+
+  return result;
+}
+
+// =====================================================
+// DOC SAP XEP TU URL
+// =====================================================
+
+function readSortFromUrl(searchParams) {
+  const sortBy =
+    searchParams.get("sortBy") || "createdAt";
+
+  const sortDir =
+    searchParams.get("sortDir") || "desc";
+
+  return `${sortBy},${sortDir}`;
+}
+
+// =====================================================
+// TAO URL TU BO LOC
+// =====================================================
+
+function createSearchParams(
+  filters,
+  sortValue = DEFAULT_SORT
+) {
+  const params = new URLSearchParams();
+
+  const transactionType =
+    filters.transactionType || "";
+
+  const allowedKeys =
+    getAllowedFilterKeys(transactionType);
+
+  // Chi dua cac truong hop le vao URL
+  for (const key of allowedKeys) {
+    const value = filters[key];
+
+    if (
+      value !== undefined &&
+      value !== null &&
+      String(value).trim() !== ""
+    ) {
+      params.set(key, String(value).trim());
+    }
+  }
+
+  const [sortBy, sortDir] =
+    sortValue.split(",");
+
+  params.set(
+    "sortBy",
+    sortBy || "createdAt"
+  );
+
+  params.set(
+    "sortDir",
+    sortDir || "desc"
+  );
+
+  // Tim kiem moi luon ve trang dau
+  params.set("page", "0");
+
+  params.set(
+    "size",
+    String(DEFAULT_PAGE_SIZE)
+  );
+
+  return params;
+}
+
+// =====================================================
+// CHUAN HOA DU LIEU DANH SACH TU API
+// =====================================================
+
+function extractArray(responseData) {
+  if (Array.isArray(responseData)) {
+    return responseData;
+  }
+
+  if (Array.isArray(responseData?.content)) {
+    return responseData.content;
+  }
+
+  if (Array.isArray(responseData?.data)) {
+    return responseData.data;
+  }
+
+  if (Array.isArray(responseData?.data?.content)) {
+    return responseData.data.content;
+  }
+
+  return [];
+}
+
+// =====================================================
+// TRANG DANH SACH BAT DONG SAN
+// =====================================================
 
 export default function PropertyListPage() {
-
   const [
     searchParams,
     setSearchParams,
-  ] =
-    useSearchParams();
+  ] = useSearchParams();
 
+  // =====================================================
+  // STATE - FILTER
+  // =====================================================
 
   const [
     filters,
     setFilters,
-  ] =
-    useState({
-      ...EMPTY_FILTERS,
-    });
-
+  ] = useState(() =>
+    readFiltersFromUrl(searchParams)
+  );
 
   const [
     projects,
     setProjects,
-  ] =
-    useState([]);
-
+  ] = useState([]);
 
   const [
     propertyTypes,
     setPropertyTypes,
-  ] =
-    useState([]);
+  ] = useState([]);
 
+  const [
+    amenities,
+    setAmenities,
+  ] = useState([]);
+
+  // =====================================================
+  // STATE - RESULTS
+  // =====================================================
 
   const [
     pageData,
     setPageData,
-  ] =
-    useState(null);
-
+  ] = useState(null);
 
   const [
     loading,
     setLoading,
-  ] =
-    useState(true);
-
+  ] = useState(true);
 
   const [
     error,
     setError,
-  ] =
-    useState("");
+  ] = useState("");
 
+  // =====================================================
+  // STATE - SORT
+  // =====================================================
 
   const [
     sortValue,
     setSortValue,
-  ] =
-    useState(
-      "createdAt,desc"
-    );
-
+  ] = useState(() =>
+    readSortFromUrl(searchParams)
+  );
 
   // =====================================================
   // SMART SORT BAR
-  //
-  // Cuộn xuống -> ẩn
-  // Cuộn lên    -> hiện
-  // Gần đầu trang -> luôn hiện
   // =====================================================
 
   const [
     showSortBar,
     setShowSortBar,
-  ] =
-    useState(true);
+  ] = useState(true);
 
+  const lastScrollYRef = useRef(0);
+  const tickingRef = useRef(false);
 
-  const lastScrollYRef =
-    useRef(0);
-
-
-  const tickingRef =
-    useRef(false);
-
+  // =====================================================
+  // SCROLL EFFECT
+  // Giu thanh sap xep tu an khi cuon xuong
+  // =====================================================
 
   useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
 
-    lastScrollYRef.current =
-      window.scrollY;
+    const handleScroll = () => {
+      if (tickingRef.current) {
+        return;
+      }
 
+      tickingRef.current = true;
 
-    const handleScroll =
-      () => {
+      window.requestAnimationFrame(() => {
+        const currentScrollY =
+          window.scrollY;
 
-        if (
-          tickingRef.current
-        ) {
+        const previousScrollY =
+          lastScrollYRef.current;
 
-          return;
+        const difference =
+          currentScrollY - previousScrollY;
+
+        if (currentScrollY <= 80) {
+          setShowSortBar(true);
+        } else if (difference > 6) {
+          setShowSortBar(false);
+        } else if (difference < -6) {
+          setShowSortBar(true);
         }
 
+        lastScrollYRef.current =
+          currentScrollY;
 
-        tickingRef.current =
-          true;
-
-
-        window.requestAnimationFrame(
-          () => {
-
-            const currentScrollY =
-              window.scrollY;
-
-
-            const previousScrollY =
-              lastScrollYRef.current;
-
-
-            const difference =
-              currentScrollY
-              -
-              previousScrollY;
-
-
-            // =========================================
-            // GẦN ĐẦU TRANG -> LUÔN HIỆN
-            // =========================================
-
-            if (
-              currentScrollY <= 80
-            ) {
-
-              setShowSortBar(
-                true
-              );
-
-
-            // =========================================
-            // CUỘN XUỐNG
-            // =========================================
-
-            } else if (
-              difference > 6
-            ) {
-
-              setShowSortBar(
-                false
-              );
-
-
-            // =========================================
-            // CUỘN LÊN
-            // =========================================
-
-            } else if (
-              difference < -6
-            ) {
-
-              setShowSortBar(
-                true
-              );
-            }
-
-
-            lastScrollYRef.current =
-              currentScrollY;
-
-
-            tickingRef.current =
-              false;
-          }
-        );
-      };
-
+        tickingRef.current = false;
+      });
+    };
 
     window.addEventListener(
       "scroll",
       handleScroll,
-      {
-        passive: true,
-      }
+      { passive: true }
     );
 
-
     return () => {
-
       window.removeEventListener(
         "scroll",
         handleScroll
       );
     };
-
   }, []);
-
-
-  // =====================================================
-  // QUERY OBJECT
-  // =====================================================
-
-  const queryObject =
-    useMemo(
-      () => {
-
-        const params = {};
-
-
-        searchParams.forEach(
-          (
-            value,
-            key
-          ) => {
-
-            if (
-              value !== ""
-            ) {
-
-              params[key] =
-                value;
-            }
-          }
-        );
-
-
-        params.page =
-          params.page
-          ??
-          0;
-
-
-        params.size =
-          params.size
-          ??
-          12;
-
-
-        params.sortBy =
-          params.sortBy
-          ??
-          "createdAt";
-
-
-        params.sortDir =
-          params.sortDir
-          ??
-          "desc";
-
-
-        return params;
-
-      },
-      [
-        searchParams,
-      ]
-    );
-
-
-  // =====================================================
-  // LOAD FILTER OPTIONS
-  // =====================================================
-
-  useEffect(() => {
-
-    const loadOptions =
-      async () => {
-
-        try {
-
-          const [
-            projectResponse,
-            typeResponse,
-          ] =
-            await Promise.all([
-
-              projectApi
-                .getAll(),
-
-              propertyTypeApi
-                .getAll(),
-            ]);
-
-
-          setProjects(
-            projectResponse.data
-            ||
-            []
-          );
-
-
-          setPropertyTypes(
-            typeResponse.data
-            ||
-            []
-          );
-
-
-        } catch (
-          loadError
-        ) {
-
-          console.error(
-            "Không tải được bộ lọc:",
-            loadError
-          );
-        }
-      };
-
-
-    loadOptions();
-
-  }, []);
-
 
   // =====================================================
   // URL -> FILTER
+  //
+  // Khi tai lai trang hoac bam Back/Forward,
+  // form se doc lai cac dieu kien tren URL.
   // =====================================================
 
   useEffect(() => {
+    const nextFilters =
+      readFiltersFromUrl(searchParams);
 
-    setFilters({
-
-      keyword:
-        searchParams.get(
-          "keyword"
-        )
-        ||
-        "",
-
-      transactionType:
-        searchParams.get(
-          "transactionType"
-        )
-        ||
-        "",
-
-      projectId:
-        searchParams.get(
-          "projectId"
-        )
-        ||
-        "",
-
-      propertyTypeId:
-        searchParams.get(
-          "propertyTypeId"
-        )
-        ||
-        "",
-
-      minPrice:
-        searchParams.get(
-          "minPrice"
-        )
-        ||
-        "",
-
-      maxPrice:
-        searchParams.get(
-          "maxPrice"
-        )
-        ||
-        "",
-
-      minArea:
-        searchParams.get(
-          "minArea"
-        )
-        ||
-        "",
-
-      maxArea:
-        searchParams.get(
-          "maxArea"
-        )
-        ||
-        "",
-
-      bedrooms:
-        searchParams.get(
-          "bedrooms"
-        )
-        ||
-        "",
-
-      bathrooms:
-        searchParams.get(
-          "bathrooms"
-        )
-        ||
-        "",
-
-      direction:
-        searchParams.get(
-          "direction"
-        )
-        ||
-        "",
-
-      furnitureStatus:
-        searchParams.get(
-          "furnitureStatus"
-        )
-        ||
-        "",
-
-      legalStatus:
-        searchParams.get(
-          "legalStatus"
-        )
-        ||
-        "",
-    });
-
-
-    const sortBy =
-      searchParams.get(
-        "sortBy"
-      )
-      ||
-      "createdAt";
-
-
-    const sortDir =
-      searchParams.get(
-        "sortDir"
-      )
-      ||
-      "desc";
-
+    setFilters(nextFilters);
 
     setSortValue(
-      `${sortBy},${sortDir}`
+      readSortFromUrl(searchParams)
     );
-
   }, [searchParams]);
 
+  // =====================================================
+  // TAO QUERY OBJECT CHO BACKEND
+  //
+  // Chi gui cac tham so da khai bao trong
+  // PropertySearchRequest.java.
+  // =====================================================
+
+  const queryObject = useMemo(() => {
+    const appliedFilters =
+      readFiltersFromUrl(searchParams);
+
+    const allowedKeys =
+      getAllowedFilterKeys(
+        appliedFilters.transactionType
+      );
+
+    const params = {};
+
+    for (const key of allowedKeys) {
+      const value = appliedFilters[key];
+
+      if (
+        value !== undefined &&
+        value !== null &&
+        String(value).trim() !== ""
+      ) {
+        params[key] = value;
+      }
+    }
+
+    params.page =
+      searchParams.get("page") || 0;
+
+    params.size =
+      searchParams.get("size") ||
+      DEFAULT_PAGE_SIZE;
+
+    params.sortBy =
+      searchParams.get("sortBy") ||
+      "createdAt";
+
+    params.sortDir =
+      searchParams.get("sortDir") ||
+      "desc";
+
+    return params;
+  }, [searchParams]);
+
+  // =====================================================
+  // DEM BO LOC DANG AP DUNG
+  // =====================================================
+
+  const activeFilterCount = useMemo(() => {
+    const appliedFilters =
+      readFiltersFromUrl(searchParams);
+
+    const allowedKeys =
+      getAllowedFilterKeys(
+        appliedFilters.transactionType
+      );
+
+    return allowedKeys.filter((key) => {
+      return (
+        String(
+          appliedFilters[key] ?? ""
+        ).trim() !== ""
+      );
+    }).length;
+  }, [searchParams]);
+
+  // =====================================================
+  // LOAD OPTIONS
+  //
+  // Lay du an, loai BDS va tien ich.
+  // Neu mot API loi, cac danh muc khac
+  // van duoc tai binh thuong.
+  // =====================================================
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadOptions = async () => {
+      const results =
+        await Promise.allSettled([
+          projectApi.getAll(),
+          propertyTypeApi.getAll(),
+          http.get("/amenities"),
+        ]);
+
+      if (cancelled) {
+        return;
+      }
+
+      const [
+        projectResult,
+        typeResult,
+        amenityResult,
+      ] = results;
+
+      if (projectResult.status === "fulfilled") {
+        setProjects(
+          extractArray(
+            projectResult.value.data
+          )
+        );
+      } else {
+        console.error(
+          "Không tải được dự án:",
+          projectResult.reason
+        );
+      }
+
+      if (typeResult.status === "fulfilled") {
+        setPropertyTypes(
+          extractArray(
+            typeResult.value.data
+          )
+        );
+      } else {
+        console.error(
+          "Không tải được loại bất động sản:",
+          typeResult.reason
+        );
+      }
+
+      if (amenityResult.status === "fulfilled") {
+        setAmenities(
+          extractArray(
+            amenityResult.value.data
+          )
+        );
+      } else {
+        console.error(
+          "Không tải được danh sách tiện ích:",
+          amenityResult.reason
+        );
+      }
+    };
+
+    loadOptions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // =====================================================
   // LOAD PROPERTIES
+  //
+  // Chi tim kiem khi URL thay doi.
+  // Khong goi API moi lan nguoi dung nhap.
   // =====================================================
 
   useEffect(() => {
+    let cancelled = false;
 
-    const loadProperties =
-      async () => {
+    const loadProperties = async () => {
+      setLoading(true);
+      setError("");
 
-        try {
-
-          setLoading(
-            true
+      try {
+        const response =
+          await propertyApi.search(
+            queryObject
           );
 
-
-          setError(
-            ""
-          );
-
-
-          const response =
-            await propertyApi
-              .search(
-                queryObject
-              );
-
-
-          setPageData(
-            response.data
-          );
-
-
-        } catch (
-          loadError
-        ) {
-
-          console.error(
-            "Không tải được bất động sản:",
-            loadError
-          );
-
-
-          setError(
-            loadError.response
-              ?.data
-              ?.message
-            ||
-            "Không thể tải bất động sản"
-          );
-
-
-        } finally {
-
-          setLoading(
-            false
-          );
+        if (cancelled) {
+          return;
         }
-      };
 
+        setPageData(response.data);
+      } catch (loadError) {
+        if (cancelled) {
+          return;
+        }
+
+        console.error(
+          "Không tải được bất động sản:",
+          loadError
+        );
+
+        setPageData(null);
+
+        setError(
+          loadError.response?.data?.message ||
+          "Không thể tải bất động sản. Vui lòng thử lại."
+        );
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
 
     loadProperties();
 
+    return () => {
+      cancelled = true;
+    };
   }, [queryObject]);
-
 
   // =====================================================
   // FILTER CHANGE
+  //
+  // Nhan gia tri tu PropertyFilter.jsx
   // =====================================================
 
-  const handleChange =
-    (
-      name,
-      value
-    ) => {
+  const handleChange = (name, value) => {
+    setFilters((current) => {
+      const next = {
+        ...current,
+        [name]: value,
+      };
 
-      setFilters(
-        (current) => ({
+      // Chuyen giao dich thi xoa dieu kien
+      // rieng cua SALE va RENT.
+      if (name === "transactionType") {
+        [
+          ...RENT_FILTER_KEYS,
+          ...SALE_FILTER_KEYS,
+        ].forEach((key) => {
+          next[key] = "";
+        });
+      }
 
-          ...current,
-
-          [name]:
-            value,
-        })
-      );
-    };
-
+      return next;
+    });
+  };
 
   // =====================================================
   // SEARCH
+  //
+  // Nhan nut Tim BDS:
+  // - Dong bo URL
+  // - Ve trang 1
+  // - Goi API voi bo loc moi
   // =====================================================
 
-  const handleSearch =
-    () => {
-
-      const params =
-        new URLSearchParams();
-
-
-      Object
-        .entries(
-          filters
-        )
-        .forEach(
-          (
-            [
-              key,
-              value,
-            ]
-          ) => {
-
-            if (
-              value !== ""
-            ) {
-
-              params.set(
-                key,
-                value
-              );
-            }
-          }
-        );
-
-
-      const [
-        sortBy,
-        sortDir,
-      ] =
-        sortValue.split(
-          ","
-        );
-
-
-      params.set(
-        "sortBy",
-        sortBy
+  const handleSearch = () => {
+    const params =
+      createSearchParams(
+        filters,
+        sortValue
       );
 
+    setSearchParams(params);
 
-      params.set(
-        "sortDir",
-        sortDir
-      );
-
-
-      params.set(
-        "page",
-        "0"
-      );
-
-
-      params.set(
-        "size",
-        "12"
-      );
-
-
-      setSearchParams(
-        params
-      );
-    };
-
+    setShowSortBar(true);
+  };
 
   // =====================================================
   // RESET
+  //
+  // Xoa toan bo dieu kien tim kiem
   // =====================================================
 
-  const handleReset =
-    () => {
-
-      setFilters({
-        ...EMPTY_FILTERS,
-      });
-
-
-      setSortValue(
-        "createdAt,desc"
-      );
-
-
-      setSearchParams({
-
-        page:
-          "0",
-
-        size:
-          "12",
-
-        sortBy:
-          "createdAt",
-
-        sortDir:
-          "desc",
-      });
+  const handleReset = () => {
+    const resetFilters = {
+      ...EMPTY_FILTERS,
     };
 
+    setFilters(resetFilters);
+
+    setSortValue(DEFAULT_SORT);
+
+    setSearchParams(
+      createSearchParams(
+        resetFilters,
+        DEFAULT_SORT
+      )
+    );
+
+    setShowSortBar(true);
+  };
 
   // =====================================================
   // SORT
+  //
+  // Giu bo loc, doi sap xep va ve trang dau
   // =====================================================
 
-  const handleSort =
-    (
-      value
-    ) => {
+  const handleSort = (value) => {
+    const [
+      sortBy,
+      sortDir,
+    ] = value.split(",");
 
-      setSortValue(
-        value
-      );
+    setSortValue(value);
 
+    const params =
+      new URLSearchParams(searchParams);
 
-      const [
-        sortBy,
-        sortDir,
-      ] =
-        value.split(
-          ","
-        );
+    params.set(
+      "sortBy",
+      sortBy || "createdAt"
+    );
 
+    params.set(
+      "sortDir",
+      sortDir || "desc"
+    );
 
-      const params =
-        new URLSearchParams(
-          searchParams
-        );
+    params.set("page", "0");
 
+    setSearchParams(params);
 
-      params.set(
-        "sortBy",
-        sortBy
-      );
-
-
-      params.set(
-        "sortDir",
-        sortDir
-      );
-
-
-      params.set(
-        "page",
-        "0"
-      );
-
-
-      setSearchParams(
-        params
-      );
-    };
-
+    setShowSortBar(true);
+  };
 
   // =====================================================
-  // PAGINATION
+  // PAGE
+  //
+  // Giu bo loc va sap xep khi chuyen trang
   // =====================================================
 
-  const handlePage =
-    (
-      page
-    ) => {
+  const handlePage = (page) => {
+    const params =
+      new URLSearchParams(searchParams);
 
-      const params =
-        new URLSearchParams(
-          searchParams
-        );
+    params.set(
+      "page",
+      String(page)
+    );
 
+    setSearchParams(params);
 
-      params.set(
-        "page",
-        String(
-          page
-        )
-      );
+    setShowSortBar(true);
 
-
-      setSearchParams(
-        params
-      );
-
-
-      setShowSortBar(
-        true
-      );
-
-
-      window.scrollTo({
-
-        top:
-          0,
-
-        behavior:
-          "smooth",
-      });
-    };
-
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
 
   // =====================================================
   // RENDER
   // =====================================================
 
   return (
-
     <>
-
-      <style>
-        {PAGE_STYLES}
-      </style>
-
+      <style>{PAGE_STYLES}</style>
 
       <main className="property-list-page">
-
         <div className="property-list-container">
-
           <div className="property-list-layout">
 
-            {/* ===========================================
-                FILTER - FIXED
-            =========================================== */}
+            {/* =====================================
+                FILTER SIDEBAR
+            ===================================== */}
 
             <aside className="property-list-filter-column">
-
               <div className="property-list-filter-fixed">
 
                 <PropertyFilter
-                  filters={
-                    filters
-                  }
-                  projects={
-                    projects
-                  }
-                  propertyTypes={
-                    propertyTypes
-                  }
-                  onChange={
-                    handleChange
-                  }
-                  onSearch={
-                    handleSearch
-                  }
-                  onReset={
-                    handleReset
-                  }
+                  filters={filters}
+                  projects={projects}
+                  propertyTypes={propertyTypes}
+                  amenities={amenities}
+                  onChange={handleChange}
+                  onSearch={handleSearch}
+                  onReset={handleReset}
                 />
 
               </div>
-
             </aside>
 
-
-            {/* ===========================================
+            {/* =====================================
                 RESULTS
-            =========================================== */}
+            ===================================== */}
 
             <section className="property-list-results">
 
-              {/* =========================================
-                  SMART SORT BAR
-              ========================================= */}
+              {/* SORT TOOLBAR */}
 
               <div
-                className={
-                  `property-list-toolbar-fixed ${
-                    showSortBar
-                      ? "is-visible"
-                      : "is-hidden"
-                  }`
-                }
+                className={`property-list-toolbar-fixed ${
+                  showSortBar
+                    ? "is-visible"
+                    : "is-hidden"
+                }`}
               >
-
                 <div className="property-list-toolbar">
 
                   <div className="property-list-result-info">
-
                     <div className="property-list-result-icon">
-
-                      <Building2
-                        size={19}
-                      />
-
+                      <Building2 size={19} />
                     </div>
-
 
                     <div>
-
-                      <strong>
-
-                        {
-                          loading
-                            ? "Đang tải..."
-                            : `${pageData?.totalElements ?? 0} bất động sản`
-                        }
-
-                      </strong>
-
-
                       <span>
-
-                        {
-                          loading
-                            ? "Đang tìm kiếm..."
-                            : "Kết quả hiện tại"
-                        }
-
+                        BẤT ĐỘNG SẢN
                       </span>
 
+                      <strong>
+                        {loading
+                          ? "Đang tải..."
+                          : `${pageData?.totalElements ?? 0} sản phẩm`
+                        }
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="property-list-toolbar-right">
+
+                    {!loading &&
+                      activeFilterCount > 0 && (
+                        <div className="property-list-filter-active">
+                          <CheckCircle2 size={14} />
+                          {activeFilterCount} bộ lọc
+                        </div>
+                      )}
+
+                    <div className="property-list-sort">
+                      <SlidersHorizontal size={16} />
+
+                      <span>
+                        Sắp xếp
+                      </span>
+
+                      <PropertySort
+                        sortValue={sortValue}
+                        onChange={handleSort}
+                      />
                     </div>
 
                   </div>
-
-
-                  <div className="property-list-sort">
-
-                    <SlidersHorizontal
-                      size={17}
-                    />
-
-
-                    <PropertySort
-                      sortValue={
-                        sortValue
-                      }
-                      onChange={
-                        handleSort
-                      }
-                    />
-
-                  </div>
-
                 </div>
-
               </div>
 
-
-              {/* =========================================
-                  RESULTS BODY
-              ========================================= */}
+              {/* PROPERTY CONTENT */}
 
               <div className="property-list-results-body">
 
                 {error && (
+                  <div
+                    className="property-list-error"
+                    role="alert"
+                  >
+                    <strong>
+                      Không thể tải dữ liệu
+                    </strong>
 
-                  <div className="property-list-error">
-
-                    {error}
-
+                    <span>{error}</span>
                   </div>
                 )}
 
+                {loading ? (
+                  <LoadingCards />
+                ) : error ? null : (
+                  <>
+                    {(pageData?.content?.length ?? 0) > 0 ? (
+                      <PropertyGrid
+                        properties={
+                          pageData?.content || []
+                        }
+                      />
+                    ) : (
+                      <EmptyResult
+                        onReset={handleReset}
+                      />
+                    )}
 
-                {
-                  loading
-                    ? (
-
-                      <LoadingCards />
-
-                    )
-                    : (
-
-                      <>
-
-                        <PropertyGrid
-                          properties={
-                            pageData
-                              ?.content
-                            ||
-                            []
-                          }
-                        />
-
-
-                        <Pagination
-                          page={
-                            pageData?.page
-                            ??
-                            0
-                          }
-                          totalPages={
-                            pageData
-                              ?.totalPages
-                            ??
-                            0
-                          }
-                          first={
-                            pageData?.first
-                          }
-                          last={
-                            pageData?.last
-                          }
-                          onPageChange={
-                            handlePage
-                          }
-                        />
-
-                      </>
-                    )
-                }
+                    <Pagination
+                      page={pageData?.page ?? 0}
+                      totalPages={
+                        pageData?.totalPages ?? 0
+                      }
+                      first={pageData?.first}
+                      last={pageData?.last}
+                      onPageChange={handlePage}
+                    />
+                  </>
+                )}
 
               </div>
-
             </section>
 
           </div>
-
         </div>
-
       </main>
-
     </>
   );
 }
 
+// =====================================================
+// EMPTY RESULT
+// =====================================================
 
-/* =====================================================
-   LOADING
-===================================================== */
-
-function LoadingCards() {
-
+function EmptyResult({ onReset }) {
   return (
+    <div className="property-list-empty">
 
-    <div className="property-grid">
+      <div className="property-list-empty-icon">
+        <Building2 size={31} />
+      </div>
 
-      {
-        Array
-          .from({
-            length: 6,
-          })
-          .map(
-            (
-              _,
-              index
-            ) => (
+      <span>
+        CHƯA TÌM THẤY
+      </span>
 
-              <div
-                className="property-loading-card"
-                key={
-                  index
-                }
-              >
+      <h2>
+        Không có bất động sản phù hợp
+      </h2>
 
-                <div className="loading-image" />
+      <p>
+        Thử thay đổi điều kiện tìm kiếm
+        hoặc xóa bộ lọc để xem thêm
+        bất động sản khác.
+      </p>
 
-
-                <div className="loading-body">
-
-                  <div className="loading-line price" />
-
-                  <div className="loading-line title" />
-
-                  <div className="loading-line" />
-
-                </div>
-
-              </div>
-            )
-          )
-      }
+      <button
+        type="button"
+        onClick={onReset}
+      >
+        Xóa bộ lọc
+      </button>
 
     </div>
   );
 }
 
+// =====================================================
+// LOADING CARDS
+// =====================================================
 
-/* =====================================================
-   PAGE CSS
-===================================================== */
+function LoadingCards() {
+  return (
+    <div className="property-grid property-loading-grid">
+
+      {Array.from({
+        length: 6,
+      }).map((_, index) => (
+        <div
+          className="property-loading-card"
+          key={index}
+        >
+          <div className="loading-image" />
+
+          <div className="loading-body">
+            <div className="loading-line badge" />
+            <div className="loading-line price" />
+            <div className="loading-line title" />
+            <div className="loading-line address" />
+
+            <div className="loading-divider" />
+
+            <div className="loading-footer">
+              <div className="loading-line small" />
+              <div className="loading-line small" />
+            </div>
+          </div>
+        </div>
+      ))}
+
+    </div>
+  );
+}
+
+// =====================================================
+// STYLES
+// =====================================================
 
 const PAGE_STYLES = `
 
-/* =====================================================
-   CONFIG
-===================================================== */
-
 .property-list-page {
+  --property-red: #d71920;
+  --property-red-dark: #b10e15;
+  --property-red-soft: #fff1f2;
+  --property-border: #e9e9e9;
+
   --page-max-width: 1480px;
-
-  --page-gap: 26px;
-
-  --filter-width: 300px;
-
-  --fixed-top: 92px;
+  --page-gap: 24px;
+  --filter-width: 305px;
+  --fixed-top: 96px;
 
   width: 100%;
-
   min-height: 100vh;
-
-  background: #f8fafc;
-
-  color: #0f172a;
+  background: #fafafa;
+  color: #252525;
 }
 
+.property-list-page * {
+  box-sizing: border-box;
+}
 
 /* =====================================================
    CONTAINER
 ===================================================== */
 
 .property-list-container {
-  width:
-    min(
-      var(--page-max-width),
-      calc(100% - 48px)
-    );
+  width: min(
+    var(--page-max-width),
+    calc(100% - 48px)
+  );
 
   margin: 0 auto;
-
-  padding:
-    24px 0 60px;
+  padding: 24px 0 65px;
 }
-
 
 .property-list-layout {
   display: grid;
@@ -1119,13 +1003,9 @@ const PAGE_STYLES = `
     var(--filter-width)
     minmax(0, 1fr);
 
-  gap:
-    var(--page-gap);
-
-  align-items:
-    start;
+  gap: var(--page-gap);
+  align-items: start;
 }
-
 
 /* =====================================================
    FILTER COLUMN
@@ -1133,622 +1013,597 @@ const PAGE_STYLES = `
 
 .property-list-filter-column {
   min-width: 0;
-
   min-height: 1px;
 }
 
-
 /* =====================================================
-   FILTER FIXED
+   FIXED FILTER
 ===================================================== */
 
 .property-list-filter-fixed {
   position: fixed;
-
-  top:
-    var(--fixed-top);
-
-  left:
-    max(
-      24px,
-      calc(
-        (
-          100vw
-          -
-          var(--page-max-width)
-        )
-        /
-        2
-      )
-    );
-
-  width:
-    var(--filter-width);
-
-  max-height:
-    calc(
-      100vh
-      -
-      var(--fixed-top)
-      -
-      20px
-    );
-
-  overflow-y: auto;
-
-  overflow-x: hidden;
-
-  overscroll-behavior: contain;
-
   z-index: 60;
 
+  top: var(--fixed-top);
+
+  left: max(
+    24px,
+    calc(
+      (100vw - var(--page-max-width)) / 2
+    )
+  );
+
+  width: var(--filter-width);
+
+  max-height: calc(
+    100vh - var(--fixed-top) - 18px
+  );
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  border: 1px solid var(--property-border);
+  border-radius: 17px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 8px 28px rgba(25,25,25,.06);
+
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-
-  scrollbar-color:
-    #cbd5e1 transparent;
+  scrollbar-color: #dfb9bb transparent;
 }
-
 
 .property-list-filter-fixed::-webkit-scrollbar {
   width: 5px;
 }
 
-
 .property-list-filter-fixed::-webkit-scrollbar-track {
   background: transparent;
 }
 
-
 .property-list-filter-fixed::-webkit-scrollbar-thumb {
   border-radius: 999px;
-
-  background: #cbd5e1;
+  background: #dfb9bb;
 }
 
+.property-list-filter-fixed::-webkit-scrollbar-thumb:hover {
+  background: #d71920;
+}
 
 /* =====================================================
-   RESULT AREA
+   RESULTS
 ===================================================== */
 
 .property-list-results {
   min-width: 0;
 }
 
-
 /* =====================================================
-   SMART SORT TOOLBAR
+   SORT TOOLBAR FIXED
 ===================================================== */
 
 .property-list-toolbar-fixed {
   position: fixed;
+  z-index: 70;
 
-  top:
-    var(--fixed-top);
+  top: var(--fixed-top);
 
-  left:
-    calc(
-      max(
-        24px,
-        calc(
-          (
-            100vw
-            -
-            var(--page-max-width)
-          )
-          /
-          2
-        )
-      )
-      +
-      var(--filter-width)
-      +
-      var(--page-gap)
-    );
-
-  right:
+  left: calc(
     max(
       24px,
       calc(
-        (
-          100vw
-          -
-          var(--page-max-width)
-        )
-        /
-        2
+        (100vw - var(--page-max-width)) / 2
       )
-    );
+    )
+    + var(--filter-width)
+    + var(--page-gap)
+  );
 
-  z-index: 70;
+  right: max(
+    24px,
+    calc(
+      (100vw - var(--page-max-width)) / 2
+    )
+  );
 
-  transform:
-    translateY(0);
-
+  transform: translateY(0);
   opacity: 1;
-
   visibility: visible;
 
   transition:
-    transform .28s
-    cubic-bezier(
-      .4,
-      0,
-      .2,
-      1
-    ),
-    opacity .22s ease,
-    visibility .22s ease;
-
-  will-change:
-    transform,
-    opacity;
+    transform .26s ease,
+    opacity .2s ease,
+    visibility .2s ease;
 }
 
-
-/* =====================================================
-   TOOLBAR VISIBLE
-===================================================== */
-
 .property-list-toolbar-fixed.is-visible {
-  transform:
-    translateY(0);
-
+  transform: translateY(0);
   opacity: 1;
-
   visibility: visible;
-
   pointer-events: auto;
 }
 
-
-/* =====================================================
-   TOOLBAR HIDDEN
-===================================================== */
-
 .property-list-toolbar-fixed.is-hidden {
   transform:
-    translateY(
-      calc(
-        -100%
-        -
-        34px
-      )
-    );
+    translateY(calc(-100% - 28px));
 
   opacity: 0;
-
   visibility: hidden;
-
   pointer-events: none;
 }
 
-
 /* =====================================================
-   TOOLBAR CARD
+   TOOLBAR
 ===================================================== */
 
 .property-list-toolbar {
+  min-height: 72px;
+
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
 
   gap: 20px;
+  padding: 11px 15px;
 
-  min-height: 68px;
-
-  padding:
-    11px 16px;
-
-  box-sizing: border-box;
-
-  border:
-    1px solid #e2e8f0;
-
+  border: 1px solid var(--property-border);
   border-radius: 16px;
 
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .98
-    );
+  background: rgba(255,255,255,.98);
 
   box-shadow:
-    0 10px 32px
-    rgba(
-      15,
-      23,
-      42,
-      .10
-    );
+    0 9px 28px rgba(25,25,25,.07);
 
-  backdrop-filter:
-    blur(15px);
+  backdrop-filter: blur(15px);
 }
-
 
 /* =====================================================
    RESULT INFO
 ===================================================== */
 
 .property-list-result-info {
-  display: flex;
-
-  align-items: center;
-
-  gap: 11px;
-
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
 }
 
-
 .property-list-result-icon {
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  width: 40px;
-
-  height: 40px;
+  width: 43px;
+  height: 43px;
 
   flex-shrink: 0;
 
-  border-radius: 12px;
+  display: grid;
+  place-items: center;
 
-  background: #eff6ff;
+  border-radius: 11px;
 
-  color: #2563eb;
+  background: var(--property-red);
+  color: #ffffff;
+
+  box-shadow:
+    0 8px 18px rgba(215,25,32,.18);
 }
 
+.property-list-result-info > div:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
 
-.property-list-result-info strong,
 .property-list-result-info span {
-  display: block;
-}
+  margin-bottom: 3px;
+  color: var(--property-red);
 
+  font-size: 7.5px;
+  font-weight: 850;
+  letter-spacing: .11em;
+}
 
 .property-list-result-info strong {
-  margin-bottom: 3px;
+  overflow: hidden;
+  color: #303030;
 
-  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 850;
 
-  font-size: 14px;
-
-  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
-
-.property-list-result-info span {
-  color: #94a3b8;
-
-  font-size: 10.5px;
-}
-
 
 /* =====================================================
-   SORT
+   TOOLBAR RIGHT
 ===================================================== */
+
+.property-list-toolbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.property-list-filter-active {
+  min-height: 31px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 0 10px;
+
+  border: 1px solid #f1cbcd;
+  border-radius: 999px;
+
+  background: var(--property-red-soft);
+  color: var(--property-red);
+
+  font-size: 8.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
 
 .property-list-sort {
   display: flex;
-
   align-items: center;
-
-  gap: 8px;
+  gap: 7px;
 
   flex-shrink: 0;
-
-  color: #64748b;
+  color: var(--property-red);
 }
 
+.property-list-sort > span {
+  color: #777777;
+  font-size: 8.5px;
+  font-weight: 700;
+}
 
 /* =====================================================
    RESULTS BODY
 ===================================================== */
 
 .property-list-results-body {
-  padding-top: 88px;
-
-  min-height: 700px;
+  min-height: 650px;
+  padding-top: 90px;
 }
 
+/* =====================================================
+   GRID
+===================================================== */
+
+.property-list-page .property-grid {
+  gap: 18px !important;
+}
+
+.property-list-page .property-grid > * {
+  transition:
+    transform .22s ease,
+    border-color .22s ease,
+    box-shadow .22s ease;
+}
+
+.property-list-page .property-grid > *:hover {
+  border-color:
+    rgba(215,25,32,.24) !important;
+}
 
 /* =====================================================
    ERROR
 ===================================================== */
 
 .property-list-error {
-  padding:
-    13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 
-  margin-bottom:
-    16px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
 
-  border:
-    1px solid #fecaca;
+  border: 1px solid #f1c5c7;
+  border-left:
+    4px solid var(--property-red);
 
-  border-radius: 12px;
+  border-radius: 11px;
 
-  background: #fef2f2;
-
-  color: #b91c1c;
-
-  font-size: 13px;
-
-  line-height: 1.6;
+  background: #fff5f5;
+  color: #8f171c;
 }
 
+.property-list-error strong {
+  font-size: 11px;
+}
+
+.property-list-error span {
+  font-size: 10px;
+  line-height: 1.55;
+}
 
 /* =====================================================
-   LOADING CARD
+   EMPTY RESULT
+===================================================== */
+
+.property-list-empty {
+  min-height: 390px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 45px 25px;
+
+  border: 1px dashed #e5c6c8;
+  border-radius: 17px;
+
+  background: #ffffff;
+  text-align: center;
+}
+
+.property-list-empty-icon {
+  width: 64px;
+  height: 64px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 17px;
+
+  border-radius: 50%;
+
+  background: var(--property-red-soft);
+  color: var(--property-red);
+}
+
+.property-list-empty > span {
+  color: var(--property-red);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+
+.property-list-empty h2 {
+  margin: 6px 0 7px;
+  color: #333333;
+  font-size: 19px;
+}
+
+.property-list-empty p {
+  max-width: 430px;
+  margin: 0;
+
+  color: #818181;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.property-list-empty button {
+  min-height: 42px;
+  margin-top: 18px;
+  padding: 0 15px;
+
+  border: 0;
+  border-radius: 9px;
+
+  background: var(--property-red);
+  color: white;
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+.property-list-empty button:hover {
+  background: var(--property-red-dark);
+}
+
+/* =====================================================
+   LOADING
 ===================================================== */
 
 .property-loading-card {
   overflow: hidden;
 
-  border:
-    1px solid #e2e8f0;
-
-  border-radius: 18px;
+  border: 1px solid #e9e9e9;
+  border-radius: 16px;
 
   background: #ffffff;
 
   box-shadow:
-    0 4px 18px
-    rgba(
-      15,
-      23,
-      42,
-      .04
-    );
+    0 6px 20px rgba(30,30,30,.04);
 }
-
 
 .loading-image {
   width: 100%;
-
-  aspect-ratio:
-    4 / 3;
+  aspect-ratio: 4 / 3;
 
   background:
     linear-gradient(
       90deg,
-      #f1f5f9 25%,
-      #e2e8f0 37%,
-      #f1f5f9 63%
+      #f6f6f6 25%,
+      #ededed 37%,
+      #f6f6f6 63%
     );
 
-  background-size:
-    400% 100%;
+  background-size: 400% 100%;
 
   animation:
-    propertyLoading
-    1.25s
-    ease
-    infinite;
+    propertyLoading 1.25s ease infinite;
 }
-
 
 .loading-body {
   padding: 16px;
 }
 
-
 .loading-line {
   height: 10px;
-
   margin-bottom: 10px;
 
   border-radius: 999px;
-
-  background: #e2e8f0;
+  background: #eeeeee;
 }
 
+.loading-line.badge {
+  width: 22%;
+  height: 8px;
+  background: #f5d5d6;
+}
 
 .loading-line.price {
-  width: 38%;
-
+  width: 40%;
   height: 14px;
+  background: #efc5c7;
 }
-
 
 .loading-line.title {
-  width: 72%;
+  width: 78%;
 }
 
+.loading-line.address {
+  width: 65%;
+}
+
+.loading-divider {
+  height: 1px;
+  margin: 14px 0;
+  background: #eeeeee;
+}
+
+.loading-footer {
+  display: flex;
+  gap: 10px;
+}
+
+.loading-line.small {
+  width: 25%;
+  height: 8px;
+  margin: 0;
+}
 
 @keyframes propertyLoading {
-
   0% {
-
-    background-position:
-      100% 0;
+    background-position: 100% 0;
   }
 
   100% {
-
-    background-position:
-      0 0;
+    background-position: 0 0;
   }
 }
-
 
 /* =====================================================
    LAPTOP
 ===================================================== */
 
-@media (
-  max-width: 1100px
-) {
-
+@media (max-width: 1100px) {
   .property-list-page {
-
-    --filter-width:
-      270px;
-
-    --page-gap:
-      18px;
+    --filter-width: 275px;
+    --page-gap: 18px;
   }
-
 
   .property-list-container {
-    width:
-      calc(
-        100%
-        -
-        32px
-      );
+    width: calc(100% - 32px);
   }
-
 
   .property-list-filter-fixed {
-    left:
-      16px;
+    left: 16px;
   }
-
 
   .property-list-toolbar-fixed {
+    left: calc(
+      16px
+      + var(--filter-width)
+      + var(--page-gap)
+    );
 
-    left:
-      calc(
-        16px
-        +
-        var(--filter-width)
-        +
-        var(--page-gap)
-      );
+    right: 16px;
+  }
 
-    right:
-      16px;
+  .property-list-filter-active {
+    display: none;
   }
 }
-
 
 /* =====================================================
    TABLET
 ===================================================== */
 
-@media (
-  max-width: 900px
-) {
-
+@media (max-width: 920px) {
   .property-list-page {
-    --fixed-top: 78px;
+    --fixed-top: 86px;
   }
-
-
-  .property-list-container {
-    width:
-      calc(
-        100%
-        -
-        28px
-      );
-
-    padding-top:
-      16px;
-  }
-
 
   .property-list-layout {
     display: block;
   }
 
-
   .property-list-filter-fixed {
     position: relative;
 
     top: auto;
-
     left: auto;
 
     width: 100%;
-
     max-height: none;
 
     overflow: visible;
-
     margin-bottom: 16px;
   }
-
 
   .property-list-toolbar-fixed {
     position: sticky;
 
-    top:
-      var(--fixed-top);
-
+    top: var(--fixed-top);
     left: auto;
-
     right: auto;
-
-    z-index: 70;
 
     margin-bottom: 14px;
   }
-
-
-  .property-list-toolbar-fixed.is-hidden {
-    transform:
-      translateY(
-        calc(
-          -100%
-          -
-          90px
-        )
-      );
-
-    opacity: 0;
-
-    visibility: hidden;
-  }
-
 
   .property-list-results-body {
     padding-top: 0;
   }
 }
 
-
 /* =====================================================
    MOBILE
 ===================================================== */
 
-@media (
-  max-width: 620px
-) {
-
+@media (max-width: 650px) {
   .property-list-container {
-    width:
-      calc(
-        100%
-        -
-        20px
-      );
+    width: calc(100% - 22px);
+    padding-top: 15px;
   }
-
 
   .property-list-toolbar {
     align-items: stretch;
-
     flex-direction: column;
 
-    gap: 12px;
+    gap: 11px;
+    min-height: auto;
+    padding: 12px;
   }
 
+  .property-list-result-info {
+    width: 100%;
+  }
+
+  .property-list-toolbar-right {
+    width: 100%;
+  }
 
   .property-list-sort {
     width: 100%;
   }
 
+  .property-list-sort > span {
+    display: none;
+  }
 
-  .property-list-result-info {
-    width: 100%;
+  .property-list-sort > *:last-child {
+    flex: 1;
   }
 }
 

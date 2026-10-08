@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.service;
 
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ import com.gdbds.backend.entity.User;
 import com.gdbds.backend.enums.ConsignmentStatus;
 import com.gdbds.backend.enums.RecordStatus;
 import com.gdbds.backend.enums.Role;
+import com.gdbds.backend.enums.TransactionType;
 import com.gdbds.backend.enums.UserStatus;
 import com.gdbds.backend.exception.BadRequestException;
 import com.gdbds.backend.exception.ResourceNotFoundException;
@@ -33,1112 +35,291 @@ import com.gdbds.backend.repository.UserRepository;
 
 import jakarta.persistence.EntityManager;
 
-
 @Service
 public class ConsignmentService {
 
-    // =====================================================
-    // REPOSITORIES
-    // =====================================================
-
-    private final ConsignmentRepository
-            consignmentRepository;
-
-    private final ConsignmentImageRepository
-            consignmentImageRepository;
-
-    private final PropertyTypeRepository
-            propertyTypeRepository;
-
-    private final ProjectRepository
-            projectRepository;
-
-    private final UserRepository
-            userRepository;
-
-
-    // =====================================================
-    // ENTITY MANAGER
-    //
-    // Dùng để lấy Amenity theo ID.
-    // Chưa cần tạo AmenityRepository riêng.
-    // =====================================================
-
-    private final EntityManager
-            entityManager;
-
-
-    // =====================================================
-    // SERVICES
-    // =====================================================
-
-    private final ImageStorageService
-            imageStorageService;
-
-    private final ConsignmentMailService
-            consignmentMailService;
-
-
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
+    private final ConsignmentRepository consignmentRepository;
+    private final ConsignmentImageRepository consignmentImageRepository;
+    private final PropertyTypeRepository propertyTypeRepository;
+    private final ProjectRepository projectRepository;
+    private final UserRepository userRepository;
+    private final EntityManager entityManager;
+    private final ImageStorageService imageStorageService;
+    private final ConsignmentMailService consignmentMailService;
+    private final CurrentUserService currentUserService;
 
     public ConsignmentService(
-
             ConsignmentRepository consignmentRepository,
-
             ConsignmentImageRepository consignmentImageRepository,
-
             PropertyTypeRepository propertyTypeRepository,
-
             ProjectRepository projectRepository,
-
             UserRepository userRepository,
-
             EntityManager entityManager,
-
             ImageStorageService imageStorageService,
-
-            ConsignmentMailService consignmentMailService
-
+            ConsignmentMailService consignmentMailService,
+            CurrentUserService currentUserService
     ) {
-
-        this.consignmentRepository =
-                consignmentRepository;
-
-        this.consignmentImageRepository =
-                consignmentImageRepository;
-
-        this.propertyTypeRepository =
-                propertyTypeRepository;
-
-        this.projectRepository =
-                projectRepository;
-
-        this.userRepository =
-                userRepository;
-
-        this.entityManager =
-                entityManager;
-
-        this.imageStorageService =
-                imageStorageService;
-
-        this.consignmentMailService =
-                consignmentMailService;
+        this.consignmentRepository = consignmentRepository;
+        this.consignmentImageRepository = consignmentImageRepository;
+        this.propertyTypeRepository = propertyTypeRepository;
+        this.projectRepository = projectRepository;
+        this.userRepository = userRepository;
+        this.entityManager = entityManager;
+        this.imageStorageService = imageStorageService;
+        this.consignmentMailService = consignmentMailService;
+        this.currentUserService = currentUserService;
     }
 
-
-    // =====================================================
-    // USER CREATE CONSIGNMENT
-    // =====================================================
-
+    // Người dùng chỉ cần nhập họ tên, số điện thoại, loại BĐS,
+    // giá mong muốn, địa chỉ và mô tả (nếu có).
+    // Frontend sẽ gửi kèm transactionType SALE/RENT theo lựa chọn trên giao diện.
     @Transactional
     public ConsignmentResponse create(
-
             ConsignmentCreateRequest request,
-
             List<MultipartFile> images
-
     ) {
+        List<MultipartFile> validImages = images == null
+                ? List.of()
+                : images.stream()
+                        .filter(file -> file != null && !file.isEmpty())
+                        .toList();
 
-        // =================================================
-        // 1. KIỂM TRA SỐ LƯỢNG ẢNH
-        // =================================================
-
-        if (
-                images == null
-                        ||
-                images.isEmpty()
-        ) {
-
-            throw new BadRequestException(
-                    "Vui lòng tải lên ít nhất 1 ảnh bất động sản"
-            );
+        if (validImages.size() > 20) {
+            throw new BadRequestException("Mỗi hồ sơ chỉ được tải tối đa 20 ảnh");
+        }
+        if (request.transactionType() == null) {
+            throw new BadRequestException("Vui lòng chọn nhu cầu bán hoặc cho thuê");
         }
 
+        PropertyType propertyType = resolvePropertyType(request.propertyTypeId());
+        Consignment consignment = new Consignment();
 
-        if (
-                images.size() > 20
-        ) {
+        // Thông tin khách hàng.
+        consignment.setSubmittedBy(currentUserService.getCurrentUser());
+        consignment.setFullName(request.fullName().trim());
+        consignment.setPhone(request.phone().trim());
+        consignment.setEmail(trimToNull(request.email()));
 
-            throw new BadRequestException(
-                    "Mỗi hồ sơ chỉ được tải tối đa 20 ảnh"
-            );
+        // Các thông tin bắt buộc.
+        consignment.setTransactionType(request.transactionType());
+        consignment.setPropertyType(propertyType);
+        consignment.setExpectedPrice(request.expectedPrice());
+        consignment.setAddress(request.address().trim());
+        consignment.setDescription(trimToNull(request.description()));
+
+        // Tiêu đề không hiển thị trên biểu mẫu mới nhưng DB vẫn yêu cầu.
+        String title = trimToNull(request.title());
+        if (title == null) {
+            String purpose = request.transactionType() == TransactionType.RENT
+                    ? "Ký gửi cho thuê " : "Ký gửi bán ";
+            title = purpose + propertyType.getName() + " - " + request.address().trim();
         }
-
-
-        // =================================================
-        // 2. TẠO HỒ SƠ
-        // =================================================
-
-        Consignment consignment =
-                new Consignment();
-
-
-        // =================================================
-        // 3. THÔNG TIN NGƯỜI GỬI
-        // =================================================
-
-        consignment.setFullName(
-                request
-                        .fullName()
-                        .trim()
-        );
-
-
-        consignment.setPhone(
-                request
-                        .phone()
-                        .trim()
-        );
-
-
-        consignment.setEmail(
-                trimToNull(
-                        request.email()
-                )
-        );
-
-
-        // =================================================
-        // 4. TIÊU ĐỀ
-        // =================================================
-
-        consignment.setTitle(
-                request
-                        .title()
-                        .trim()
-        );
-
-
-        // =================================================
-        // 5. LOẠI GIAO DỊCH
-        // =================================================
-
-        consignment.setTransactionType(
-                request.transactionType()
-        );
-
-
-        // =================================================
-        // 6. LOẠI BẤT ĐỘNG SẢN
-        //
-        // Request đã bắt buộc propertyTypeId.
-        // =================================================
-
-        consignment.setPropertyType(
-                resolvePropertyType(
-                        request.propertyTypeId()
-                )
-        );
-
-
-        // =================================================
-        // 7. DỰ ÁN
-        //
-        // Không bắt buộc.
-        // =================================================
-
-        if (
-                request.projectId()
-                        != null
-        ) {
-
-            consignment.setProject(
-                    resolveProject(
-                            request.projectId()
-                    )
-            );
+        if (title.length() > 255) {
+            title = title.substring(0, 255);
         }
-
-
-        // =================================================
-        // 8. ĐỊA CHỈ
-        // =================================================
-
-        consignment.setAddress(
-                request
-                        .address()
-                        .trim()
-        );
-
-
-        // =================================================
-        // 9. VỊ TRÍ
-        // =================================================
-
-        consignment.setLatitude(
-                request.latitude()
-        );
-
-
-        consignment.setLongitude(
-                request.longitude()
-        );
-
-
-        // =================================================
-        // 10. GIÁ
-        // =================================================
-
-        consignment.setExpectedPrice(
-                request.expectedPrice()
-        );
-
-
-        consignment.setPriceNegotiable(
-                request.priceNegotiable()
-        );
-
-
-        // =================================================
-        // 11. DIỆN TÍCH
-        // =================================================
-
-        consignment.setArea(
-                request.area()
-        );
-
-
-        // =================================================
-        // 12. PHÒNG NGỦ
-        // =================================================
-
-        consignment.setBedrooms(
-                request.bedrooms()
-        );
-
-
-        // =================================================
-        // 13. PHÒNG TẮM
-        // =================================================
-
-        consignment.setBathrooms(
-                request.bathrooms()
-        );
-
-
-        // =================================================
-        // 14. TẦNG
-        // =================================================
-
-        consignment.setFloor(
-                request.floor()
-        );
-
-
-        // =================================================
-        // 15. HƯỚNG
-        // =================================================
-
-        consignment.setDirection(
-                request.direction()
-        );
-
-
-        // =================================================
-        // 16. HƯỚNG BAN CÔNG
-        // =================================================
-
-        consignment.setBalconyDirection(
-                request.balconyDirection()
-        );
-
-
-        // =================================================
-        // 17. NỘI THẤT
-        // =================================================
-
-        consignment.setFurnitureStatus(
-                request.furnitureStatus()
-        );
-
-
-        // =================================================
-        // 18. PHÁP LÝ
-        // =================================================
-
-        consignment.setLegalStatus(
-                request.legalStatus()
-        );
-
-
-        // =================================================
-        // 19. TRẠNG THÁI CỦA BẤT ĐỘNG SẢN
-        //
-        // Không phải ConsignmentStatus.
-        // =================================================
-
-        consignment.setPropertyStatus(
-                request.propertyStatus()
-        );
-
-
-        // =================================================
-        // 20. VIEW
-        // =================================================
-
-        consignment.setPropertyView(
-                request
-                        .propertyView()
-                        .trim()
-        );
-
-
-        // =================================================
-        // 21. MÔ TẢ
-        // =================================================
-
-        consignment.setDescription(
-                request
-                        .description()
-                        .trim()
-        );
-
-
-        // =================================================
-        // 22. TIỆN ÍCH
-        // =================================================
-
-        Set<Amenity> amenities =
-                resolveAmenities(
-                        request.amenityIds()
-                );
-
-
-        consignment.setAmenities(
-                amenities
-        );
-
-
-        // =================================================
-        // 23. TRẠNG THÁI XỬ LÝ HỒ SƠ
-        //
-        // Hồ sơ mới luôn bắt đầu từ NEW.
-        // =================================================
-
-        consignment.setStatus(
-                ConsignmentStatus.NEW
-        );
-
-
-        // =================================================
-        // 24. SAVE CONSIGNMENT
-        //
-        // Save trước để sinh ID.
-        //
-        // Khi save, Hibernate cũng lưu:
-        //
-        // consignment_amenities
-        //
-        // vì amenities đã được gắn vào entity.
-        // =================================================
-
-        Consignment savedConsignment =
-                consignmentRepository
-                        .saveAndFlush(
-                                consignment
-                        );
-
-
-        // =================================================
-        // 25. LƯU HÌNH ẢNH
-        // =================================================
-
-        List<String> storedImageUrls =
-                new ArrayList<>();
-
-
-        List<ConsignmentImage> imageEntities =
-                new ArrayList<>();
-
-
+        consignment.setTitle(title);
+
+        // Tương thích các hồ sơ theo mẫu cũ; không bắt buộc nhập các trường này.
+        if (request.projectId() != null) {
+            consignment.setProject(resolveProject(request.projectId()));
+        }
+        consignment.setLatitude(request.latitude());
+        consignment.setLongitude(request.longitude());
+        consignment.setPriceNegotiable(request.priceNegotiable());
+        consignment.setArea(request.area());
+        consignment.setBedrooms(request.bedrooms());
+        consignment.setBathrooms(request.bathrooms());
+        consignment.setFloor(request.floor());
+        consignment.setDirection(request.direction());
+        consignment.setBalconyDirection(request.balconyDirection());
+        consignment.setFurnitureStatus(request.furnitureStatus());
+        consignment.setLegalStatus(request.legalStatus());
+        consignment.setPropertyStatus(request.propertyStatus());
+        consignment.setPropertyView(trimToNull(request.propertyView()));
+        consignment.setAmenities(resolveAmenities(request.amenityIds()));
+        consignment.setStatus(ConsignmentStatus.NEW);
+
+        Consignment saved = consignmentRepository.saveAndFlush(consignment);
+
+        // Mẫu ký gửi mới không yêu cầu ảnh. Vẫn tiếp nhận ảnh từ mẫu cũ nếu có.
+        saveImagesIfAny(saved, validImages);
+
+        // Giữ nguyên dịch vụ gửi thư đến TẤT CẢ Agent ACTIVE.
+        // Lỗi gửi thư không được ngăn việc ghi nhận hồ sơ ký gửi.
         try {
+            consignmentMailService.notifyAllAgents(saved);
+        } catch (Exception exception) {
+            System.err.println(
+                    "[CONSIGNMENT MAIL ERROR] Consignment ID = "
+                            + saved.getId() + ": " + exception.getMessage()
+            );
+        }
 
-            for (
-                    int index = 0;
-                    index < images.size();
-                    index++
-            ) {
+        return toResponse(saved);
+    }
 
-                MultipartFile file =
-                        images.get(
-                                index
-                        );
+    private void saveImagesIfAny(Consignment consignment, List<MultipartFile> images) {
+        if (images.isEmpty()) {
+            return;
+        }
 
-
-                // =========================================
-                // LƯU FILE VẬT LÝ
-                // =========================================
-
-                String imageUrl =
-                        imageStorageService
-                                .store(
-                                        file,
-                                        "consignments",
-                                        savedConsignment
-                                                .getId()
-                                );
-
-
-                storedImageUrls.add(
-                        imageUrl
+        List<String> storedUrls = new ArrayList<>();
+        List<ConsignmentImage> imageEntities = new ArrayList<>();
+        try {
+            for (int i = 0; i < images.size(); i++) {
+                String url = imageStorageService.store(
+                        images.get(i), "consignments", consignment.getId()
                 );
-
-
-                // =========================================
-                // TẠO CONSIGNMENT IMAGE
-                // =========================================
-
-                ConsignmentImage image =
-                        ConsignmentImage
-                                .builder()
-
-                                .consignment(
-                                        savedConsignment
-                                )
-
-                                .imageUrl(
-                                        imageUrl
-                                )
-
-                                .altText(
-                                        savedConsignment
-                                                .getTitle()
-                                )
-
-                                .sortOrder(
-                                        index
-                                )
-
-                                .build();
-
-
-                imageEntities.add(
-                        image
-                );
+                storedUrls.add(url);
+                imageEntities.add(ConsignmentImage.builder()
+                        .consignment(consignment)
+                        .imageUrl(url)
+                        .altText(consignment.getTitle())
+                        .sortOrder(i)
+                        .build());
             }
-
-
-            // =============================================
-            // LƯU DANH SÁCH ẢNH
-            // =============================================
-
-            consignmentImageRepository
-                    .saveAllAndFlush(
-                            imageEntities
-                    );
-
-
-            // =============================================
-            // ĐỒNG BỘ LIST TRONG ENTITY
-            // =============================================
-
-            savedConsignment
-                    .getImages()
-                    .addAll(
-                            imageEntities
-                    );
-
-
+            consignmentImageRepository.saveAllAndFlush(imageEntities);
+            consignment.getImages().addAll(imageEntities);
         } catch (RuntimeException exception) {
-
-            // =============================================
-            // NẾU LƯU ẢNH LỖI
-            //
-            // Xóa các file vật lý đã tạo.
-            // Database sẽ rollback nhờ @Transactional.
-            // =============================================
-
-            for (
-                    String imageUrl
-                    : storedImageUrls
-            ) {
-
+            for (String url : storedUrls) {
                 try {
-
-                    imageStorageService
-                            .delete(
-                                    imageUrl
-                            );
-
-                } catch (Exception deleteException) {
-
+                    imageStorageService.delete(url);
+                } catch (Exception cleanupException) {
                     System.err.println(
-                            "[CONSIGNMENT IMAGE CLEANUP ERROR] "
-                                    + imageUrl
-                                    + " | "
-                                    + deleteException.getMessage()
+                            "[CONSIGNMENT IMAGE CLEANUP ERROR] " + cleanupException.getMessage()
                     );
                 }
             }
-
-
             throw exception;
         }
-
-
-        // =================================================
-        // 26. GỬI GMAIL CHO AGENT
-        //
-        // Không đưa latitude / longitude / map vào email.
-        // =================================================
-
-        try {
-
-            consignmentMailService
-                    .notifyAllAgents(
-                            savedConsignment
-                    );
-
-        } catch (Exception exception) {
-
-            // Không để lỗi Gmail làm mất hồ sơ.
-
-            System.err.println(
-                    "[CONSIGNMENT MAIL ERROR] "
-                            + "Không gửi được thông báo cho Agent. "
-                            + "Consignment ID = "
-                            + savedConsignment.getId()
-                            + ". Error = "
-                            + exception.getMessage()
-            );
-        }
-
-
-        // =================================================
-        // 27. RESPONSE
-        // =================================================
-
-        return toResponse(
-                savedConsignment
-        );
     }
 
-
-    // =====================================================
-    // GET ALL
-    // =====================================================
-
-    @Transactional(
-            readOnly = true
-    )
-    public List<ConsignmentResponse> getAll(
-            ConsignmentStatus status
-    ) {
-
-        List<Consignment> consignments;
-
-
-        if (
-                status == null
-        ) {
-
-            consignments =
-                    consignmentRepository
-                            .findAllByOrderByCreatedAtDesc();
-
-        } else {
-
-            consignments =
-                    consignmentRepository
-                            .findAllByStatusOrderByCreatedAtDesc(
-                                    status
-                            );
-        }
-
-
-        return consignments
-                .stream()
-                .map(
-                        this::toResponse
-                )
-                .toList();
+    // Danh sách chung, không giới hạn theo Agent nhận việc.
+    @Transactional(readOnly = true)
+    public List<ConsignmentResponse> getAll(ConsignmentStatus status) {
+        List<Consignment> consignments = status == null
+                ? consignmentRepository.findAllByOrderByCreatedAtDesc()
+                : consignmentRepository.findAllByStatusOrderByCreatedAtDesc(status);
+        return consignments.stream().map(this::toResponse).toList();
     }
 
-
-    // =====================================================
-    // DETAIL
-    // =====================================================
-
-    @Transactional(
-            readOnly = true
-    )
-    public ConsignmentResponse getById(
-            Long id
-    ) {
-
-        return toResponse(
-                findEntity(
-                        id
-                )
-        );
+    @Transactional(readOnly = true)
+    public ConsignmentResponse getById(Long id) {
+        return toResponse(findEntity(id));
     }
-
-
-    // =====================================================
-    // UPDATE STATUS
-    // =====================================================
 
     @Transactional
     public ConsignmentResponse updateStatus(
-
-            Long id,
-
-            ConsignmentStatusUpdateRequest request
-
+            Long id, ConsignmentStatusUpdateRequest request
     ) {
-
-        Consignment consignment =
-                findEntity(
-                        id
-                );
-
-
-        consignment.setStatus(
-                request.status()
-        );
-
-
-        return toResponse(
-                consignmentRepository
-                        .save(
-                                consignment
-                        )
-        );
+        Consignment consignment = findEntity(id);
+        consignment.setStatus(request.status());
+        return toResponse(consignmentRepository.save(consignment));
     }
-
-
-    // =====================================================
-    // ASSIGN AGENT
-    // =====================================================
 
     @Transactional
-    public ConsignmentResponse assignAgent(
-
-            Long id,
-
-            AssignAgentRequest request
-
-    ) {
-
-        Consignment consignment =
-                findEntity(
-                        id
-                );
-
-
-        User agent =
-                resolveAgent(
-                        request.agentId()
-                );
-
-
-        consignment.setAssignedAgent(
-                agent
-        );
-
-
-        return toResponse(
-                consignmentRepository
-                        .save(
-                                consignment
-                        )
-        );
+    public ConsignmentResponse assignAgent(Long id, AssignAgentRequest request) {
+        Consignment consignment = findEntity(id);
+        consignment.setAssignedAgent(resolveAgent(request.agentId()));
+        return toResponse(consignmentRepository.save(consignment));
     }
 
-
-    // =====================================================
-    // FIND CONSIGNMENT
-    // =====================================================
-
-    private Consignment findEntity(
-            Long id
-    ) {
-
-        return consignmentRepository
-                .findById(
-                        id
-                )
-                .orElseThrow(
-                        () ->
-                                new ResourceNotFoundException(
-                                        "Không tìm thấy yêu cầu ký gửi có id = "
-                                                + id
-                                )
-                );
+    private Consignment findEntity(Long id) {
+        return consignmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Không tìm thấy yêu cầu ký gửi có id = " + id
+                ));
     }
 
-
-    // =====================================================
-    // PROPERTY TYPE
-    // =====================================================
-
-    private PropertyType resolvePropertyType(
-            Long id
-    ) {
-
-        PropertyType type =
-                propertyTypeRepository
-                        .findById(
-                                id
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new ResourceNotFoundException(
-                                                "Không tìm thấy loại BĐS có id = "
-                                                        + id
-                                        )
-                        );
-
-
-        if (
-                type.getStatus()
-                        != RecordStatus.ACTIVE
-        ) {
-
-            throw new BadRequestException(
-                    "Loại bất động sản hiện không hoạt động"
-            );
+    private PropertyType resolvePropertyType(Long id) {
+        PropertyType type = propertyTypeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Không tìm thấy loại BĐS có id = " + id
+                ));
+        if (type.getStatus() != RecordStatus.ACTIVE) {
+            throw new BadRequestException("Loại bất động sản hiện không hoạt động");
         }
-
-
         return type;
     }
 
-
-    // =====================================================
-    // PROJECT
-    // =====================================================
-
-    private Project resolveProject(
-            Long id
-    ) {
-
-        Project project =
-                projectRepository
-                        .findById(
-                                id
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new ResourceNotFoundException(
-                                                "Không tìm thấy dự án có id = "
-                                                        + id
-                                        )
-                        );
-
-
-        if (
-                project.getStatus()
-                        != RecordStatus.ACTIVE
-        ) {
-
-            throw new BadRequestException(
-                    "Dự án hiện không hoạt động"
-            );
+    private Project resolveProject(Long id) {
+        Project project = projectRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Không tìm thấy dự án có id = " + id
+                ));
+        if (project.getStatus() != RecordStatus.ACTIVE) {
+            throw new BadRequestException("Dự án hiện không hoạt động");
         }
-
-
         return project;
     }
 
-
-    // =====================================================
-    // AMENITIES
-    //
-    // Nhận danh sách ID từ USER.
-    //
-    // Ví dụ:
-    //
-    // amenityIds = [1, 2, 5]
-    //
-    // rồi chuyển thành:
-    //
-    // Set<Amenity>
-    //
-    // để Hibernate lưu vào consignment_amenities.
-    // =====================================================
-
-    private Set<Amenity> resolveAmenities(
-            List<Long> amenityIds
-    ) {
-
-        if (
-                amenityIds == null
-                        ||
-                amenityIds.isEmpty()
-        ) {
-
-            throw new BadRequestException(
-                    "Vui lòng chọn ít nhất 1 tiện ích"
-            );
+    private Set<Amenity> resolveAmenities(List<Long> amenityIds) {
+        Set<Amenity> amenities = new HashSet<>();
+        if (amenityIds == null || amenityIds.isEmpty()) {
+            return amenities;
         }
-
-
-        Set<Long> uniqueIds =
-                new HashSet<>(
-                        amenityIds
-                );
-
-
-        Set<Amenity> amenities =
-                new HashSet<>();
-
-
-        for (
-                Long amenityId
-                : uniqueIds
-        ) {
-
-            if (
-                    amenityId == null
-                            ||
-                    amenityId <= 0
-            ) {
-
-                throw new BadRequestException(
-                        "Tiện ích không hợp lệ"
-                );
+        for (Long amenityId : new HashSet<>(amenityIds)) {
+            if (amenityId == null || amenityId <= 0) {
+                throw new BadRequestException("Tiện ích không hợp lệ");
             }
-
-
-            Amenity amenity =
-                    entityManager.find(
-                            Amenity.class,
-                            amenityId
-                    );
-
-
-            if (
-                    amenity == null
-            ) {
-
+            Amenity amenity = entityManager.find(Amenity.class, amenityId);
+            if (amenity == null) {
                 throw new ResourceNotFoundException(
-                        "Không tìm thấy tiện ích có id = "
-                                + amenityId
+                        "Không tìm thấy tiện ích có id = " + amenityId
                 );
             }
-
-
-            amenities.add(
-                    amenity
-            );
+            amenities.add(amenity);
         }
-
-
         return amenities;
     }
 
-
-    // =====================================================
-    // AGENT
-    // =====================================================
-
-    private User resolveAgent(
-            Long id
-    ) {
-
-        User user =
-                userRepository
-                        .findById(
-                                id
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new ResourceNotFoundException(
-                                                "Không tìm thấy nhân viên có id = "
-                                                        + id
-                                        )
-                        );
-
-
-        if (
-                user.getStatus()
-                        != UserStatus.ACTIVE
-        ) {
-
-            throw new BadRequestException(
-                    "Tài khoản nhân viên đang bị khóa"
-            );
+    private User resolveAgent(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Không tìm thấy nhân viên có id = " + id
+                ));
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            throw new BadRequestException("Tài khoản nhân viên đang bị khóa");
         }
-
-
-        if (
-                user.getRole()
-                        != Role.AGENT
-
-                        &&
-
-                user.getRole()
-                        != Role.ADMIN
-        ) {
-
-            throw new BadRequestException(
-                    "Tài khoản được chọn không phải AGENT hoặc ADMIN"
-            );
+        if (user.getRole() != Role.AGENT && user.getRole() != Role.ADMIN) {
+            throw new BadRequestException("Tài khoản được chọn không phải AGENT hoặc ADMIN");
         }
-
-
         return user;
     }
 
-
-    // =====================================================
-    // ENTITY -> RESPONSE
-    //
-    // Tạm thời giữ đúng cấu trúc ConsignmentResponse
-    // hiện tại.
-    //
-    // Ở bước sau ta sẽ mở rộng DTO response để Agent
-    // và USER xem được toàn bộ trường mới.
-    // =====================================================
-
-    private ConsignmentResponse toResponse(
-            Consignment consignment
-    ) {
-
-        Long propertyTypeId =
-                null;
-
-        String propertyTypeName =
-                null;
-
-
-        if (
-                consignment.getPropertyType()
-                        != null
-        ) {
-
-            propertyTypeId =
-                    consignment
-                            .getPropertyType()
-                            .getId();
-
-
-            propertyTypeName =
-                    consignment
-                            .getPropertyType()
-                            .getName();
-        }
-
-
-        Long projectId =
-                null;
-
-        String projectName =
-                null;
-
-
-        if (
-                consignment.getProject()
-                        != null
-        ) {
-
-            projectId =
-                    consignment
-                            .getProject()
-                            .getId();
-
-
-            projectName =
-                    consignment
-                            .getProject()
-                            .getName();
-        }
-
-
-        Long agentId =
-                null;
-
-        String agentName =
-                null;
-
-
-        if (
-                consignment.getAssignedAgent()
-                        != null
-        ) {
-
-            agentId =
-                    consignment
-                            .getAssignedAgent()
-                            .getId();
-
-
-            agentName =
-                    consignment
-                            .getAssignedAgent()
-                            .getFullName();
-        }
-
+    private ConsignmentResponse toResponse(Consignment consignment) {
+        PropertyType propertyType = consignment.getPropertyType();
+        Project project = consignment.getProject();
+        User assignedAgent = consignment.getAssignedAgent();
 
         return new ConsignmentResponse(
-
                 consignment.getId(),
-
                 consignment.getFullName(),
-
                 consignment.getPhone(),
-
                 consignment.getEmail(),
-
                 consignment.getTransactionType(),
-
-                propertyTypeId,
-
-                propertyTypeName,
-
-                projectId,
-
-                projectName,
-
+                propertyType == null ? null : propertyType.getId(),
+                propertyType == null ? null : propertyType.getName(),
+                project == null ? null : project.getId(),
+                project == null ? null : project.getName(),
                 consignment.getAddress(),
-
                 consignment.getExpectedPrice(),
-
                 consignment.getArea(),
-
                 consignment.getBedrooms(),
-
                 consignment.getDescription(),
-
                 consignment.getStatus(),
-
-                agentId,
-
-                agentName,
-
+                assignedAgent == null ? null : assignedAgent.getId(),
+                assignedAgent == null ? null : assignedAgent.getFullName(),
                 consignment.getCreatedAt(),
-
                 consignment.getUpdatedAt()
         );
     }
 
-
-    // =====================================================
-    // STRING HELPER
-    // =====================================================
-
-    private String trimToNull(
-            String value
-    ) {
-
-        if (
-                value == null
-        ) {
-
+    private String trimToNull(String value) {
+        if (value == null) {
             return null;
         }
-
-
-        String trimmed =
-                value.trim();
-
-
-        return trimmed.isEmpty()
-                ? null
-                : trimmed;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

@@ -1,26 +1,5 @@
 package com.gdbds.backend.service;
 
-import com.gdbds.backend.dto.request.PropertyRequest;
-import com.gdbds.backend.dto.request.PropertySearchRequest;
-import com.gdbds.backend.dto.response.AmenityResponse;
-import com.gdbds.backend.dto.response.PageResponse;
-import com.gdbds.backend.dto.response.ProjectSummaryResponse;
-import com.gdbds.backend.dto.response.PropertyResponse;
-import com.gdbds.backend.dto.response.PropertyTypeResponse;
-import com.gdbds.backend.entity.Amenity;
-import com.gdbds.backend.entity.Project;
-import com.gdbds.backend.entity.Property;
-import com.gdbds.backend.entity.PropertyType;
-import com.gdbds.backend.enums.PropertyStatus;
-import com.gdbds.backend.exception.BadRequestException;
-import com.gdbds.backend.exception.DuplicateResourceException;
-import com.gdbds.backend.exception.ResourceNotFoundException;
-import com.gdbds.backend.repository.AmenityRepository;
-import com.gdbds.backend.repository.ProjectRepository;
-import com.gdbds.backend.repository.PropertyRepository;
-import com.gdbds.backend.repository.PropertyTypeRepository;
-import com.gdbds.backend.specification.PropertySpecification;
-
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -34,30 +13,40 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gdbds.backend.dto.request.PropertyRequest;
+import com.gdbds.backend.dto.request.PropertySearchRequest;
+import com.gdbds.backend.dto.response.AmenityResponse;
+import com.gdbds.backend.dto.response.PageResponse;
+import com.gdbds.backend.dto.response.ProjectSummaryResponse;
+import com.gdbds.backend.dto.response.PropertyResponse;
+import com.gdbds.backend.dto.response.PropertyTypeResponse;
+import com.gdbds.backend.entity.Amenity;
+import com.gdbds.backend.entity.Project;
+import com.gdbds.backend.entity.Property;
+import com.gdbds.backend.entity.PropertyType;
+import com.gdbds.backend.enums.PropertyStatus;
+import com.gdbds.backend.enums.TransactionType;
+import com.gdbds.backend.exception.BadRequestException;
+import com.gdbds.backend.exception.DuplicateResourceException;
+import com.gdbds.backend.exception.ResourceNotFoundException;
+import com.gdbds.backend.repository.AmenityRepository;
+import com.gdbds.backend.repository.ProjectRepository;
+import com.gdbds.backend.repository.PropertyRepository;
+import com.gdbds.backend.repository.PropertyTypeRepository;
+import com.gdbds.backend.specification.PropertySpecification;
+
 
 @Service
 public class PropertyService {
 
-    // =====================================================
-    // REPOSITORIES
-    // =====================================================
+    private final PropertyRepository propertyRepository;
 
-    private final PropertyRepository
-            propertyRepository;
+    private final ProjectRepository projectRepository;
 
-    private final ProjectRepository
-            projectRepository;
+    private final PropertyTypeRepository propertyTypeRepository;
 
-    private final PropertyTypeRepository
-            propertyTypeRepository;
+    private final AmenityRepository amenityRepository;
 
-    private final AmenityRepository
-            amenityRepository;
-
-
-    // =====================================================
-    // SORT FIELDS
-    // =====================================================
 
     private static final Set<String> ALLOWED_SORT_FIELDS =
             Set.of(
@@ -71,20 +60,11 @@ public class PropertyService {
             );
 
 
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
-
     public PropertyService(
-
             PropertyRepository propertyRepository,
-
             ProjectRepository projectRepository,
-
             PropertyTypeRepository propertyTypeRepository,
-
             AmenityRepository amenityRepository
-
     ) {
 
         this.propertyRepository =
@@ -171,12 +151,20 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // PROJECT
+        // =================================================
+
         property.setProject(
                 resolveProject(
                         request.projectId()
                 )
         );
 
+
+        // =================================================
+        // PROPERTY TYPE
+        // =================================================
 
         property.setPropertyType(
                 resolvePropertyType(
@@ -185,10 +173,39 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // TRANSACTION
+        // =================================================
+
         property.setTransactionType(
                 request.transactionType()
         );
 
+
+        // =================================================
+        // ADDRESS + COORDINATES
+        // =================================================
+
+        property.setAddress(
+                trimToNull(
+                        request.address()
+                )
+        );
+
+
+        property.setLatitude(
+                request.latitude()
+        );
+
+
+        property.setLongitude(
+                request.longitude()
+        );
+
+
+        // =================================================
+        // PRICE
+        // =================================================
 
         property.setPrice(
                 request.price()
@@ -209,10 +226,18 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // AREA
+        // =================================================
+
         property.setArea(
                 request.area()
         );
 
+
+        // =================================================
+        // ROOMS
+        // =================================================
 
         property.setBedrooms(
                 request.bedrooms()
@@ -229,6 +254,10 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // DIRECTION
+        // =================================================
+
         property.setDirection(
                 request.direction()
         );
@@ -239,6 +268,10 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // VIEW
+        // =================================================
+
         property.setPropertyView(
                 trimToNull(
                         request.propertyView()
@@ -246,15 +279,37 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // FURNITURE
+        // =================================================
+
         property.setFurnitureStatus(
                 request.furnitureStatus()
         );
 
 
+        // =================================================
+        // SALE / RENT EXTENDED INFORMATION
+        // =================================================
+
+        applyExtendedDetails(
+                property,
+                request
+        );
+
+
+        // =================================================
+        // LEGAL
+        // =================================================
+
         property.setLegalStatus(
                 request.legalStatus()
         );
 
+
+        // =================================================
+        // STATUS
+        // =================================================
 
         property.setStatus(
                 request.status() != null
@@ -263,12 +318,20 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // DESCRIPTION
+        // =================================================
+
         property.setDescription(
                 trimToNull(
                         request.description()
                 )
         );
 
+
+        // =================================================
+        // FEATURED
+        // =================================================
 
         property.setFeatured(
                 Boolean.TRUE.equals(
@@ -277,6 +340,10 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // AMENITIES
+        // =================================================
+
         property.setAmenities(
                 resolveAmenities(
                         request.amenityIds()
@@ -284,10 +351,18 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // PUBLISHED AT
+        // =================================================
+
         property.setPublishedAt(
                 LocalDateTime.now()
         );
 
+
+        // =================================================
+        // SAVE
+        // =================================================
 
         Property saved =
                 propertyRepository
@@ -303,7 +378,7 @@ public class PropertyService {
 
 
     // =====================================================
-    // ADMIN LIST
+    // AGENT / ADMIN LIST
     // =====================================================
 
     @Transactional(
@@ -322,7 +397,7 @@ public class PropertyService {
 
 
     // =====================================================
-    // ADMIN DETAIL
+    // AGENT / ADMIN DETAIL
     // =====================================================
 
     @Transactional(
@@ -783,12 +858,20 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // PROJECT
+        // =================================================
+
         property.setProject(
                 resolveProject(
                         request.projectId()
                 )
         );
 
+
+        // =================================================
+        // PROPERTY TYPE
+        // =================================================
 
         property.setPropertyType(
                 resolvePropertyType(
@@ -797,10 +880,39 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // TRANSACTION
+        // =================================================
+
         property.setTransactionType(
                 request.transactionType()
         );
 
+
+        // =================================================
+        // ADDRESS + COORDINATES
+        // =================================================
+
+        property.setAddress(
+                trimToNull(
+                        request.address()
+                )
+        );
+
+
+        property.setLatitude(
+                request.latitude()
+        );
+
+
+        property.setLongitude(
+                request.longitude()
+        );
+
+
+        // =================================================
+        // PRICE
+        // =================================================
 
         property.setPrice(
                 request.price()
@@ -821,10 +933,18 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // AREA
+        // =================================================
+
         property.setArea(
                 request.area()
         );
 
+
+        // =================================================
+        // ROOMS
+        // =================================================
 
         property.setBedrooms(
                 request.bedrooms()
@@ -841,6 +961,10 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // DIRECTION
+        // =================================================
+
         property.setDirection(
                 request.direction()
         );
@@ -851,6 +975,10 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // VIEW
+        // =================================================
+
         property.setPropertyView(
                 trimToNull(
                         request.propertyView()
@@ -858,15 +986,37 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // FURNITURE
+        // =================================================
+
         property.setFurnitureStatus(
                 request.furnitureStatus()
         );
 
 
+        // =================================================
+        // SALE / RENT EXTENDED INFORMATION
+        // =================================================
+
+        applyExtendedDetails(
+                property,
+                request
+        );
+
+
+        // =================================================
+        // LEGAL
+        // =================================================
+
         property.setLegalStatus(
                 request.legalStatus()
         );
 
+
+        // =================================================
+        // STATUS
+        // =================================================
 
         if (
                 request.status()
@@ -879,12 +1029,20 @@ public class PropertyService {
         }
 
 
+        // =================================================
+        // DESCRIPTION
+        // =================================================
+
         property.setDescription(
                 trimToNull(
                         request.description()
                 )
         );
 
+
+        // =================================================
+        // FEATURED
+        // =================================================
 
         property.setFeatured(
                 Boolean.TRUE.equals(
@@ -893,6 +1051,10 @@ public class PropertyService {
         );
 
 
+        // =================================================
+        // AMENITIES
+        // =================================================
+
         property.setAmenities(
                 resolveAmenities(
                         request.amenityIds()
@@ -900,11 +1062,19 @@ public class PropertyService {
         );
 
 
-        return toResponse(
+        // =================================================
+        // SAVE
+        // =================================================
+
+        Property saved =
                 propertyRepository
                         .save(
                                 property
-                        )
+                        );
+
+
+        return toResponse(
+                saved
         );
     }
 
@@ -1098,15 +1268,6 @@ public class PropertyService {
 
     // =====================================================
     // ENTITY -> RESPONSE
-    //
-    // QUAN TRỌNG:
-    // PropertyResponse hiện trả luôn:
-    //
-    // address
-    // latitude
-    // longitude
-    //
-    // để frontend public có thể hiển thị vị trí và bản đồ.
     // =====================================================
 
     private PropertyResponse toResponse(
@@ -1200,8 +1361,6 @@ public class PropertyService {
 
         // =================================================
         // RESPONSE
-        //
-        // THỨ TỰ PHẢI KHỚP CHÍNH XÁC PropertyResponse
         // =================================================
 
         return new PropertyResponse(
@@ -1234,14 +1393,15 @@ public class PropertyService {
                 property.getTransactionType(),
 
 
-                // =========================================
-                // ĐỊA CHỈ + TỌA ĐỘ
-                // =========================================
-
+                // ADDRESS
                 property.getAddress(),
 
+
+                // LATITUDE
                 property.getLatitude(),
 
+
+                // LONGITUDE
                 property.getLongitude(),
 
 
@@ -1289,6 +1449,42 @@ public class PropertyService {
                 property.getFurnitureStatus(),
 
 
+                // INTERIOR DESCRIPTION
+                property.getInteriorDescription(),
+
+
+                // BUILDING AMENITIES TEXT
+                property.getBuildingAmenitiesText(),
+
+
+                // EXTERNAL AMENITIES TEXT
+                property.getExternalAmenitiesText(),
+
+
+                // DEPOSIT MONTHS
+                property.getDepositMonths(),
+
+
+                // PAYMENT CYCLE
+                property.getPaymentCycleMonths(),
+
+
+                // MONTHLY COSTS
+                property.getMonthlyCostsText(),
+
+
+                // SALE TRANSFER TYPE
+                property.getSaleTransferType(),
+
+
+                // TRANSFER FEE DESCRIPTION
+                property.getTransferFeeDescription(),
+
+
+                // OCCUPANCY STATUS
+                property.getOccupancyStatus(),
+
+
                 // LEGAL
                 property.getLegalStatus(),
 
@@ -1324,6 +1520,143 @@ public class PropertyService {
                 // UPDATED AT
                 property.getUpdatedAt()
         );
+    }
+
+
+    // =====================================================
+    // SALE / RENT EXTENDED DETAILS
+    // =====================================================
+
+    private void applyExtendedDetails(
+
+            Property property,
+
+            PropertyRequest request
+
+    ) {
+
+        // =================================================
+        // DỮ LIỆU CHUNG CHO SALE VÀ RENT
+        // =================================================
+
+        property.setInteriorDescription(
+                trimToNull(
+                        request.interiorDescription()
+                )
+        );
+
+
+        property.setBuildingAmenitiesText(
+                trimToNull(
+                        request.buildingAmenitiesText()
+                )
+        );
+
+
+        property.setExternalAmenitiesText(
+                trimToNull(
+                        request.externalAmenitiesText()
+                )
+        );
+
+
+        // =================================================
+        // RENT
+        // =================================================
+
+        if (
+                request.transactionType()
+                        == TransactionType.RENT
+        ) {
+
+            property.setDepositMonths(
+                    request.depositMonths()
+            );
+
+
+            property.setPaymentCycleMonths(
+                    request.paymentCycleMonths()
+            );
+
+
+            property.setMonthlyCostsText(
+                    trimToNull(
+                            request.monthlyCostsText()
+                    )
+            );
+
+
+            /*
+             * Nếu trước đó căn này là SALE,
+             * sau đó Agent đổi thành RENT,
+             * phải xóa dữ liệu riêng của SALE.
+             */
+
+            property.setSaleTransferType(
+                    null
+            );
+
+
+            property.setTransferFeeDescription(
+                    null
+            );
+
+
+            property.setOccupancyStatus(
+                    null
+            );
+
+
+            return;
+        }
+
+
+        // =================================================
+        // SALE
+        // =================================================
+
+        if (
+                request.transactionType()
+                        == TransactionType.SALE
+        ) {
+
+            property.setSaleTransferType(
+                    request.saleTransferType()
+            );
+
+
+            property.setTransferFeeDescription(
+                    trimToNull(
+                            request.transferFeeDescription()
+                    )
+            );
+
+
+            property.setOccupancyStatus(
+                    request.occupancyStatus()
+            );
+
+
+            /*
+             * Nếu trước đó căn này là RENT,
+             * sau đó Agent đổi thành SALE,
+             * phải xóa dữ liệu riêng của RENT.
+             */
+
+            property.setDepositMonths(
+                    null
+            );
+
+
+            property.setPaymentCycleMonths(
+                    null
+            );
+
+
+            property.setMonthlyCostsText(
+                    null
+            );
+        }
     }
 
 

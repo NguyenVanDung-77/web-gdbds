@@ -182,7 +182,10 @@ export default function NewsPage() {
         )
         ||
         NEWS_FILTERS[0],
-      [activeFilter]
+
+      [
+        activeFilter,
+      ]
     );
 
 
@@ -195,51 +198,41 @@ export default function NewsPage() {
   =================================================== */
 
   const currentQuery =
-  useMemo(
-    () => {
+    useMemo(
+      () => {
 
-      const safeSearch =
-        sanitizeSearchTerm(
-          searchTerm
-        )
-          .slice(
-            0,
-            30
-          );
-
-
-      if (
-        !safeSearch
-      ) {
-
-        return currentFilter.query;
-      }
+        const safeSearch =
+          sanitizeSearchTerm(
+            searchTerm
+          )
+            .slice(
+              0,
+              30
+            );
 
 
-      /*
-       * Khi người dùng tìm:
-       *
-       * Hà Nội
-       * Quy Nhơn
-       * Đà Nẵng
-       *
-       * API vẫn bắt buộc tiêu đề phải
-       * liên quan bất động sản.
-       *
-       * Query cũng luôn nằm dưới 100 ký tự.
-       */
+        if (
+          !safeSearch
+        ) {
 
-      return (
-        `"${safeSearch}" AND `
-        +
-        `("bất động sản" OR "nhà đất")`
-      );
-    },
-    [
-      currentFilter,
-      searchTerm,
-    ]
-  );
+          return currentFilter.query;
+        }
+
+
+        return (
+          `"${safeSearch}" AND `
+          +
+          `("bất động sản" OR "nhà đất")`
+        );
+
+      },
+
+      [
+        currentFilter,
+        searchTerm,
+      ]
+    );
+
 
   /* ===================================================
      LOAD NEWS
@@ -255,9 +248,13 @@ export default function NewsPage() {
         !apiKey
       ) {
 
-        setLoading(false);
+        setLoading(
+          false
+        );
 
-        setLoadingMore(false);
+        setLoadingMore(
+          false
+        );
 
         setError(
           "Chưa cấu hình VITE_NEWS_API_KEY trong file .env."
@@ -273,11 +270,15 @@ export default function NewsPage() {
           append
         ) {
 
-          setLoadingMore(true);
+          setLoadingMore(
+            true
+          );
 
         } else {
 
-          setLoading(true);
+          setLoading(
+            true
+          );
 
           setArticles([]);
         }
@@ -295,15 +296,6 @@ export default function NewsPage() {
           apiKey
         );
 
-
-        /*
-         * QUAN TRỌNG:
-         *
-         * KHÔNG dùng q.
-         *
-         * qInTitle bắt buộc từ khóa BĐS
-         * phải xuất hiện trong TIÊU ĐỀ.
-         */
 
         params.set(
           "qInTitle",
@@ -360,7 +352,8 @@ export default function NewsPage() {
           !response.ok
           ||
           responseData?.status
-          === "error"
+          ===
+          "error"
         ) {
 
           throw new Error(
@@ -378,13 +371,6 @@ export default function NewsPage() {
             ? responseData.results
             : [];
 
-
-        /*
-         * LỚP LỌC THỨ 2:
-         *
-         * kể cả API trả nhầm bài,
-         * FE vẫn loại bài không phải BĐS.
-         */
 
         const realEstateArticles =
           incoming
@@ -459,9 +445,13 @@ export default function NewsPage() {
 
       } finally {
 
-        setLoading(false);
+        setLoading(
+          false
+        );
 
-        setLoadingMore(false);
+        setLoadingMore(
+          false
+        );
       }
     };
 
@@ -470,14 +460,17 @@ export default function NewsPage() {
      FILTER / SEARCH THAY ĐỔI
   =================================================== */
 
-  useEffect(() => {
+  useEffect(
+    () => {
 
-    loadNews();
+      loadNews();
 
-  }, [
-    activeFilter,
-    searchTerm,
-  ]);
+    },
+    [
+      activeFilter,
+      searchTerm,
+    ]
+  );
 
 
   /* ===================================================
@@ -499,9 +492,13 @@ export default function NewsPage() {
   const clearSearch =
     () => {
 
-      setSearchInput("");
+      setSearchInput(
+        ""
+      );
 
-      setSearchTerm("");
+      setSearchTerm(
+        ""
+      );
     };
 
 
@@ -512,9 +509,13 @@ export default function NewsPage() {
         key
       );
 
-      setSearchInput("");
+      setSearchInput(
+        ""
+      );
 
-      setSearchTerm("");
+      setSearchTerm(
+        ""
+      );
     };
 
 
@@ -529,7 +530,9 @@ export default function NewsPage() {
 
 
   const otherArticles =
-    articles.slice(1);
+    articles.slice(
+      1
+    );
 
 
   /* ===================================================
@@ -569,11 +572,13 @@ export default function NewsPage() {
 
 
               <h1>
-                Tin tức & thị trường
-                {" "}
+
+                Tin tức & thị trường{" "}
+
                 <span>
                   bất động sản
                 </span>
+
               </h1>
 
 
@@ -588,23 +593,46 @@ export default function NewsPage() {
               <div className="re-news-hero-topics">
 
                 <span>
-                  <TrendingUp size={14} />
+
+                  <TrendingUp
+                    size={14}
+                  />
+
                   Thị trường
+
                 </span>
 
+
                 <span>
-                  <Home size={14} />
+
+                  <Home
+                    size={14}
+                  />
+
                   Nhà đất
+
                 </span>
 
+
                 <span>
-                  <Building2 size={14} />
+
+                  <Building2
+                    size={14}
+                  />
+
                   Căn hộ
+
                 </span>
 
+
                 <span>
-                  <MapIcon size={14} />
+
+                  <MapIcon
+                    size={14}
+                  />
+
                   Quy hoạch
+
                 </span>
 
               </div>
@@ -642,7 +670,8 @@ export default function NewsPage() {
                       type="button"
                       className={
                         activeFilter
-                          === filter.key
+                          ===
+                          filter.key
                           &&
                           !searchTerm
                             ? "active"
@@ -656,7 +685,9 @@ export default function NewsPage() {
                       }
                     >
 
-                      {filter.label}
+                      {
+                        filter.label
+                      }
 
                     </button>
                   )
@@ -703,7 +734,9 @@ export default function NewsPage() {
                     }
                   >
 
-                    <X size={15} />
+                    <X
+                      size={15}
+                    />
 
                   </button>
                 )}
@@ -733,11 +766,12 @@ export default function NewsPage() {
 
                 <span>
 
-                  Đang tìm thông tin bất động sản tại / về:
-                  {" "}
+                  Đang tìm thông tin bất động sản tại / về:{" "}
 
                   <strong>
-                    {searchTerm}
+                    {
+                      searchTerm
+                    }
                   </strong>
 
                 </span>
@@ -750,7 +784,9 @@ export default function NewsPage() {
                   }
                 >
 
-                  <X size={14} />
+                  <X
+                    size={14}
+                  />
 
                   Xóa tìm kiếm
 
@@ -781,7 +817,9 @@ export default function NewsPage() {
 
 
                   <p>
-                    {error}
+                    {
+                      error
+                    }
                   </p>
 
                 </div>
@@ -844,7 +882,9 @@ export default function NewsPage() {
               &&
               !error
               &&
-              articles.length === 0
+              articles.length
+              ===
+              0
               && (
 
                 <div className="re-news-empty">
@@ -881,14 +921,12 @@ export default function NewsPage() {
             {
               !loading
               &&
-              articles.length > 0
+              articles.length
+              >
+              0
               && (
 
                 <>
-
-                  {/* =====================================
-                      FEATURED
-                  ===================================== */}
 
                   <section className="re-news-section">
 
@@ -937,63 +975,59 @@ export default function NewsPage() {
                   </section>
 
 
-                  {/* =====================================
-                      LATEST
-                  ===================================== */}
+                  {otherArticles.length
+                    >
+                    0
+                    && (
 
-                  {otherArticles.length > 0 && (
+                      <section className="re-news-section re-news-latest">
 
-                    <section className="re-news-section re-news-latest">
+                        <div className="re-news-section-header">
 
-                      <div className="re-news-section-header">
+                          <div>
 
-                        <div>
-
-                          <span>
-                            THỊ TRƯỜNG MỚI NHẤT
-                          </span>
-
-
-                          <h2>
-                            Tin bất động sản mới
-                          </h2>
+                            <span>
+                              THỊ TRƯỜNG MỚI NHẤT
+                            </span>
 
 
-                          <p>
-                            Giá nhà, chung cư, đất nền,
-                            dự án, pháp lý và quy hoạch.
-                          </p>
+                            <h2>
+                              Tin bất động sản mới
+                            </h2>
+
+
+                            <p>
+                              Giá nhà, chung cư, đất nền,
+                              dự án, pháp lý và quy hoạch.
+                            </p>
+
+                          </div>
 
                         </div>
 
-                      </div>
 
+                        <div className="re-news-grid">
 
-                      <div className="re-news-grid">
+                          {otherArticles.map(
+                            (article) => (
 
-                        {otherArticles.map(
-                          (article) => (
+                              <ArticleCard
+                                key={
+                                  article._localId
+                                }
+                                article={
+                                  article
+                                }
+                              />
+                            )
+                          )}
 
-                            <ArticleCard
-                              key={
-                                article._localId
-                              }
-                              article={
-                                article
-                              }
-                            />
-                          )
-                        )}
+                        </div>
 
-                      </div>
+                      </section>
+                    )
+                  }
 
-                    </section>
-                  )}
-
-
-                  {/* =====================================
-                      LOAD MORE
-                  ===================================== */}
 
                   {nextPage && (
 
@@ -1008,38 +1042,42 @@ export default function NewsPage() {
                         onClick={
                           () =>
                             loadNews({
-                              append: true,
+                              append:
+                                true,
+
                               page:
                                 nextPage,
                             })
                         }
                       >
 
-                        {
-                          loadingMore
-                            ? (
-                              <>
+                        {loadingMore
+                          ? (
 
-                                <LoaderCircle
-                                  size={17}
-                                  className="re-news-spin"
-                                />
+                            <>
 
-                                Đang tải...
+                              <LoaderCircle
+                                size={17}
+                                className="re-news-spin"
+                              />
 
-                              </>
-                            )
-                            : (
-                              <>
+                              Đang tải...
 
-                                Xem thêm thông tin BĐS
+                            </>
 
-                                <ArrowRight
-                                  size={16}
-                                />
+                          )
+                          : (
 
-                              </>
-                            )
+                            <>
+
+                              Xem thêm thông tin BĐS
+
+                              <ArrowRight
+                                size={16}
+                              />
+
+                            </>
+                          )
                         }
 
                       </button>
@@ -1114,14 +1152,20 @@ function FeaturedArticle({
 
 
         <h2>
-          {article.title}
+          {
+            article.title
+          }
         </h2>
 
 
         <p>
-          {getDescription(
-            article
-          )}
+
+          {
+            getDescription(
+              article
+            )
+          }
+
         </p>
 
 
@@ -1184,14 +1228,20 @@ function ArticleCard({
 
 
         <h3>
-          {article.title}
+          {
+            article.title
+          }
         </h3>
 
 
         <p>
-          {getDescription(
-            article
-          )}
+
+          {
+            getDescription(
+              article
+            )
+          }
+
         </p>
 
 
@@ -1252,9 +1302,11 @@ function ArticleMeta({
           size={12}
         />
 
-        {formatDate(
-          article.pubDate
-        )}
+        {
+          formatDate(
+            article.pubDate
+          )
+        }
 
       </span>
 
@@ -1364,11 +1416,6 @@ function isRealEstateArticle(
   }
 
 
-  /*
-   * Với "quy hoạch" phải kèm ngữ cảnh đất/đô thị/nhà ở.
-   * Tránh các tin kiểu "quy hoạch cán bộ".
-   */
-
   const planningTerms = [
     "quy hoach dat",
     "quy hoach su dung dat",
@@ -1401,7 +1448,9 @@ function normalizeText(
     ||
     ""
   )
-    .normalize("NFD")
+    .normalize(
+      "NFD"
+    )
     .replace(
       /[\u0300-\u036f]/g,
       ""
@@ -1538,7 +1587,9 @@ function getDescription(
 
 
   if (
-    cleaned.length <= 200
+    cleaned.length
+    <=
+    200
   ) {
 
     return cleaned;
@@ -1623,7 +1674,8 @@ function getApiError(
 
   if (
     typeof data?.message
-    === "string"
+    ===
+    "string"
   ) {
 
     return data.message;
@@ -1632,7 +1684,8 @@ function getApiError(
 
   if (
     typeof data?.results?.message
-    === "string"
+    ===
+    "string"
   ) {
 
     return data.results.message;
@@ -1652,27 +1705,34 @@ function getApiError(
 const PAGE_STYLES = `
 
 .re-news-page {
-  --rn-blue: #2563eb;
-  --rn-blue-dark: #1d4ed8;
-  --rn-navy: #0f172a;
-  --rn-text: #334155;
-  --rn-muted: #64748b;
-  --rn-light: #94a3b8;
-  --rn-border: #e2e8f0;
+  --rn-red: #d71920;
+  --rn-red-dark: #b10e15;
+  --rn-red-deep: #940b11;
+
+  --rn-red-soft: #fff1f2;
+  --rn-red-softer: #fff8f8;
+
+  --rn-title: #252525;
+  --rn-text: #505050;
+  --rn-muted: #777777;
+  --rn-light: #9b9b9b;
+
+  --rn-border: #e8e8e8;
 
   min-height: 100vh;
 
-  background: #f7f9fc;
+  background: #fafafa;
 
-  color: var(--rn-navy);
+  color: var(--rn-title);
 }
 
 
 .re-news-container {
-  width: min(
-    1220px,
-    calc(100% - 40px)
-  );
+  width:
+    min(
+      1220px,
+      calc(100% - 40px)
+    );
 
   margin: 0 auto;
 }
@@ -1687,15 +1747,53 @@ const PAGE_STYLES = `
 
   overflow: hidden;
 
-  padding: 65px 0;
+  padding:
+    62px 0 66px;
+
+  border-bottom:
+    1px solid #f1dddd;
 
   background:
     linear-gradient(
-      130deg,
-      #07152f,
-      #102d61 55%,
-      #1d4ed8
+      125deg,
+      #ffffff 0%,
+      #ffffff 56%,
+      #fff6f6 100%
     );
+}
+
+
+.re-news-hero::before {
+  content: "";
+
+  position: absolute;
+
+  width: 430px;
+  height: 430px;
+
+  top: -270px;
+  right: 7%;
+
+  border-radius: 50%;
+
+  background:
+    rgba(
+      215,
+      25,
+      32,
+      .075
+    );
+
+  box-shadow:
+    0 0 0 70px
+    rgba(
+      215,
+      25,
+      32,
+      .022
+    );
+
+  pointer-events: none;
 }
 
 
@@ -1704,21 +1802,23 @@ const PAGE_STYLES = `
 
   position: absolute;
 
-  width: 420px;
-  height: 420px;
+  width: 160px;
+  height: 160px;
 
-  top: -280px;
-  right: 8%;
+  right: -70px;
+  bottom: -95px;
 
   border-radius: 50%;
 
   background:
     rgba(
-      96,
-      165,
-      250,
-      .18
+      215,
+      25,
+      32,
+      .045
     );
+
+  pointer-events: none;
 }
 
 
@@ -1734,79 +1834,96 @@ const PAGE_STYLES = `
   width: fit-content;
 
   display: inline-flex;
+
   align-items: center;
 
   gap: 7px;
 
-  margin-bottom: 14px;
+  margin-bottom: 15px;
 
-  padding: 7px 11px;
+  padding:
+    8px 11px;
 
   border:
     1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .16
-    );
+    #efc9cb;
 
   border-radius: 999px;
 
   background:
-    rgba(
-      255,
-      255,
-      255,
-      .08
-    );
+    var(--rn-red-soft);
 
-  color: #bfdbfe;
+  color:
+    var(--rn-red);
 
   font-size: 10px;
-  font-weight: 800;
+
+  font-weight: 850;
 
   letter-spacing: .12em;
 }
 
 
+.re-news-eyebrow svg {
+  color:
+    var(--rn-red);
+}
+
+
 .re-news-hero h1 {
-  max-width: 800px;
+  max-width: 820px;
 
-  margin: 0 0 14px;
+  margin:
+    0 0 15px;
 
-  color: #ffffff;
+  color:
+    var(--rn-title);
 
   font-size:
     clamp(
-      37px,
+      38px,
       5vw,
-      54px
+      56px
     );
 
-  line-height: 1.06;
+  font-weight: 850;
 
-  letter-spacing: -.04em;
+  line-height: 1.05;
+
+  letter-spacing: -.045em;
 }
 
 
 .re-news-hero h1 span {
-  color: #93c5fd;
+  color:
+    var(--rn-red);
+}
+
+
+.re-news-hero h1::after {
+  content: "";
+
+  width: 54px;
+  height: 4px;
+
+  display: block;
+
+  margin-top: 19px;
+
+  border-radius: 999px;
+
+  background:
+    var(--rn-red);
 }
 
 
 .re-news-hero p {
-  max-width: 760px;
+  max-width: 740px;
 
   margin: 0;
 
   color:
-    rgba(
-      255,
-      255,
-      255,
-      .7
-    );
+    var(--rn-muted);
 
   font-size: 13px;
 
@@ -1821,49 +1938,50 @@ const PAGE_STYLES = `
 
   gap: 8px;
 
-  margin-top: 22px;
+  margin-top: 23px;
 }
 
 
 .re-news-hero-topics span {
+  min-height: 33px;
+
   display: inline-flex;
+
   align-items: center;
 
   gap: 6px;
 
-  min-height: 32px;
-
-  padding: 0 10px;
+  padding:
+    0 10px;
 
   border:
     1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .14
-    );
+    #edd1d2;
 
-  border-radius: 8px;
+  border-radius: 9px;
 
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .07
-    );
+  background: #ffffff;
 
-  color:
-    rgba(
-      255,
-      255,
-      255,
-      .82
-    );
+  color: #555555;
 
   font-size: 10px;
-  font-weight: 700;
+
+  font-weight: 720;
+
+  box-shadow:
+    0 4px 12px
+    rgba(
+      70,
+      30,
+      32,
+      .03
+    );
+}
+
+
+.re-news-hero-topics span svg {
+  color:
+    var(--rn-red);
 }
 
 
@@ -1872,7 +1990,8 @@ const PAGE_STYLES = `
 ===================================================== */
 
 .re-news-main {
-  padding: 30px 0 72px;
+  padding:
+    30px 0 72px;
 }
 
 
@@ -1882,7 +2001,9 @@ const PAGE_STYLES = `
 
 .re-news-toolbar {
   display: flex;
+
   align-items: center;
+
   justify-content: space-between;
 
   gap: 15px;
@@ -1902,10 +2023,10 @@ const PAGE_STYLES = `
   box-shadow:
     0 7px 22px
     rgba(
-      15,
-      23,
-      42,
-      .04
+      55,
+      28,
+      29,
+      .045
     );
 }
 
@@ -1931,44 +2052,63 @@ const PAGE_STYLES = `
 
   flex-shrink: 0;
 
-  padding: 0 13px;
+  padding:
+    0 13px;
 
-  border: 0;
+  border:
+    1px solid
+    transparent;
 
   border-radius: 9px;
 
   background: transparent;
 
-  color: #64748b;
+  color: #707070;
 
   font-family: inherit;
 
   font-size: 10.5px;
-  font-weight: 700;
+
+  font-weight: 720;
 
   cursor: pointer;
+
+  transition:
+    background .18s ease,
+    color .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
 }
 
 
 .re-news-filters button:hover {
-  background: #f8fafc;
+  border-color:
+    #f0d3d4;
 
-  color: var(--rn-blue);
+  background:
+    var(--rn-red-softer);
+
+  color:
+    var(--rn-red);
 }
 
 
 .re-news-filters button.active {
-  background: var(--rn-blue);
+  border-color:
+    var(--rn-red);
+
+  background:
+    var(--rn-red);
 
   color: #ffffff;
 
   box-shadow:
     0 6px 14px
     rgba(
-      37,
-      99,
-      235,
-      .2
+      215,
+      25,
+      32,
+      .18
     );
 }
 
@@ -1978,35 +2118,41 @@ const PAGE_STYLES = `
 ===================================================== */
 
 .re-news-search {
-  min-width: 335px;
+  min-width: 340px;
 
-  min-height: 41px;
+  min-height: 43px;
 
   display: flex;
+
   align-items: center;
 
   padding-left: 11px;
 
   border:
     1px solid
-    #dbe3ec;
+    #dedede;
 
-  border-radius: 9px;
+  border-radius: 10px;
 
-  background: #f8fafc;
+  background: #ffffff;
+
+  transition:
+    border-color .18s ease,
+    box-shadow .18s ease;
 }
 
 
 .re-news-search:focus-within {
-  border-color: var(--rn-blue);
+  border-color:
+    var(--rn-red);
 
   box-shadow:
     0 0 0 3px
     rgba(
-      37,
-      99,
-      235,
-      .07
+      215,
+      25,
+      32,
+      .075
     );
 }
 
@@ -2014,7 +2160,8 @@ const PAGE_STYLES = `
 .re-news-search > svg {
   flex-shrink: 0;
 
-  color: #94a3b8;
+  color:
+    var(--rn-red);
 }
 
 
@@ -2023,63 +2170,114 @@ const PAGE_STYLES = `
 
   flex: 1;
 
-  padding: 0 8px;
+  padding:
+    0 8px;
 
-  border: 0;
+  border:
+    0 !important;
 
-  outline: 0;
+  outline:
+    0 !important;
 
-  background: transparent;
+  background:
+    transparent !important;
+
+  color:
+    var(--rn-title);
 
   font-family: inherit;
 
   font-size: 11px;
+
+  box-shadow:
+    none !important;
+}
+
+
+.re-news-search input::placeholder {
+  color: #a2a2a2;
 }
 
 
 .re-news-clear {
-  width: 27px;
-  height: 27px;
+  width: 28px;
+  height: 28px;
 
   display: flex;
+
   align-items: center;
+
   justify-content: center;
 
   padding: 0;
 
   border: 0;
 
-  border-radius: 6px;
+  border-radius: 7px;
 
   background: transparent;
 
-  color: #94a3b8;
+  color: #999999;
 
   cursor: pointer;
 }
 
 
+.re-news-clear:hover {
+  background:
+    var(--rn-red-soft);
+
+  color:
+    var(--rn-red);
+}
+
+
 .re-news-search-button {
-  min-height: 33px;
+  min-height: 34px;
 
   margin-right: 4px;
 
-  padding: 0 12px;
+  padding:
+    0 13px;
 
   border: 0;
 
-  border-radius: 7px;
+  border-radius: 8px;
 
-  background: #0f172a;
+  background:
+    var(--rn-red);
 
   color: #ffffff;
 
   font-family: inherit;
 
   font-size: 9.5px;
-  font-weight: 700;
+
+  font-weight: 800;
 
   cursor: pointer;
+
+  box-shadow:
+    0 5px 12px
+    rgba(
+      215,
+      25,
+      32,
+      .15
+    );
+
+  transition:
+    background .18s ease,
+    transform .18s ease;
+}
+
+
+.re-news-search-button:hover {
+  transform:
+    translateY(-1px);
+
+  background:
+    var(--rn-red-dark);
 }
 
 
@@ -2089,7 +2287,9 @@ const PAGE_STYLES = `
 
 .re-news-search-info {
   display: flex;
+
   align-items: center;
+
   justify-content: space-between;
 
   gap: 15px;
@@ -2097,29 +2297,33 @@ const PAGE_STYLES = `
   margin:
     -12px 0 27px;
 
-  padding: 12px 14px;
+  padding:
+    12px 14px;
 
   border:
     1px solid
-    #dbeafe;
+    #efcfd1;
 
   border-radius: 10px;
 
-  background: #eff6ff;
+  background:
+    var(--rn-red-softer);
 
-  color: #475569;
+  color: #5e5e5e;
 
   font-size: 10.5px;
 }
 
 
 .re-news-search-info strong {
-  color: var(--rn-blue);
+  color:
+    var(--rn-red);
 }
 
 
 .re-news-search-info button {
   display: inline-flex;
+
   align-items: center;
 
   gap: 5px;
@@ -2128,12 +2332,14 @@ const PAGE_STYLES = `
 
   background: transparent;
 
-  color: var(--rn-blue);
+  color:
+    var(--rn-red);
 
   font-family: inherit;
 
   font-size: 10px;
-  font-weight: 700;
+
+  font-weight: 800;
 
   cursor: pointer;
 }
@@ -2144,23 +2350,25 @@ const PAGE_STYLES = `
 ===================================================== */
 
 .re-news-section {
-  margin-bottom: 43px;
+  margin-bottom: 44px;
 }
 
 
 .re-news-latest {
-  margin-top: 12px;
+  margin-top: 13px;
 }
 
 
 .re-news-section-header {
   display: flex;
+
   align-items: flex-end;
+
   justify-content: space-between;
 
   gap: 20px;
 
-  margin-bottom: 17px;
+  margin-bottom: 18px;
 }
 
 
@@ -2169,12 +2377,14 @@ const PAGE_STYLES = `
 > span {
   display: block;
 
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 
-  color: var(--rn-blue);
+  color:
+    var(--rn-red);
 
   font-size: 9px;
-  font-weight: 800;
+
+  font-weight: 900;
 
   letter-spacing: .13em;
 }
@@ -2183,16 +2393,23 @@ const PAGE_STYLES = `
 .re-news-section-header h2 {
   margin: 0;
 
-  font-size: 26px;
+  color:
+    var(--rn-title);
+
+  font-size: 27px;
+
+  font-weight: 850;
 
   letter-spacing: -.025em;
 }
 
 
 .re-news-section-header p {
-  margin: 5px 0 0;
+  margin:
+    5px 0 0;
 
-  color: var(--rn-muted);
+  color:
+    var(--rn-muted);
 
   font-size: 10.5px;
 }
@@ -2202,28 +2419,49 @@ const PAGE_STYLES = `
   min-height: 38px;
 
   display: inline-flex;
+
   align-items: center;
 
   gap: 7px;
 
-  padding: 0 12px;
+  padding:
+    0 12px;
 
   border:
     1px solid
-    var(--rn-border);
+    #e8d3d4;
 
   border-radius: 9px;
 
   background: #ffffff;
 
-  color: #475569;
+  color:
+    var(--rn-red);
 
   font-family: inherit;
 
   font-size: 10px;
-  font-weight: 700;
+
+  font-weight: 800;
 
   cursor: pointer;
+
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    transform .18s ease;
+}
+
+
+.re-news-refresh:hover {
+  transform:
+    translateY(-1px);
+
+  border-color:
+    var(--rn-red);
+
+  background:
+    var(--rn-red-soft);
 }
 
 
@@ -2237,7 +2475,8 @@ const PAGE_STYLES = `
   display: grid;
 
   grid-template-columns:
-    1.2fr .8fr;
+    1.2fr
+    .8fr;
 
   min-height: 410px;
 
@@ -2250,12 +2489,31 @@ const PAGE_STYLES = `
   background: #ffffff;
 
   box-shadow:
-    0 12px 35px
+    0 14px 36px
     rgba(
-      15,
-      23,
-      42,
-      .07
+      61,
+      27,
+      29,
+      .065
+    );
+
+  transition:
+    border-color .22s ease,
+    box-shadow .22s ease;
+}
+
+
+.re-news-featured:hover {
+  border-color:
+    #edc3c5;
+
+  box-shadow:
+    0 18px 44px
+    rgba(
+      79,
+      27,
+      30,
+      .095
     );
 }
 
@@ -2267,7 +2525,7 @@ const PAGE_STYLES = `
 
   min-height: 410px;
 
-  background: #e2e8f0;
+  background: #f0f0f0;
 }
 
 
@@ -2280,6 +2538,16 @@ const PAGE_STYLES = `
   height: 100%;
 
   object-fit: cover;
+
+  transition:
+    transform .4s ease;
+}
+
+
+.re-news-featured:hover
+.re-news-featured-image > img {
+  transform:
+    scale(1.025);
 }
 
 
@@ -2290,34 +2558,49 @@ const PAGE_STYLES = `
   bottom: 16px;
 
   display: inline-flex;
+
   align-items: center;
 
   gap: 6px;
 
-  padding: 8px 10px;
+  padding:
+    8px 10px;
+
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      .32
+    );
 
   border-radius: 8px;
 
   background:
     rgba(
-      15,
-      23,
-      42,
-      .78
+      190,
+      16,
+      22,
+      .91
     );
 
   color: #ffffff;
 
   font-size: 9.5px;
-  font-weight: 700;
 
-  backdrop-filter: blur(7px);
+  font-weight: 800;
+
+  backdrop-filter:
+    blur(7px);
 }
 
 
 .re-news-featured-content {
   display: flex;
+
   flex-direction: column;
+
   justify-content: center;
 
   padding: 36px;
@@ -2325,7 +2608,11 @@ const PAGE_STYLES = `
 
 
 .re-news-featured-content h2 {
-  margin: 0 0 14px;
+  margin:
+    0 0 14px;
+
+  color:
+    var(--rn-title);
 
   font-size:
     clamp(
@@ -2334,6 +2621,8 @@ const PAGE_STYLES = `
       33px
     );
 
+  font-weight: 850;
+
   line-height: 1.3;
 
   letter-spacing: -.03em;
@@ -2341,20 +2630,24 @@ const PAGE_STYLES = `
 
 
 .re-news-featured-content > p {
-  display: -webkit-box;
+  display:
+    -webkit-box;
 
   overflow: hidden;
 
   margin: 0;
 
-  color: var(--rn-muted);
+  color:
+    var(--rn-muted);
 
   font-size: 11.5px;
 
   line-height: 1.8;
 
   -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
+
+  -webkit-box-orient:
+    vertical;
 }
 
 
@@ -2362,24 +2655,54 @@ const PAGE_STYLES = `
   width: fit-content;
 
   display: inline-flex;
+
   align-items: center;
 
   gap: 7px;
 
   margin-top: 22px;
 
-  padding: 11px 14px;
+  padding:
+    11px 14px;
+
+  border:
+    1px solid
+    var(--rn-red);
 
   border-radius: 9px;
 
-  background: var(--rn-blue);
+  background:
+    var(--rn-red);
 
   color: #ffffff;
 
   font-size: 10.5px;
-  font-weight: 700;
+
+  font-weight: 800;
 
   text-decoration: none;
+
+  box-shadow:
+    0 7px 16px
+    rgba(
+      215,
+      25,
+      32,
+      .15
+    );
+
+  transition:
+    background .18s ease,
+    transform .18s ease;
+}
+
+
+.re-news-featured-content > a:hover {
+  transform:
+    translateY(-1px);
+
+  background:
+    var(--rn-red-dark);
 }
 
 
@@ -2389,7 +2712,9 @@ const PAGE_STYLES = `
 
 .re-news-meta {
   display: flex;
+
   align-items: center;
+
   flex-wrap: wrap;
 
   gap: 8px;
@@ -2399,26 +2724,37 @@ const PAGE_STYLES = `
 
 
 .re-news-source {
-  padding: 5px 8px;
+  padding:
+    5px 8px;
+
+  border:
+    1px solid
+    #efcfd1;
 
   border-radius: 6px;
 
-  background: #eff6ff;
+  background:
+    var(--rn-red-soft);
 
-  color: var(--rn-blue);
+  color:
+    var(--rn-red);
 
   font-size: 9px;
-  font-weight: 800;
+
+  font-weight: 850;
 }
 
 
-.re-news-meta > span:not(.re-news-source) {
+.re-news-meta
+> span:not(.re-news-source) {
   display: inline-flex;
+
   align-items: center;
 
   gap: 4px;
 
-  color: var(--rn-light);
+  color:
+    var(--rn-light);
 
   font-size: 9px;
 }
@@ -2452,6 +2788,7 @@ const PAGE_STYLES = `
   overflow: hidden;
 
   display: flex;
+
   flex-direction: column;
 
   border:
@@ -2465,28 +2802,33 @@ const PAGE_STYLES = `
   box-shadow:
     0 7px 22px
     rgba(
-      15,
-      23,
-      42,
+      61,
+      28,
+      30,
       .04
     );
 
   transition:
     transform .2s ease,
+    border-color .2s ease,
     box-shadow .2s ease;
 }
 
 
 .re-news-card:hover {
-  transform: translateY(-3px);
+  transform:
+    translateY(-4px);
+
+  border-color:
+    #edc6c8;
 
   box-shadow:
-    0 14px 32px
+    0 15px 33px
     rgba(
-      15,
-      23,
-      42,
-      .08
+      74,
+      27,
+      30,
+      .085
     );
 }
 
@@ -2494,9 +2836,10 @@ const PAGE_STYLES = `
 .re-news-card-image {
   overflow: hidden;
 
-  aspect-ratio: 16 / 9;
+  aspect-ratio:
+    16 / 9;
 
-  background: #e2e8f0;
+  background: #f0f0f0;
 }
 
 
@@ -2507,12 +2850,24 @@ const PAGE_STYLES = `
   display: block;
 
   object-fit: cover;
+
+  transition:
+    transform .35s ease;
+}
+
+
+.re-news-card:hover
+.re-news-card-image > img {
+  transform:
+    scale(1.035);
 }
 
 
 .re-news-card-body {
   display: flex;
+
   flex: 1;
+
   flex-direction: column;
 
   padding: 17px;
@@ -2520,36 +2875,58 @@ const PAGE_STYLES = `
 
 
 .re-news-card h3 {
-  display: -webkit-box;
+  display:
+    -webkit-box;
 
   overflow: hidden;
 
-  margin: 0 0 9px;
+  margin:
+    0 0 9px;
+
+  color:
+    var(--rn-title);
 
   font-size: 15px;
+
+  font-weight: 820;
 
   line-height: 1.45;
 
   -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+
+  -webkit-box-orient:
+    vertical;
+
+  transition:
+    color .18s ease;
+}
+
+
+.re-news-card:hover h3 {
+  color:
+    var(--rn-red);
 }
 
 
 .re-news-card-body > p {
-  display: -webkit-box;
+  display:
+    -webkit-box;
 
   overflow: hidden;
 
   margin: 0;
 
-  color: var(--rn-muted);
+  color:
+    var(--rn-muted);
 
   font-size: 10.5px;
 
   line-height: 1.7;
 
   -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+
+  -webkit-box-orient:
+    vertical;
 }
 
 
@@ -2557,6 +2934,7 @@ const PAGE_STYLES = `
   width: fit-content;
 
   display: inline-flex;
+
   align-items: center;
 
   gap: 5px;
@@ -2565,12 +2943,20 @@ const PAGE_STYLES = `
 
   padding-top: 16px;
 
-  color: var(--rn-blue);
+  color:
+    var(--rn-red);
 
   font-size: 10px;
-  font-weight: 700;
+
+  font-weight: 800;
 
   text-decoration: none;
+}
+
+
+.re-news-card-body > a:hover {
+  color:
+    var(--rn-red-dark);
 }
 
 
@@ -2585,8 +2971,11 @@ const PAGE_STYLES = `
   min-height: inherit;
 
   display: flex;
+
   flex-direction: column;
+
   align-items: center;
+
   justify-content: center;
 
   gap: 9px;
@@ -2594,19 +2983,21 @@ const PAGE_STYLES = `
   background:
     linear-gradient(
       135deg,
-      #eff6ff,
-      #f8fafc
+      #fff1f2,
+      #fffafa
     );
 
-  color: #60a5fa;
+  color:
+    var(--rn-red);
 }
 
 
 .re-news-image-fallback span {
-  color: #94a3b8;
+  color: #a18284;
 
   font-size: 9px;
-  font-weight: 800;
+
+  font-weight: 850;
 
   letter-spacing: .12em;
 }
@@ -2618,6 +3009,7 @@ const PAGE_STYLES = `
 
 .re-news-more-wrap {
   display: flex;
+
   justify-content: center;
 
   margin-top: 30px;
@@ -2625,32 +3017,64 @@ const PAGE_STYLES = `
 
 
 .re-news-more {
-  min-height: 43px;
+  min-height: 44px;
 
   display: inline-flex;
+
   align-items: center;
+
   justify-content: center;
 
   gap: 7px;
 
-  padding: 0 17px;
+  padding:
+    0 17px;
 
   border:
     1px solid
-    #dbe3ec;
+    #e8cacc;
 
   border-radius: 9px;
 
   background: #ffffff;
 
-  color: #334155;
+  color:
+    var(--rn-red);
 
   font-family: inherit;
 
   font-size: 10.5px;
-  font-weight: 700;
+
+  font-weight: 800;
 
   cursor: pointer;
+
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    color .18s ease,
+    transform .18s ease;
+}
+
+
+.re-news-more:hover:not(:disabled) {
+  transform:
+    translateY(-1px);
+
+  border-color:
+    var(--rn-red);
+
+  background:
+    var(--rn-red);
+
+  color: #ffffff;
+}
+
+
+.re-news-more:disabled {
+  opacity: .65;
+
+  cursor: not-allowed;
 }
 
 
@@ -2663,8 +3087,11 @@ const PAGE_STYLES = `
   min-height: 340px;
 
   display: flex;
+
   flex-direction: column;
+
   align-items: center;
+
   justify-content: center;
 
   gap: 7px;
@@ -2685,15 +3112,18 @@ const PAGE_STYLES = `
 
 .re-news-loading svg,
 .re-news-empty > div {
-  color: var(--rn-blue);
+  color:
+    var(--rn-red);
 }
 
 
 .re-news-loading strong,
 .re-news-empty h2 {
-  margin: 7px 0 0;
+  margin:
+    7px 0 0;
 
-  color: var(--rn-navy);
+  color:
+    var(--rn-title);
 
   font-size: 16px;
 }
@@ -2705,7 +3135,8 @@ const PAGE_STYLES = `
 
   margin: 0;
 
-  color: var(--rn-muted);
+  color:
+    var(--rn-muted);
 
   font-size: 10.5px;
 
@@ -2718,36 +3149,45 @@ const PAGE_STYLES = `
   height: 63px;
 
   display: flex;
+
   align-items: center;
+
   justify-content: center;
 
   margin-bottom: 6px;
 
+  border:
+    1px solid
+    #efcfd1;
+
   border-radius: 17px;
 
-  background: #eff6ff;
+  background:
+    var(--rn-red-soft);
 }
 
 
 .re-news-error {
   display: flex;
+
   align-items: center;
 
   gap: 12px;
 
   margin-bottom: 25px;
 
-  padding: 14px 15px;
+  padding:
+    14px 15px;
 
   border:
     1px solid
-    #fecaca;
+    #f4c2c4;
 
   border-radius: 11px;
 
-  background: #fff7f7;
+  background: #fff6f6;
 
-  color: #991b1b;
+  color: #9e1117;
 }
 
 
@@ -2762,7 +3202,8 @@ const PAGE_STYLES = `
 
 
 .re-news-error p {
-  margin: 3px 0 0;
+  margin:
+    3px 0 0;
 
   font-size: 10px;
 }
@@ -2772,26 +3213,30 @@ const PAGE_STYLES = `
   min-height: 35px;
 
   display: inline-flex;
+
   align-items: center;
 
   gap: 6px;
 
-  padding: 0 10px;
+  padding:
+    0 10px;
 
   border:
     1px solid
-    #fecaca;
+    #efbfc2;
 
   border-radius: 8px;
 
   background: #ffffff;
 
-  color: #dc2626;
+  color:
+    var(--rn-red);
 
   font-family: inherit;
 
   font-size: 9.5px;
-  font-weight: 700;
+
+  font-weight: 800;
 
   cursor: pointer;
 }
@@ -2809,7 +3254,8 @@ const PAGE_STYLES = `
 @keyframes re-news-spin {
 
   to {
-    transform: rotate(360deg);
+    transform:
+      rotate(360deg);
   }
 }
 
@@ -2824,12 +3270,14 @@ const PAGE_STYLES = `
 
   .re-news-toolbar {
     align-items: stretch;
+
     flex-direction: column;
   }
 
 
   .re-news-search {
     width: 100%;
+
     min-width: 0;
 
     box-sizing: border-box;
@@ -2837,7 +3285,8 @@ const PAGE_STYLES = `
 
 
   .re-news-featured {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns:
+      1fr 1fr;
   }
 
 
@@ -2865,20 +3314,20 @@ const PAGE_STYLES = `
   .re-news-container {
     width:
       calc(
-        100%
-        -
-        24px
+        100% - 24px
       );
   }
 
 
   .re-news-hero {
-    padding: 47px 0;
+    padding:
+      46px 0 50px;
   }
 
 
   .re-news-featured {
-    grid-template-columns: 1fr;
+    grid-template-columns:
+      1fr;
   }
 
 
@@ -2893,7 +3342,8 @@ const PAGE_STYLES = `
 
 
   .re-news-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns:
+      1fr;
   }
 }
 

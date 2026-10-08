@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.service;
 
 import java.math.BigDecimal;
@@ -8,45 +9,58 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.time.Duration;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import com.gdbds.backend.entity.Inquiry;
 import com.gdbds.backend.entity.Property;
 import com.gdbds.backend.entity.User;
+
 import com.gdbds.backend.enums.Role;
 import com.gdbds.backend.enums.TransactionType;
 import com.gdbds.backend.enums.UserStatus;
-import com.gdbds.backend.repository.UserRepository;
 
+import com.gdbds.backend.repository.UserRepository;
 
 @Service
 public class InquiryMailService {
 
     // =====================================================
+    // LOG
+    // =====================================================
+
+    private static final Logger log =
+            LoggerFactory.getLogger(
+                    InquiryMailService.class
+            );
+
+    // =====================================================
     // BREVO
     // =====================================================
 
-    private static final String BREVO_SEND_EMAIL_URL =
+    private static final String BREVO_URL =
             "https://api.brevo.com/v3/smtp/email";
 
-
     // =====================================================
-    // REPOSITORY
+    // DEPENDENCIES
     // =====================================================
 
     private final UserRepository userRepository;
 
-
-    // =====================================================
-    // HTTP CLIENT
-    // =====================================================
+    private final JavaMailSender mailSender;
 
     private final HttpClient httpClient;
-
 
     // =====================================================
     // CONFIG
@@ -54,12 +68,25 @@ public class InquiryMailService {
 
     private final String brevoApiKey;
 
-    private final String senderEmail;
+    private final String brevoSenderEmail;
 
-    private final String senderName;
+    private final String brevoSenderName;
+
+    private final String smtpUsername;
+
+    private final boolean smtpPasswordConfigured;
 
     private final String frontendBaseUrl;
 
+    // =====================================================
+    // PHUONG THUC GUI MAIL
+    // =====================================================
+
+    private enum MailTransport {
+        BREVO,
+        SMTP,
+        NONE
+    }
 
     // =====================================================
     // CONSTRUCTOR
@@ -69,91 +96,125 @@ public class InquiryMailService {
 
             UserRepository userRepository,
 
+            ObjectProvider<JavaMailSender> mailSenderProvider,
+
             @Value("${BREVO_API_KEY:}")
             String brevoApiKey,
 
             @Value("${BREVO_SENDER_EMAIL:}")
-            String senderEmail,
+            String brevoSenderEmail,
 
-            @Value("${BREVO_SENDER_NAME:GDBDS}")
-            String senderName,
+            @Value("${BREVO_SENDER_NAME:Vạn Tín Land}")
+            String brevoSenderName,
+
+            @Value("${spring.mail.username:}")
+            String smtpUsername,
+
+            @Value("${spring.mail.password:}")
+            String smtpPassword,
 
             @Value("${app.frontend-base-url:http://localhost:5173}")
             String frontendBaseUrl
 
     ) {
 
-        this.userRepository =
-                userRepository;
+        this.userRepository = userRepository;
+
+        this.mailSender =
+                mailSenderProvider.getIfAvailable();
 
         this.brevoApiKey =
-                brevoApiKey;
+                trimOrEmpty(brevoApiKey);
 
-        this.senderEmail =
-                senderEmail;
+        this.brevoSenderEmail =
+                trimOrEmpty(brevoSenderEmail);
 
-        this.senderName =
-                senderName;
+        this.brevoSenderName =
+                safeText(
+                        brevoSenderName,
+                        "Vạn Tín Land"
+                );
+
+        this.smtpUsername =
+                trimOrEmpty(smtpUsername);
+
+        // Khong luu mat khau SMTP trong service.
+        // JavaMailSender su dung cau hinh Spring Mail.
+        this.smtpPasswordConfigured =
+                hasText(smtpPassword);
 
         this.frontendBaseUrl =
-                frontendBaseUrl;
+                safeText(
+                        frontendBaseUrl,
+                        "http://localhost:5173"
+                );
 
         this.httpClient =
-                HttpClient
-                        .newBuilder()
+                HttpClient.newBuilder()
                         .connectTimeout(
                                 Duration.ofSeconds(15)
                         )
                         .build();
     }
 
-
     // =====================================================
-    // THÔNG BÁO CHO TẤT CẢ AGENT ACTIVE
+    // GUI EMAIL DEN TAT CA AGENT ACTIVE
+    //
+    // Duoc goi tu InquiryService sau khi luu Inquiry.
+    //
+    // Moi Agent nhan 1 email rieng.
+    // Neu mot Agent loi, cac Agent khac van duoc gui.
     // =====================================================
 
-    public void notifyAllAgents(
-            Inquiry inquiry
-    ) {
-
-        // =================================================
-        // 1. KIỂM TRA BREVO API KEY
-        // =================================================
+    public void notifyAllAgents(Inquiry inquiry) {
 
         if (
-                brevoApiKey == null
-                        ||
-                brevoApiKey.isBlank()
+                inquiry == null ||
+                inquiry.getId() == null
         ) {
 
-            System.err.println(
-                    "[INQUIRY MAIL] Chưa cấu hình BREVO_API_KEY."
+            log.warn(
+                    "[INQUIRY MAIL] Inquiry khong hop le. Bo qua gui email."
             );
 
             return;
         }
 
+        Long inquiryId = inquiry.getId();
+
+        log.info(
+                "[INQUIRY MAIL] Bat dau thong bao cho Agent. Inquiry #{}",
+                inquiryId
+        );
 
         // =================================================
-        // 2. KIỂM TRA SENDER EMAIL
+        // 1. KIEM TRA PHUONG THUC GUI
         // =================================================
 
-        if (
-                senderEmail == null
-                        ||
-                senderEmail.isBlank()
-        ) {
+        MailTransport transport =
+                determineTransport();
 
-            System.err.println(
-                    "[INQUIRY MAIL] Chưa cấu hình BREVO_SENDER_EMAIL."
+        if (transport == MailTransport.NONE) {
+
+            log.error(
+                    "[INQUIRY MAIL] Inquiry #{} - KHONG THE GUI EMAIL. " +
+                    "Chua co cau hinh mail hop le. " +
+                    "Can BREVO_API_KEY + BREVO_SENDER_EMAIL, " +
+                    "hoac MAIL_USERNAME + MAIL_PASSWORD va Spring Mail.",
+                    inquiryId
             );
 
             return;
         }
 
+        log.info(
+                "[INQUIRY MAIL] Inquiry #{} - Phuong thuc gui: {}",
+                inquiryId,
+                transport
+        );
 
         // =================================================
-        // 3. LẤY TẤT CẢ AGENT ACTIVE
+        // 2. LAY DANH SACH AGENT ACTIVE
         // =================================================
 
         List<User> agents =
@@ -163,145 +224,245 @@ public class InquiryMailService {
                                 UserStatus.ACTIVE
                         );
 
+        if (
+                agents == null ||
+                agents.isEmpty()
+        ) {
 
-        if (agents.isEmpty()) {
-
-            System.out.println(
-                    "[INQUIRY MAIL] Chưa có Agent ACTIVE."
+            log.warn(
+                    "[INQUIRY MAIL] Inquiry #{} - Khong co Agent ACTIVE.",
+                    inquiryId
             );
 
             return;
         }
 
-
-        int successCount =
-                0;
-
-        int failedCount =
-                0;
-
+        log.info(
+                "[INQUIRY MAIL] Inquiry #{} - Tim thay {} Agent ACTIVE.",
+                inquiryId,
+                agents.size()
+        );
 
         // =================================================
-        // 4. GỬI RIÊNG CHO TỪNG AGENT
+        // 3. GUI EMAIL CHO TUNG AGENT
         // =================================================
+
+        int successCount = 0;
+        int failedCount = 0;
+        int skippedCount = 0;
+
+        // Tranh gui trung den cung mot dia chi email.
+        Set<String> sentAddresses =
+                new HashSet<>();
 
         for (User agent : agents) {
+
+            if (agent == null) {
+                skippedCount++;
+                continue;
+            }
 
             String receiver =
                     normalizeEmail(
                             agent.getEmail()
                     );
 
-
             if (receiver == null) {
+
+                skippedCount++;
+
+                log.warn(
+                        "[INQUIRY MAIL] Inquiry #{} - Agent ID {} khong co email hop le.",
+                        inquiryId,
+                        agent.getId()
+                );
 
                 continue;
             }
 
+            String normalizedKey =
+                    receiver.toLowerCase(Locale.ROOT);
+
+            if (!sentAddresses.add(normalizedKey)) {
+
+                skippedCount++;
+
+                log.warn(
+                        "[INQUIRY MAIL] Inquiry #{} - Bo qua email trung: {}",
+                        inquiryId,
+                        receiver
+                );
+
+                continue;
+            }
+
+            // =============================================
+            // TAO NOI DUNG EMAIL
+            // =============================================
+
+            String receiverName =
+                    safeText(
+                            agent.getFullName(),
+                            "Chuyên viên Vạn Tín Land"
+                    );
+
+            String subject =
+                    buildSubject(inquiry);
+
+            String body =
+                    buildBody(
+                            agent,
+                            inquiry
+                    );
+
+            // =============================================
+            // GUI EMAIL
+            // =============================================
 
             try {
 
-                sendToAgent(
-                        agent,
-                        receiver,
-                        inquiry
-                );
+                if (transport == MailTransport.BREVO) {
 
+                    sendViaBrevo(
+                            receiver,
+                            receiverName,
+                            subject,
+                            body
+                    );
+
+                } else {
+
+                    sendViaSmtp(
+                            receiver,
+                            subject,
+                            body
+                    );
+                }
 
                 successCount++;
 
-
-                System.out.println(
-                        "[INQUIRY MAIL] Đã gửi yêu cầu tư vấn #"
-                                + inquiry.getId()
-                                + " tới "
-                                + receiver
-                                + " qua Brevo API."
+                log.info(
+                        "[INQUIRY MAIL] Inquiry #{} - He thong mail da chap nhan thong bao den {} qua {}.",
+                        inquiryId,
+                        receiver,
+                        transport
                 );
-
 
             } catch (Exception exception) {
 
                 failedCount++;
 
-
-                System.err.println(
-                        "[INQUIRY MAIL] Không gửi được tới "
-                                + receiver
-                                + ": "
-                                + exception.getMessage()
+                log.error(
+                        "[INQUIRY MAIL] Inquiry #{} - Loi gui email den {} qua {}: {}",
+                        inquiryId,
+                        receiver,
+                        transport,
+                        exception.getMessage()
                 );
             }
         }
 
-
         // =================================================
-        // 5. LOG KẾT QUẢ
+        // 4. KET QUA TONG
         // =================================================
 
-        System.out.println(
-                "[INQUIRY MAIL] Inquiry #"
-                        + inquiry.getId()
-                        + " | Thành công: "
-                        + successCount
-                        + " | Thất bại: "
-                        + failedCount
+        log.info(
+                "[INQUIRY MAIL] Inquiry #{} | Agent ACTIVE: {} | Thanh cong: {} | That bai: {} | Bo qua: {}",
+                inquiryId,
+                agents.size(),
+                successCount,
+                failedCount,
+                skippedCount
         );
+
+        if (failedCount > 0) {
+
+            log.warn(
+                    "[INQUIRY MAIL] Inquiry #{} co {} email gui that bai. Hay xem log chi tiet.",
+                    inquiryId,
+                    failedCount
+            );
+        }
     }
 
+    // =====================================================
+    // XAC DINH PHUONG THUC GUI
+    //
+    // Uu tien:
+    // 1. Brevo neu da cau hinh day du.
+    // 2. Gmail/SMTP neu da cau hinh day du.
+    // =====================================================
+
+    private MailTransport determineTransport() {
+
+        if (
+                hasText(brevoApiKey) &&
+                hasText(brevoSenderEmail)
+        ) {
+
+            return MailTransport.BREVO;
+        }
+
+        if (
+                mailSender != null &&
+                hasText(smtpUsername) &&
+                smtpPasswordConfigured
+        ) {
+
+            return MailTransport.SMTP;
+        }
+
+        return MailTransport.NONE;
+    }
 
     // =====================================================
-    // GỬI CHO 1 AGENT
+    // GUI QUA GMAIL / SMTP
+    //
+    // Su dung:
+    // spring.mail.host
+    // spring.mail.port
+    // spring.mail.username
+    // spring.mail.password
     // =====================================================
 
-    private void sendToAgent(
-
-            User agent,
+    private void sendViaSmtp(
 
             String receiver,
 
-            Inquiry inquiry
+            String subject,
+
+            String body
 
     ) {
 
-        Property property =
-                inquiry.getProperty();
+        if (mailSender == null) {
 
+            throw new IllegalStateException(
+                    "JavaMailSender chua duoc khoi tao."
+            );
+        }
 
-        String subject =
-                buildSubject(
-                        inquiry,
-                        property
-                );
+        SimpleMailMessage message =
+                new SimpleMailMessage();
 
+        message.setFrom(smtpUsername);
 
-        String body =
-                buildBody(
-                        agent,
-                        inquiry,
-                        property
-                );
+        message.setTo(receiver);
 
+        message.setSubject(subject);
 
-        sendViaBrevo(
-                receiver,
-                safeText(
-                        agent.getFullName(),
-                        "Agent"
-                ),
-                subject,
-                body
-        );
+        message.setText(body);
+
+        mailSender.send(message);
     }
 
-
     // =====================================================
-    // BREVO HTTP API
+    // GUI QUA BREVO API
     // =====================================================
 
     private void sendViaBrevo(
 
-            String receiverEmail,
+            String receiver,
 
             String receiverName,
 
@@ -315,52 +476,33 @@ public class InquiryMailService {
                 "{"
                         + "\"sender\":{"
                         + "\"name\":"
-                        + jsonString(
-                                safeText(
-                                        senderName,
-                                        "GDBDS"
-                                )
-                        )
+                        + jsonString(brevoSenderName)
                         + ","
                         + "\"email\":"
-                        + jsonString(
-                                senderEmail.trim()
-                        )
+                        + jsonString(brevoSenderEmail)
                         + "},"
 
                         + "\"to\":[{"
                         + "\"email\":"
-                        + jsonString(
-                                receiverEmail
-                        )
+                        + jsonString(receiver)
                         + ","
                         + "\"name\":"
-                        + jsonString(
-                                receiverName
-                        )
+                        + jsonString(receiverName)
                         + "}],"
 
                         + "\"subject\":"
-                        + jsonString(
-                                subject
-                        )
+                        + jsonString(subject)
                         + ","
 
                         + "\"textContent\":"
-                        + jsonString(
-                                body
-                        )
+                        + jsonString(body)
 
                         + "}";
 
-
         HttpRequest request =
-                HttpRequest
-                        .newBuilder()
+                HttpRequest.newBuilder()
                         .uri(
-                                URI.create(
-                                        BREVO_SEND_EMAIL_URL
-                                )
+                                URI.create(BREVO_URL)
                         )
                         .timeout(
                                 Duration.ofSeconds(30)
@@ -375,7 +517,7 @@ public class InquiryMailService {
                         )
                         .header(
                                 "api-key",
-                                brevoApiKey.trim()
+                                brevoApiKey
                         )
                         .POST(
                                 HttpRequest.BodyPublishers
@@ -386,7 +528,6 @@ public class InquiryMailService {
                         )
                         .build();
 
-
         HttpResponse<String> response;
 
         try {
@@ -394,156 +535,115 @@ public class InquiryMailService {
             response =
                     httpClient.send(
                             request,
-                            HttpResponse.BodyHandlers.ofString(
-                                    StandardCharsets.UTF_8
-                            )
+                            HttpResponse.BodyHandlers
+                                    .ofString(
+                                            StandardCharsets.UTF_8
+                                    )
                     );
 
         } catch (InterruptedException exception) {
 
-            Thread.currentThread()
-                    .interrupt();
+            Thread.currentThread().interrupt();
 
             throw new IllegalStateException(
-                    "Luồng gửi email Brevo bị gián đoạn.",
+                    "Qua trinh gui Brevo bi gian doan.",
                     exception
             );
 
         } catch (Exception exception) {
 
             throw new IllegalStateException(
-                    "Không thể kết nối tới Brevo API: "
+                    "Khong ket noi duoc Brevo API: "
                             + exception.getMessage(),
                     exception
             );
         }
 
-
         int statusCode =
                 response.statusCode();
 
-
         if (
-                statusCode < 200
-                        ||
+                statusCode < 200 ||
                 statusCode >= 300
         ) {
 
-            String responseBody =
-                    response.body();
+            String errorBody =
+                    response.body() == null
+                            ? ""
+                            : response.body();
 
+            if (errorBody.length() > 300) {
 
-            if (responseBody == null) {
-
-                responseBody =
-                        "";
+                errorBody =
+                        errorBody.substring(0, 300);
             }
-
-
-            if (responseBody.length() > 500) {
-
-                responseBody =
-                        responseBody.substring(
-                                0,
-                                500
-                        );
-            }
-
 
             throw new IllegalStateException(
-                    "Brevo trả về HTTP "
+                    "Brevo HTTP "
                             + statusCode
-                            + (
-                            responseBody.isBlank()
-                                    ? ""
-                                    : " - " + responseBody
-                    )
+                            + " - "
+                            + errorBody
             );
         }
     }
 
-
     // =====================================================
-    // SUBJECT
+    // SUBJECT EMAIL
     // =====================================================
 
-    private String buildSubject(
+    private String buildSubject(Inquiry inquiry) {
 
-            Inquiry inquiry,
-
-            Property property
-
-    ) {
+        Property property =
+                inquiry.getProperty();
 
         String propertyCode =
-                property != null
-                        &&
-                property.getCode() != null
-                        &&
-                !property.getCode().isBlank()
+                property == null
+                        ? "BDS"
+                        : safeText(
+                                property.getCode(),
+                                "BDS"
+                        );
 
-                        ? property.getCode()
-
-                        : "BĐS";
-
-
-        return "[GDBDS] Yêu cầu tư vấn mới #"
+        return "[VAN TIN LAND] Yeu cau tu van moi #"
                 + inquiry.getId()
                 + " - "
                 + propertyCode;
     }
 
-
     // =====================================================
-    // MAIL BODY
+    // NOI DUNG EMAIL
     // =====================================================
 
     private String buildBody(
 
             User agent,
 
-            Inquiry inquiry,
-
-            Property property
+            Inquiry inquiry
 
     ) {
+
+        Property property =
+                inquiry.getProperty();
 
         StringBuilder body =
                 new StringBuilder();
 
-
-        // =================================================
-        // HEADER
-        // =================================================
-
-        body.append(
-                "Xin chào "
-        );
-
-        body.append(
-                safeText(
-                        agent.getFullName(),
-                        "Agent"
+        body.append("Xin chào ")
+                .append(
+                        safeText(
+                                agent.getFullName(),
+                                "Chuyên viên"
+                        )
                 )
+                .append(",\n\n");
+
+        body.append(
+                "Hệ thống Vạn Tín Land vừa nhận được một yêu cầu tư vấn bất động sản mới.\n"
         );
 
         body.append(
-                ",\n\n"
+                "Vui lòng đăng nhập vào hệ thống Agent để xem và xử lý yêu cầu.\n\n"
         );
-
-
-        body.append(
-                "Hệ thống GDBDS vừa nhận được một yêu cầu tư vấn bất động sản mới.\n"
-        );
-
-        body.append(
-                "Vui lòng truy cập giao diện Agent để xem và tiếp nhận yêu cầu.\n\n"
-        );
-
-
-        // =================================================
-        // INQUIRY
-        // =================================================
 
         body.append(
                 "========================================\n"
@@ -557,32 +657,17 @@ public class InquiryMailService {
                 "========================================\n"
         );
 
+        body.append("Mã yêu cầu: #")
+                .append(inquiry.getId())
+                .append("\n");
 
         body.append(
-                "Mã yêu cầu: #"
+                "Trạng thái: Chờ tiếp nhận\n\n"
         );
-
-        body.append(
-                inquiry.getId()
-        );
-
-        body.append(
-                "\n"
-        );
-
-
-        body.append(
-                "Trạng thái: Chờ tiếp nhận\n"
-        );
-
 
         // =================================================
-        // CUSTOMER
+        // KHACH HANG
         // =================================================
-
-        body.append(
-                "\n"
-        );
 
         body.append(
                 "THÔNG TIN KHÁCH HÀNG\n"
@@ -592,78 +677,45 @@ public class InquiryMailService {
                 "----------------------------------------\n"
         );
 
-
-        body.append(
-                "Họ tên: "
-        );
-
-        body.append(
-                safeText(
-                        inquiry.getFullName(),
-                        "Không có"
+        body.append("Họ và tên: ")
+                .append(
+                        safeText(
+                                inquiry.getFullName(),
+                                "Không có"
+                        )
                 )
-        );
+                .append("\n");
 
-        body.append(
-                "\n"
-        );
-
-
-        body.append(
-                "Số điện thoại: "
-        );
-
-        body.append(
-                safeText(
-                        inquiry.getPhone(),
-                        "Không có"
+        body.append("Số điện thoại: ")
+                .append(
+                        safeText(
+                                inquiry.getPhone(),
+                                "Không có"
+                        )
                 )
-        );
+                .append("\n");
 
-        body.append(
-                "\n"
-        );
-
-
-        body.append(
-                "Email: "
-        );
-
-        body.append(
-                safeText(
-                        inquiry.getEmail(),
-                        "Không có"
+        body.append("Email: ")
+                .append(
+                        safeText(
+                                inquiry.getEmail(),
+                                "Không có"
+                        )
                 )
-        );
+                .append("\n");
 
-        body.append(
-                "\n"
-        );
-
-
-        body.append(
-                "Lời nhắn: "
-        );
-
-        body.append(
-                safeText(
-                        inquiry.getMessage(),
-                        "Khách hàng không để lại lời nhắn"
+        body.append("Lời nhắn: ")
+                .append(
+                        safeText(
+                                inquiry.getMessage(),
+                                "Khách hàng không để lại lời nhắn."
+                        )
                 )
-        );
-
-        body.append(
-                "\n"
-        );
-
+                .append("\n\n");
 
         // =================================================
-        // PROPERTY
+        // BAT DONG SAN
         // =================================================
-
-        body.append(
-                "\n"
-        );
 
         body.append(
                 "THÔNG TIN BẤT ĐỘNG SẢN\n"
@@ -673,7 +725,6 @@ public class InquiryMailService {
                 "----------------------------------------\n"
         );
 
-
         if (property == null) {
 
             body.append(
@@ -682,110 +733,64 @@ public class InquiryMailService {
 
         } else {
 
-            body.append(
-                    "Mã BĐS: "
-            );
-
-            body.append(
-                    safeText(
-                            property.getCode(),
-                            "Không có"
+            body.append("Mã BĐS: ")
+                    .append(
+                            safeText(
+                                    property.getCode(),
+                                    "Không có"
+                            )
                     )
-            );
+                    .append("\n");
 
-            body.append(
-                    "\n"
-            );
-
-
-            body.append(
-                    "Tiêu đề: "
-            );
-
-            body.append(
-                    safeText(
-                            property.getTitle(),
-                            "Không có"
+            body.append("Tiêu đề: ")
+                    .append(
+                            safeText(
+                                    property.getTitle(),
+                                    "Không có"
+                            )
                     )
-            );
+                    .append("\n");
 
-            body.append(
-                    "\n"
-            );
-
-
-            body.append(
-                    "Nhu cầu: "
-            );
-
-            body.append(
-                    translateTransactionType(
-                            property.getTransactionType()
+            body.append("Nhu cầu: ")
+                    .append(
+                            translateTransactionType(
+                                    property.getTransactionType()
+                            )
                     )
-            );
+                    .append("\n");
 
-            body.append(
-                    "\n"
-            );
-
-
-            body.append(
-                    "Giá: "
-            );
-
-            body.append(
-                    formatPrice(
-                            property.getPrice(),
-                            property.getCurrency()
+            body.append("Giá: ")
+                    .append(
+                            formatPrice(
+                                    property.getPrice(),
+                                    property.getCurrency()
+                            )
                     )
-            );
+                    .append("\n");
 
-            body.append(
-                    "\n"
-            );
-
-
-            body.append(
-                    "Địa chỉ: "
-            );
-
-            body.append(
-                    safeText(
-                            property.getAddress(),
-                            "Đang cập nhật"
+            body.append("Địa chỉ: ")
+                    .append(
+                            safeText(
+                                    property.getAddress(),
+                                    "Đang cập nhật"
+                            )
                     )
-            );
+                    .append("\n");
 
-            body.append(
-                    "\n"
-            );
-
-
-            body.append(
-                    "Trạng thái BĐS: "
-            );
-
-            body.append(
-                    property.getStatus() != null
-                            ? property
-                                    .getStatus()
-                                    .name()
-                            : "Không xác định"
-            );
-
-            body.append(
-                    "\n"
-            );
+            body.append("Trạng thái BĐS: ")
+                    .append(
+                            property.getStatus() == null
+                                    ? "Không xác định"
+                                    : property.getStatus().name()
+                    )
+                    .append("\n");
         }
 
-
         // =================================================
-        // AGENT LINK
+        // DUONG DAN XU LY
         // =================================================
 
-        body.append(
-                "\n"
-        );
+        body.append("\n");
 
         body.append(
                 "========================================\n"
@@ -799,43 +804,30 @@ public class InquiryMailService {
                 "========================================\n"
         );
 
+        body.append("Truy cập:\n")
+                .append(
+                        normalizeFrontendBaseUrl()
+                )
+                .append("/agent/inquiries")
+                .append("\n\n");
 
         body.append(
-                "Truy cập:\n"
+                "Agent tiếp nhận trước sẽ trở thành người phụ trách yêu cầu này.\n"
         );
 
         body.append(
-                normalizeFrontendBaseUrl()
+                "Các Agent khác vẫn có thể theo dõi trạng thái yêu cầu trên hệ thống.\n\n"
         );
 
         body.append(
-                "/agent/inquiries"
+                "Email được gửi tự động từ Vạn Tín Land."
         );
-
-        body.append(
-                "\n\n"
-        );
-
-
-        body.append(
-                "Agent nào tiếp nhận trước sẽ trở thành người phụ trách yêu cầu này.\n"
-        );
-
-        body.append(
-                "Các Agent khác vẫn có thể xem trạng thái và biết Agent nào đang xử lý.\n\n"
-        );
-
-        body.append(
-                "Email này được gửi tự động từ hệ thống GDBDS."
-        );
-
 
         return body.toString();
     }
 
-
     // =====================================================
-    // TRANSACTION TYPE
+    // LOAI GIAO DICH
     // =====================================================
 
     private String translateTransactionType(
@@ -843,35 +835,22 @@ public class InquiryMailService {
     ) {
 
         if (transactionType == null) {
-
             return "Không xác định";
         }
 
-
-        if (
-                transactionType
-                        == TransactionType.SALE
-        ) {
-
+        if (transactionType == TransactionType.SALE) {
             return "Bán";
         }
 
-
-        if (
-                transactionType
-                        == TransactionType.RENT
-        ) {
-
+        if (transactionType == TransactionType.RENT) {
             return "Cho thuê";
         }
-
 
         return transactionType.name();
     }
 
-
     // =====================================================
-    // PRICE
+    // DINH DANG GIA
     // =====================================================
 
     private String formatPrice(
@@ -883,92 +862,32 @@ public class InquiryMailService {
     ) {
 
         if (price == null) {
-
             return "Liên hệ";
         }
 
-
         NumberFormat formatter =
-                NumberFormat
-                        .getNumberInstance(
-                                new Locale(
-                                        "vi",
-                                        "VN"
-                                )
-                        );
-
-
-        String formatted =
-                formatter.format(
-                        price
+                NumberFormat.getNumberInstance(
+                        new Locale("vi", "VN")
                 );
 
-
-        String normalizedCurrency =
-                safeText(
-                        currency,
-                        "VND"
-                );
-
-
-        return formatted
+        return formatter.format(price)
                 + " "
-                + normalizedCurrency;
+                + safeText(currency, "VND");
     }
 
-
     // =====================================================
-    // EMAIL HELPER
-    // =====================================================
-
-    private String normalizeEmail(
-            String email
-    ) {
-
-        if (email == null) {
-
-            return null;
-        }
-
-
-        String normalized =
-                email.trim();
-
-
-        if (normalized.isEmpty()) {
-
-            return null;
-        }
-
-
-        return normalized;
-    }
-
-
-    // =====================================================
-    // FRONTEND URL
+    // URL FRONTEND
     // =====================================================
 
     private String normalizeFrontendBaseUrl() {
 
-        if (
-                frontendBaseUrl == null
-                        ||
-                frontendBaseUrl.isBlank()
-        ) {
-
-            return "http://localhost:5173";
-        }
-
-
         String url =
-                frontendBaseUrl.trim();
+                safeText(
+                        frontendBaseUrl,
+                        "http://localhost:5173"
+                );
 
-
-        while (
-                url.endsWith("/")
-        ) {
-
+        while (url.endsWith("/")) {
             url =
                     url.substring(
                             0,
@@ -976,30 +895,48 @@ public class InquiryMailService {
                     );
         }
 
-
         return url;
     }
 
-
     // =====================================================
-    // JSON STRING
+    // EMAIL HELPER
     // =====================================================
 
-    private String jsonString(
-            String value
-    ) {
+    private String normalizeEmail(String email) {
 
-        if (value == null) {
-
-            return "\"\"";
+        if (!hasText(email)) {
+            return null;
         }
 
+        String result = email.trim();
+
+        // Kiem tra co ban de bo qua email rong/sai.
+        if (
+                result.contains(" ") ||
+                !result.contains("@") ||
+                result.startsWith("@") ||
+                result.endsWith("@")
+        ) {
+            return null;
+        }
+
+        return result;
+    }
+
+    // =====================================================
+    // JSON ESCAPE FOR BREVO
+    // =====================================================
+
+    private String jsonString(String value) {
+
+        if (value == null) {
+            return "\"\"";
+        }
 
         StringBuilder result =
                 new StringBuilder();
 
         result.append('"');
-
 
         for (
                 int index = 0;
@@ -1008,10 +945,7 @@ public class InquiryMailService {
         ) {
 
             char character =
-                    value.charAt(
-                            index
-                    );
-
+                    value.charAt(index);
 
             switch (character) {
 
@@ -1056,26 +990,34 @@ public class InquiryMailService {
 
                     } else {
 
-                        result.append(
-                                character
-                        );
+                        result.append(character);
                     }
 
                     break;
             }
         }
 
-
         result.append('"');
-
 
         return result.toString();
     }
 
+    // =====================================================
+    // STRING HELPERS
+    // =====================================================
 
-    // =====================================================
-    // TEXT HELPER
-    // =====================================================
+    private boolean hasText(String value) {
+
+        return value != null
+                && !value.isBlank();
+    }
+
+    private String trimOrEmpty(String value) {
+
+        return value == null
+                ? ""
+                : value.trim();
+    }
 
     private String safeText(
 
@@ -1085,15 +1027,9 @@ public class InquiryMailService {
 
     ) {
 
-        if (
-                value == null
-                        ||
-                value.isBlank()
-        ) {
-
+        if (!hasText(value)) {
             return fallback;
         }
-
 
         return value.trim();
     }

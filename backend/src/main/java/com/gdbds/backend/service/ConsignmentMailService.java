@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.service;
 
 import java.math.BigDecimal;
@@ -15,57 +16,28 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.gdbds.backend.entity.Consignment;
+import com.gdbds.backend.entity.PropertyType;
 import com.gdbds.backend.entity.User;
 import com.gdbds.backend.enums.Role;
 import com.gdbds.backend.enums.TransactionType;
 import com.gdbds.backend.enums.UserStatus;
 import com.gdbds.backend.repository.UserRepository;
 
-
 @Service
 public class ConsignmentMailService {
-
-    // =====================================================
-    // BREVO
-    // =====================================================
 
     private static final String BREVO_SEND_EMAIL_URL =
             "https://api.brevo.com/v3/smtp/email";
 
-
-    // =====================================================
-    // REPOSITORY
-    // =====================================================
-
     private final UserRepository userRepository;
-
-
-    // =====================================================
-    // HTTP CLIENT
-    // =====================================================
-
     private final HttpClient httpClient;
 
-
-    // =====================================================
-    // CONFIG
-    // =====================================================
-
     private final String brevoApiKey;
-
     private final String senderEmail;
-
     private final String senderName;
-
     private final String frontendBaseUrl;
 
-
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
-
     public ConsignmentMailService(
-
             UserRepository userRepository,
 
             @Value("${BREVO_API_KEY:}")
@@ -79,228 +51,274 @@ public class ConsignmentMailService {
 
             @Value("${app.frontend-base-url:http://localhost:5173}")
             String frontendBaseUrl
-
     ) {
+        this.userRepository = userRepository;
+        this.brevoApiKey = brevoApiKey;
+        this.senderEmail = senderEmail;
+        this.senderName = senderName;
+        this.frontendBaseUrl = frontendBaseUrl;
 
-        this.userRepository =
-                userRepository;
-
-        this.brevoApiKey =
-                brevoApiKey;
-
-        this.senderEmail =
-                senderEmail;
-
-        this.senderName =
-                senderName;
-
-        this.frontendBaseUrl =
-                frontendBaseUrl;
-
-        this.httpClient =
-                HttpClient
-                        .newBuilder()
-                        .connectTimeout(
-                                Duration.ofSeconds(15)
-                        )
-                        .build();
+        this.httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(15))
+                .build();
     }
 
+    // ==============================================
+    // GUI EMAIL DEN TAT CA AGENT DANG ACTIVE
+    // ==============================================
 
-    // =====================================================
-    // GỬI MAIL CHO TẤT CẢ AGENT ACTIVE
-    // =====================================================
+    public void notifyAllAgents(Consignment consignment) {
 
-    public void notifyAllAgents(
-            Consignment consignment
-    ) {
+        if (consignment == null) {
+            System.err.println(
+                    "[CONSIGNMENT MAIL] Ho so ky gui khong hop le."
+            );
+            return;
+        }
 
-        // =================================================
-        // 1. KIỂM TRA BREVO API KEY
-        // =================================================
-
-        if (
-                brevoApiKey == null
-                        ||
-                brevoApiKey.isBlank()
-        ) {
-
+        if (brevoApiKey == null || brevoApiKey.isBlank()) {
             System.err.println(
                     "[CONSIGNMENT MAIL] Chưa cấu hình BREVO_API_KEY."
             );
-
             return;
         }
 
-
-        // =================================================
-        // 2. KIỂM TRA SENDER EMAIL
-        // =================================================
-
-        if (
-                senderEmail == null
-                        ||
-                senderEmail.isBlank()
-        ) {
-
+        if (senderEmail == null || senderEmail.isBlank()) {
             System.err.println(
                     "[CONSIGNMENT MAIL] Chưa cấu hình BREVO_SENDER_EMAIL."
             );
-
             return;
         }
 
-
-        // =================================================
-        // 3. LẤY TẤT CẢ AGENT ACTIVE
-        // =================================================
-
-        List<User> agents =
-                userRepository
-                        .findAllByRoleAndStatusOrderByCreatedAtDesc(
-                                Role.AGENT,
-                                UserStatus.ACTIVE
-                        );
-
+        // Lấy tất cả Agent ACTIVE, không giới hạn Agent phụ trách.
+        List<User> agents = userRepository
+                .findAllByRoleAndStatusOrderByCreatedAtDesc(
+                        Role.AGENT,
+                        UserStatus.ACTIVE
+                );
 
         if (agents.isEmpty()) {
-
             System.out.println(
                     "[CONSIGNMENT MAIL] Chưa có Agent ACTIVE."
             );
-
             return;
         }
 
+        int successCount = 0;
+        int failedCount = 0;
+        int skippedCount = 0;
 
-        int successCount =
-                0;
-
-        int failedCount =
-                0;
-
-
-        // =================================================
-        // 4. GỬI RIÊNG CHO TỪNG AGENT
-        // =================================================
-
+        // Gửi riêng từng Agent để tránh lộ email của nhau.
         for (User agent : agents) {
 
-            String receiver =
-                    normalizeEmail(
-                            agent.getEmail()
-                    );
-
+            String receiver = normalizeEmail(agent.getEmail());
 
             if (receiver == null) {
-
+                skippedCount++;
+                System.err.println(
+                        "[CONSIGNMENT MAIL] Agent #"
+                                + agent.getId()
+                                + " chưa có email hợp lệ."
+                );
                 continue;
             }
 
-
             try {
-
-                sendToAgent(
-                        agent,
-                        receiver,
-                        consignment
-                );
-
-
+                sendToAgent(agent, receiver, consignment);
                 successCount++;
 
-
                 System.out.println(
-                        "[CONSIGNMENT MAIL] Đã gửi ký gửi #"
+                        "[CONSIGNMENT MAIL] Brevo đã tiếp nhận email "
+                                + "cho hồ sơ #"
                                 + consignment.getId()
-                                + " tới "
+                                + " đến "
                                 + receiver
-                                + " qua Brevo API."
                 );
-
 
             } catch (Exception exception) {
 
                 failedCount++;
 
-
                 System.err.println(
-                        "[CONSIGNMENT MAIL] Không gửi được tới "
+                        "[CONSIGNMENT MAIL] Lỗi gửi hồ sơ #"
+                                + consignment.getId()
+                                + " đến "
                                 + receiver
                                 + ": "
                                 + exception.getMessage()
                 );
+
+                // Tiếp tục với Agent tiếp theo.
             }
         }
-
-
-        // =================================================
-        // 5. LOG KẾT QUẢ
-        // =================================================
 
         System.out.println(
                 "[CONSIGNMENT MAIL] Hồ sơ #"
                         + consignment.getId()
-                        + " | Thành công: "
+                        + " | Brevo chấp nhận: "
                         + successCount
-                        + " | Thất bại: "
+                        + " | Lỗi: "
                         + failedCount
+                        + " | Bỏ qua: "
+                        + skippedCount
         );
     }
 
-
-    // =====================================================
-    // GỬI CHO 1 AGENT
-    // =====================================================
+    // ==============================================
+    // TAO EMAIL RIENG CHO TUNG AGENT
+    // ==============================================
 
     private void sendToAgent(
-
             User agent,
-
             String receiver,
-
             Consignment consignment
-
     ) {
 
         String subject =
-                "[GDBDS] Có hồ sơ ký gửi bất động sản mới #"
+                "[GDBDS] Có yêu cầu ký gửi bất động sản mới #"
                         + consignment.getId();
 
-
-        String content =
-                buildBody(
-                        agent,
-                        consignment
-                );
-
+        String content = buildBody(agent, consignment);
 
         sendViaBrevo(
                 receiver,
-                safe(
-                        agent.getFullName(),
-                        "Agent"
-                ),
+                safe(agent.getFullName(), "Agent"),
                 subject,
                 content
         );
     }
 
+    // ==============================================
+    // NOI DUNG EMAIL GOM 6 THONG TIN USER NHAP
+    // ==============================================
 
-    // =====================================================
-    // BREVO HTTP API
-    // =====================================================
+    private String buildBody(
+            User agent,
+            Consignment consignment
+    ) {
+
+        String agentName = safe(
+                agent.getFullName(),
+                "Agent"
+        );
+
+        String customerName = safe(
+                consignment.getFullName(),
+                "Chưa cung cấp"
+        );
+
+        String customerPhone = safe(
+                consignment.getPhone(),
+                "Chưa cung cấp"
+        );
+
+        String transaction = translateTransaction(
+                consignment.getTransactionType()
+        );
+
+        PropertyType propertyType = consignment.getPropertyType();
+
+        String propertyTypeName = propertyType == null
+                ? "Bất động sản"
+                : safe(propertyType.getName(), "Bất động sản");
+
+        String displayType =
+                transaction + " " + propertyTypeName;
+
+        String expectedPrice = formatPrice(
+                consignment.getExpectedPrice()
+        );
+
+        String address = safe(
+                consignment.getAddress(),
+                "Chưa cung cấp"
+        );
+
+        String description = safe(
+                consignment.getDescription(),
+                "Khách hàng không nhập mô tả thêm."
+        );
+
+        String agentLink =
+                normalizeFrontendBaseUrl()
+                        + "/agent/consignments";
+
+        return """
+                Xin chào %s,
+
+                Hệ thống GDBDS vừa nhận được một yêu cầu
+                ký gửi bất động sản mới từ khách hàng.
+
+                ========================================
+                      THÔNG TIN KÝ GỬI MỚI
+                ========================================
+
+                Mã hồ sơ: #%s
+
+                1. HỌ VÀ TÊN
+                %s
+
+                2. SỐ ĐIỆN THOẠI
+                %s
+
+                3. LOẠI BẤT ĐỘNG SẢN
+                %s
+
+                4. GIÁ MONG MUỐN
+                %s
+
+                5. ĐỊA CHỈ BẤT ĐỘNG SẢN
+                %s
+
+                6. MÔ TẢ THÊM
+                %s
+
+                ========================================
+                      TRẠNG THÁI HỒ SƠ
+                ========================================
+
+                CHỜ TIẾP NHẬN
+
+                Hồ sơ đã được ghi nhận vào hệ thống GDBDS.
+
+                Tất cả Agent đang hoạt động đều có thể
+                xem hồ sơ trên hệ thống quản lý.
+
+                Vui lòng truy cập đường dẫn sau
+                để xem và tiếp nhận hồ sơ:
+
+                %s
+
+                ----------------------------------------
+
+                Đây là email thông báo tự động từ GDBDS.
+                Vui lòng truy cập hệ thống để xử lý hồ sơ.
+
+                Trân trọng,
+                Đội ngũ GDBDS
+                """
+                .formatted(
+                        agentName,
+                        consignment.getId(),
+                        customerName,
+                        customerPhone,
+                        displayType,
+                        expectedPrice,
+                        address,
+                        description,
+                        agentLink
+                );
+    }
+
+    // ==============================================
+    // GUI EMAIL QUA BREVO HTTP API
+    // ==============================================
 
     private void sendViaBrevo(
-
             String receiverEmail,
-
             String receiverName,
-
             String subject,
-
             String body
-
     ) {
 
         String payload =
@@ -308,139 +326,85 @@ public class ConsignmentMailService {
                         + "\"sender\":{"
                         + "\"name\":"
                         + jsonString(
-                                safe(
-                                        senderName,
-                                        "GDBDS"
-                                )
+                                safe(senderName, "GDBDS")
                         )
                         + ","
                         + "\"email\":"
-                        + jsonString(
-                                senderEmail.trim()
-                        )
+                        + jsonString(senderEmail.trim())
                         + "},"
 
                         + "\"to\":[{"
                         + "\"email\":"
-                        + jsonString(
-                                receiverEmail
-                        )
+                        + jsonString(receiverEmail)
                         + ","
                         + "\"name\":"
-                        + jsonString(
-                                receiverName
-                        )
+                        + jsonString(receiverName)
                         + "}],"
 
                         + "\"subject\":"
-                        + jsonString(
-                                subject
-                        )
+                        + jsonString(subject)
                         + ","
 
                         + "\"textContent\":"
-                        + jsonString(
-                                body
-                        )
-
+                        + jsonString(body)
                         + "}";
 
-
-        HttpRequest request =
-                HttpRequest
-                        .newBuilder()
-                        .uri(
-                                URI.create(
-                                        BREVO_SEND_EMAIL_URL
-                                )
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BREVO_SEND_EMAIL_URL))
+                .timeout(Duration.ofSeconds(30))
+                .header("accept", "application/json")
+                .header("content-type", "application/json")
+                .header("api-key", brevoApiKey.trim())
+                .POST(
+                        HttpRequest.BodyPublishers.ofString(
+                                payload,
+                                StandardCharsets.UTF_8
                         )
-                        .timeout(
-                                Duration.ofSeconds(30)
-                        )
-                        .header(
-                                "accept",
-                                "application/json"
-                        )
-                        .header(
-                                "content-type",
-                                "application/json"
-                        )
-                        .header(
-                                "api-key",
-                                brevoApiKey.trim()
-                        )
-                        .POST(
-                                HttpRequest.BodyPublishers
-                                        .ofString(
-                                                payload,
-                                                StandardCharsets.UTF_8
-                                        )
-                        )
-                        .build();
-
+                )
+                .build();
 
         HttpResponse<String> response;
 
         try {
 
-            response =
-                    httpClient.send(
-                            request,
-                            HttpResponse.BodyHandlers.ofString(
-                                    StandardCharsets.UTF_8
-                            )
-                    );
+            response = httpClient.send(
+                    request,
+                    HttpResponse.BodyHandlers.ofString(
+                            StandardCharsets.UTF_8
+                    )
+            );
 
         } catch (InterruptedException exception) {
 
-            Thread.currentThread()
-                    .interrupt();
+            Thread.currentThread().interrupt();
 
             throw new IllegalStateException(
-                    "Luồng gửi email Brevo bị gián đoạn.",
+                    "Luồng gửi email bị gián đoạn.",
                     exception
             );
 
         } catch (Exception exception) {
 
             throw new IllegalStateException(
-                    "Không thể kết nối tới Brevo API: "
+                    "Không thể kết nối Brevo API: "
                             + exception.getMessage(),
                     exception
             );
         }
 
+        int statusCode = response.statusCode();
 
-        int statusCode =
-                response.statusCode();
+        if (statusCode < 200 || statusCode >= 300) {
 
-
-        if (
-                statusCode < 200
-                        ||
-                statusCode >= 300
-        ) {
-
-            String responseBody =
-                    response.body();
-
+            String responseBody = response.body();
 
             if (responseBody == null) {
-
-                responseBody =
-                        "";
+                responseBody = "";
             }
-
 
             if (responseBody.length() > 500) {
-
-                responseBody =
-                        responseBody.substring(
-                                0,
-                                500
-                        );
+                responseBody = responseBody.substring(0, 500);
             }
-
 
             throw new IllegalStateException(
                     "Brevo trả về HTTP "
@@ -449,330 +413,106 @@ public class ConsignmentMailService {
                             responseBody.isBlank()
                                     ? ""
                                     : " - " + responseBody
-                    )
+                            )
             );
         }
     }
 
-
-    // =====================================================
-    // MAIL BODY
-    // =====================================================
-
-    private String buildBody(
-
-            User agent,
-
-            Consignment consignment
-
-    ) {
-
-        String agentName =
-                safe(
-                        agent.getFullName(),
-                        "Agent"
-                );
-
-
-        String customerName =
-                safe(
-                        consignment.getFullName(),
-                        "Chưa cập nhật"
-                );
-
-
-        String customerPhone =
-                safe(
-                        consignment.getPhone(),
-                        "Chưa cập nhật"
-                );
-
-
-        String customerEmail =
-                safe(
-                        consignment.getEmail(),
-                        "Chưa cập nhật"
-                );
-
-
-        String address =
-                safe(
-                        consignment.getAddress(),
-                        "Chưa cập nhật"
-                );
-
-
-        String transaction =
-                translateTransaction(
-                        consignment.getTransactionType()
-                );
-
-
-        String price =
-                formatPrice(
-                        consignment.getExpectedPrice()
-                );
-
-
-        String area =
-                formatArea(
-                        consignment.getArea()
-                );
-
-
-        String agentLink =
-                normalizeFrontendBaseUrl()
-                        + "/agent/consignments";
-
-
-        return """
-                Xin chào %s,
-
-                Hệ thống GDBDS vừa nhận được một hồ sơ ký gửi bất động sản mới.
-
-                ==================================
-                THÔNG TIN KHÁCH HÀNG
-                ==================================
-
-                Mã hồ sơ:
-                #%s
-
-                Họ tên:
-                %s
-
-                Số điện thoại:
-                %s
-
-                Email:
-                %s
-
-
-                ==================================
-                THÔNG TIN BẤT ĐỘNG SẢN
-                ==================================
-
-                Nhu cầu:
-                %s
-
-                Giá mong muốn:
-                %s
-
-                Diện tích:
-                %s
-
-                Địa chỉ:
-                %s
-
-
-                ==================================
-                TRẠNG THÁI
-                ==================================
-
-                CHỜ TIẾP NHẬN
-
-
-                Vui lòng truy cập:
-
-                %s
-
-                để xem đầy đủ thông tin của hồ sơ ký gửi.
-
-                GDBDS
-                """
-                .formatted(
-                        agentName,
-                        consignment.getId(),
-                        customerName,
-                        customerPhone,
-                        customerEmail,
-                        transaction,
-                        price,
-                        area,
-                        address,
-                        agentLink
-                );
-    }
-
-
-    // =====================================================
-    // SALE / RENT
-    // =====================================================
+    // ==============================================
+    // HIEN THI LOAI GIAO DICH
+    // ==============================================
 
     private String translateTransaction(
             TransactionType value
     ) {
 
-        if (value == null) {
-
-            return "Chưa cập nhật";
-        }
-
-
-        if (
-                value
-                        == TransactionType.SALE
-        ) {
-
+        if (value == TransactionType.SALE) {
             return "Bán";
         }
 
-
-        if (
-                value
-                        == TransactionType.RENT
-        ) {
-
+        if (value == TransactionType.RENT) {
             return "Cho thuê";
         }
 
-
-        return value.name();
+        return "Ký gửi";
     }
 
-
-    // =====================================================
-    // PRICE
-    // =====================================================
+    // ==============================================
+    // DINH DANG GIA TIEN
+    // ==============================================
 
     private String formatPrice(
             BigDecimal value
     ) {
 
         if (value == null) {
-
-            return "Liên hệ";
+            return "Chưa cung cấp";
         }
-
 
         NumberFormat formatter =
                 NumberFormat.getNumberInstance(
-                        new Locale(
-                                "vi",
-                                "VN"
-                        )
+                        Locale.forLanguageTag("vi-VN")
                 );
 
+        formatter.setMaximumFractionDigits(2);
 
-        return formatter.format(
-                value
-        ) + " VND";
+        return formatter.format(value) + " VNĐ";
     }
 
+    // ==============================================
+    // CHUAN HOA EMAIL NGUOI NHAN
+    // ==============================================
 
-    // =====================================================
-    // AREA
-    // =====================================================
+    private String normalizeEmail(String email) {
 
-    private String formatArea(
-            BigDecimal value
-    ) {
-
-        if (value == null) {
-
-            return "Chưa cập nhật";
-        }
-
-
-        return value
-                .stripTrailingZeros()
-                .toPlainString()
-                + " m²";
-    }
-
-
-    // =====================================================
-    // EMAIL
-    // =====================================================
-
-    private String normalizeEmail(
-            String email
-    ) {
-
-        if (
-                email == null
-                        ||
-                email.isBlank()
-        ) {
-
+        if (email == null || email.isBlank()) {
             return null;
         }
 
+        String normalized = email.trim()
+                .toLowerCase(Locale.ROOT);
 
-        return email
-                .trim()
-                .toLowerCase(
-                        Locale.ROOT
-                );
+        return normalized.isBlank() ? null : normalized;
     }
 
-
-    // =====================================================
-    // FRONTEND URL
-    // =====================================================
+    // ==============================================
+    // CHUAN HOA DIA CHI FRONTEND
+    // ==============================================
 
     private String normalizeFrontendBaseUrl() {
 
         if (
                 frontendBaseUrl == null
-                        ||
-                frontendBaseUrl.isBlank()
+                        || frontendBaseUrl.isBlank()
         ) {
-
             return "http://localhost:5173";
         }
 
+        String url = frontendBaseUrl.trim();
 
-        String url =
-                frontendBaseUrl.trim();
-
-
-        while (
-                url.endsWith("/")
-        ) {
-
-            url =
-                    url.substring(
-                            0,
-                            url.length() - 1
-                    );
+        while (url.endsWith("/")) {
+            url = url.substring(0, url.length() - 1);
         }
-
 
         return url;
     }
 
+    // ==============================================
+    // CHUYEN STRING THANH JSON AN TOAN
+    // ==============================================
 
-    // =====================================================
-    // JSON STRING
-    // =====================================================
-
-    private String jsonString(
-            String value
-    ) {
+    private String jsonString(String value) {
 
         if (value == null) {
-
             return "\"\"";
         }
 
-
-        StringBuilder result =
-                new StringBuilder();
-
+        StringBuilder result = new StringBuilder();
         result.append('"');
 
+        for (int i = 0; i < value.length(); i++) {
 
-        for (
-                int index = 0;
-                index < value.length();
-                index++
-        ) {
-
-            char character =
-                    value.charAt(
-                            index
-                    );
-
+            char character = value.charAt(i);
 
             switch (character) {
 
@@ -805,56 +545,36 @@ public class ConsignmentMailService {
                     break;
 
                 default:
-
                     if (character < 32) {
-
                         result.append(
                                 String.format(
                                         "\\u%04x",
                                         (int) character
                                 )
                         );
-
                     } else {
-
-                        result.append(
-                                character
-                        );
+                        result.append(character);
                     }
-
                     break;
             }
         }
 
-
         result.append('"');
-
-
         return result.toString();
     }
 
-
-    // =====================================================
-    // TEXT
-    // =====================================================
+    // ==============================================
+    // CHUAN HOA THONG TIN HIEN THI
+    // ==============================================
 
     private String safe(
-
             String value,
-
             String fallback
-
     ) {
 
-        if (
-                value == null
-                        ||
-                value.isBlank()
-        ) {
-
+        if (value == null || value.isBlank()) {
             return fallback;
         }
-
 
         return value.trim();
     }

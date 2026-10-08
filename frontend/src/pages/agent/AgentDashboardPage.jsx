@@ -2,10 +2,10 @@ import {
   ArrowRight,
   BadgeCheck,
   Building2,
+  ClipboardList,
+  FolderKanban,
   MessageSquare,
   ShieldCheck,
-  Sparkles,
-  UserRoundCheck,
 } from "lucide-react";
 
 import {
@@ -51,115 +51,80 @@ export default function AgentDashboardPage() {
       </style>
 
 
-      <div className="agent-home-page">
+      <div className="agent-dashboard-page">
 
         {/* =================================================
-            HERO
+            HEADER
         ================================================= */}
 
-        <section className="agent-home-hero">
+        <section className="agent-dashboard-header">
 
-          <div className="agent-home-hero-decoration one" />
+          <div className="agent-dashboard-header-main">
 
-          <div className="agent-home-hero-decoration two" />
+            <div className="agent-dashboard-title-row">
 
-
-          <div className="agent-home-hero-content">
-
-            <div className="agent-home-eyebrow">
-
-              <Sparkles
-                size={14}
-              />
-
-              AGENT CENTER
-
-            </div>
-
-
-            <h1>
-
-              Xin chào,
-              {" "}
-
-              <span>
-                {displayName}
-              </span>
-
-            </h1>
-
-
-            <p>
-
-              Không gian làm việc dành riêng cho Agent GDBDS.
-              Quản lý bất động sản, khách hàng tư vấn và
-              thông tin tài khoản của bạn tại một nơi.
-
-            </p>
-
-
-            <div className="agent-home-hero-badges">
-
-              <div className="agent-home-hero-badge">
-
-                <BadgeCheck
-                  size={16}
-                />
-
-                Tài khoản Agent
-
-              </div>
-
-
-              <div className="agent-home-hero-badge">
+              <div className="agent-dashboard-title-icon">
 
                 <ShieldCheck
-                  size={16}
+                  size={22}
                 />
 
-                Khu vực nghiệp vụ
+              </div>
+
+
+              <div>
+
+                <span className="agent-dashboard-eyebrow">
+                  TRUNG TÂM QUẢN TRỊ AGENT
+                </span>
+
+                <h1>
+                  Tổng quan quản lý
+                </h1>
 
               </div>
 
             </div>
+
+
+            <p className="agent-dashboard-description">
+
+              Quản lý các nghiệp vụ bất động sản thuộc quyền
+              Agent trên hệ thống GDBDS.
+
+            </p>
 
           </div>
 
 
-          {/* =============================================
-              AGENT MINI PROFILE
-          ============================================= */}
+          <div className="agent-dashboard-account">
 
-          <div className="agent-home-profile-card">
-
-            <div className="agent-home-avatar">
+            <div className="agent-dashboard-avatar">
 
               {firstLetter}
 
             </div>
 
 
-            <div className="agent-home-profile-info">
+            <div className="agent-dashboard-account-info">
 
               <span>
-                Tài khoản đang hoạt động
+                Đang đăng nhập
               </span>
-
 
               <strong>
                 {displayName}
               </strong>
 
-
-              <div>
+              <small>
 
                 <BadgeCheck
-                  size={14}
+                  size={13}
                 />
 
-                Agent GDBDS
+                Tài khoản Agent
 
-              </div>
+              </small>
 
             </div>
 
@@ -169,25 +134,68 @@ export default function AgentDashboardPage() {
 
 
         {/* =================================================
-            QUICK ACCESS HEADING
+            WELCOME
         ================================================= */}
 
-        <section className="agent-home-section-heading">
+        <section className="agent-dashboard-welcome">
 
-          <div>
+          <div className="agent-dashboard-welcome-content">
 
-            <span>
-              TRUY CẬP NHANH
+            <span className="agent-dashboard-welcome-label">
+              GDBDS AGENT
             </span>
 
 
             <h2>
-              Công cụ làm việc
+
+              Xin chào,{" "}
+
+              <span>
+                {displayName}
+              </span>
+
             </h2>
 
 
             <p>
-              Chọn khu vực bạn muốn quản lý hoặc xử lý.
+
+              Chọn một khu vực quản lý bên dưới để bắt đầu
+              thực hiện công việc của bạn.
+
+            </p>
+
+          </div>
+
+
+          <div className="agent-dashboard-welcome-mark">
+
+            <span>
+              AGENT
+            </span>
+
+          </div>
+
+        </section>
+
+
+        {/* =================================================
+            SECTION HEADING
+        ================================================= */}
+
+        <section className="agent-dashboard-section-heading">
+
+          <div>
+
+            <span>
+              NGHIỆP VỤ QUẢN LÝ
+            </span>
+
+            <h2>
+              Khu vực làm việc
+            </h2>
+
+            <p>
+              Các chức năng được phân quyền cho tài khoản Agent.
             </p>
 
           </div>
@@ -196,21 +204,41 @@ export default function AgentDashboardPage() {
 
 
         {/* =================================================
-            ACTION CARDS
+            ACTIONS
         ================================================= */}
 
-        <section className="agent-home-actions">
+        <section className="agent-dashboard-actions">
 
           <AgentAction
             icon={
               <Building2 />
             }
-            index="01"
-            variant="blue"
+            number="01"
             title="Bất động sản"
-            description="Quản lý danh sách bất động sản thuộc phạm vi Agent."
-            helper="Quản lý BĐS"
+            description="Quản lý danh sách bất động sản, thông tin bán hoặc cho thuê và hình ảnh."
             to="/agent/properties"
+          />
+
+
+          <AgentAction
+            icon={
+              <FolderKanban />
+            }
+            number="02"
+            title="Dự án"
+            description="Quản lý thông tin dự án, trạng thái mở bán, quy mô, giá và hình ảnh dự án."
+            to="/agent/projects"
+          />
+
+
+          <AgentAction
+            icon={
+              <ClipboardList />
+            }
+            number="03"
+            title="Ký gửi"
+            description="Tiếp nhận và xử lý các bất động sản được người dùng gửi ký gửi."
+            to="/agent/consignments"
           />
 
 
@@ -218,40 +246,25 @@ export default function AgentDashboardPage() {
             icon={
               <MessageSquare />
             }
-            index="02"
-            variant="orange"
-            title="Khách hàng tư vấn"
-            description="Theo dõi và xử lý các yêu cầu tư vấn từ khách hàng."
-            helper="Xử lý yêu cầu"
+            number="04"
+            title="Yêu cầu tư vấn"
+            description="Theo dõi và xử lý các yêu cầu tư vấn bất động sản được gửi từ người dùng."
             to="/agent/inquiries"
-          />
-
-
-          <AgentAction
-            icon={
-              <UserRoundCheck />
-            }
-            index="03"
-            variant="purple"
-            title="Hồ sơ Agent"
-            description="Quản lý thông tin tài khoản và thông tin liên hệ của bạn."
-            helper="Thông tin cá nhân"
-            to="/agent/profile"
           />
 
         </section>
 
 
         {/* =================================================
-            BOTTOM INFO
+            BOTTOM NOTE
         ================================================= */}
 
-        <section className="agent-home-bottom-note">
+        <section className="agent-dashboard-note">
 
-          <div className="agent-home-bottom-icon">
+          <div className="agent-dashboard-note-icon">
 
             <ShieldCheck
-              size={21}
+              size={20}
             />
 
           </div>
@@ -260,16 +273,26 @@ export default function AgentDashboardPage() {
           <div>
 
             <strong>
-              Khu vực dành riêng cho Agent
+              Khu vực quản trị dành riêng cho Agent
             </strong>
 
-
             <p>
-              Các nghiệp vụ trong khu vực này được thực hiện
-              theo quyền của tài khoản Agent đang đăng nhập.
+
+              Chỉ các chức năng thuộc quyền của Agent mới được
+              hiển thị và thao tác trong khu vực này.
+
             </p>
 
           </div>
+
+
+          <span className="agent-dashboard-note-status">
+
+            <span />
+
+            Đang hoạt động
+
+          </span>
 
         </section>
 
@@ -288,15 +311,11 @@ function AgentAction({
 
   icon,
 
-  index,
-
-  variant,
+  number,
 
   title,
 
   description,
-
-  helper,
 
   to,
 
@@ -306,42 +325,32 @@ function AgentAction({
 
     <Link
       to={to}
-      className={
-        `agent-home-action-card ${variant}`
-      }
+      className="agent-dashboard-action-card"
     >
 
-      <div className="agent-home-action-top">
+      <div className="agent-dashboard-action-top">
 
-        <div className="agent-home-action-icon">
+        <div className="agent-dashboard-action-icon">
 
           {icon}
 
         </div>
 
 
-        <span className="agent-home-action-index">
+        <span className="agent-dashboard-action-number">
 
-          {index}
+          {number}
 
         </span>
 
       </div>
 
 
-      <div className="agent-home-action-content">
-
-        <span className="agent-home-action-helper">
-
-          {helper}
-
-        </span>
-
+      <div className="agent-dashboard-action-content">
 
         <h3>
           {title}
         </h3>
-
 
         <p>
           {description}
@@ -350,17 +359,17 @@ function AgentAction({
       </div>
 
 
-      <div className="agent-home-action-footer">
+      <div className="agent-dashboard-action-footer">
 
         <span>
-          Mở chức năng
+          Truy cập quản lý
         </span>
 
 
-        <div className="agent-home-action-arrow">
+        <div className="agent-dashboard-action-arrow">
 
           <ArrowRight
-            size={17}
+            size={16}
           />
 
         </div>
@@ -382,482 +391,447 @@ const PAGE_STYLES = `
    ROOT
 ===================================================== */
 
-.agent-home-page {
-  --agent-blue: #2563eb;
-  --agent-blue-dark: #1d4ed8;
+.agent-dashboard-page {
 
-  --agent-navy: #0f172a;
-  --agent-text: #334155;
-  --agent-muted: #64748b;
-  --agent-light: #94a3b8;
+  --agent-red:
+    #d71920;
 
-  --agent-border: #e2e8f0;
+  --agent-red-dark:
+    #b10e15;
 
-  display: flex;
+  --agent-red-deep:
+    #941017;
 
-  flex-direction: column;
+  --agent-red-soft:
+    #fff1f2;
 
-  gap: 27px;
+  --agent-red-softer:
+    #fff8f8;
 
-  width: 100%;
+  --agent-dark:
+    #252525;
+
+  --agent-text:
+    #515151;
+
+  --agent-muted:
+    #8a8a8a;
+
+  --agent-border:
+    #e8e8e8;
+
+
+  width:
+    100%;
+
+
+  display:
+    flex;
+
+
+  flex-direction:
+    column;
+
+
+  gap:
+    22px;
 }
 
 
 /* =====================================================
-   HERO
+   HEADER
 ===================================================== */
 
-.agent-home-hero {
-  position: relative;
+.agent-dashboard-header {
 
-  isolation: isolate;
+  position:
+    relative;
 
-  overflow: hidden;
 
-  display: grid;
+  overflow:
+    hidden;
 
-  grid-template-columns:
-    minmax(0, 1fr)
-    310px;
 
-  align-items: center;
+  display:
+    flex;
 
-  gap: 40px;
 
-  min-height: 300px;
+  align-items:
+    center;
+
+
+  justify-content:
+    space-between;
+
+
+  gap:
+    30px;
+
 
   padding:
-    42px 44px;
+    24px 27px;
+
 
   border:
     1px solid
-    rgba(
-      37,
-      99,
-      235,
-      .16
-    );
+    var(--agent-border);
+
 
   border-radius:
-    24px;
+    16px;
+
 
   background:
-    linear-gradient(
-      130deg,
-      #07152f 0%,
-      #102d61 56%,
-      #1d4ed8 100%
-    );
+    #ffffff;
+
 
   box-shadow:
-    0 20px 55px
+    0 7px 24px
     rgba(
-      15,
-      23,
-      42,
-      .14
+      30,
+      30,
+      30,
+      .045
     );
 }
 
 
-/* =====================================================
-   HERO DECORATION
-===================================================== */
+.agent-dashboard-header::before {
 
-.agent-home-hero-decoration {
-  position: absolute;
+  content:
+    "";
 
-  z-index: -1;
 
-  border-radius: 50%;
+  position:
+    absolute;
 
-  pointer-events: none;
+
+  left:
+    0;
+
+
+  top:
+    0;
+
+
+  bottom:
+    0;
+
+
+  width:
+    4px;
+
+
+  background:
+    var(--agent-red);
 }
 
 
-.agent-home-hero-decoration.one {
-  width: 350px;
+.agent-dashboard-header-main {
 
-  height: 350px;
+  min-width:
+    0;
+}
 
-  top: -225px;
 
-  right: 15%;
+.agent-dashboard-title-row {
+
+  display:
+    flex;
+
+
+  align-items:
+    center;
+
+
+  gap:
+    13px;
+}
+
+
+.agent-dashboard-title-icon {
+
+  width:
+    47px;
+
+
+  height:
+    47px;
+
+
+  flex-shrink:
+    0;
+
+
+  display:
+    grid;
+
+
+  place-items:
+    center;
+
+
+  border-radius:
+    12px;
+
 
   background:
+    var(--agent-red);
+
+
+  color:
+    #ffffff;
+
+
+  box-shadow:
+    0 7px 18px
     rgba(
-      96,
-      165,
-      250,
+      215,
+      25,
+      32,
       .18
     );
 }
 
 
-.agent-home-hero-decoration.two {
-  width: 230px;
+.agent-dashboard-eyebrow {
 
-  height: 230px;
+  display:
+    block;
 
-  right: -85px;
-
-  bottom: -125px;
-
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .08
-    );
-}
-
-
-/* =====================================================
-   HERO CONTENT
-===================================================== */
-
-.agent-home-hero-content {
-  position: relative;
-
-  z-index: 2;
-}
-
-
-.agent-home-eyebrow {
-  width: fit-content;
-
-  display: inline-flex;
-
-  align-items: center;
-
-  gap: 7px;
-
-  margin-bottom: 16px;
-
-  padding:
-    7px 11px;
-
-  border:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .16
-    );
-
-  border-radius:
-    999px;
-
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .08
-    );
-
-  color:
-    #bfdbfe;
-
-  font-size:
-    10px;
-
-  font-weight:
-    850;
-
-  letter-spacing:
-    .13em;
-}
-
-
-.agent-home-hero h1 {
-  max-width:
-    700px;
-
-  margin:
-    0 0 14px;
-
-  color:
-    #ffffff;
-
-  font-size:
-    clamp(
-      34px,
-      4vw,
-      48px
-    );
-
-  font-weight:
-    850;
-
-  line-height:
-    1.08;
-
-  letter-spacing:
-    -.042em;
-}
-
-
-.agent-home-hero h1 span {
-  color:
-    #93c5fd;
-}
-
-
-.agent-home-hero-content > p {
-  max-width:
-    650px;
-
-  margin:
-    0;
-
-  color:
-    rgba(
-      255,
-      255,
-      255,
-      .69
-    );
-
-  font-size:
-    13px;
-
-  line-height:
-    1.8;
-}
-
-
-/* =====================================================
-   HERO BADGES
-===================================================== */
-
-.agent-home-hero-badges {
-  display: flex;
-
-  flex-wrap: wrap;
-
-  gap: 9px;
-
-  margin-top: 23px;
-}
-
-
-.agent-home-hero-badge {
-  display: inline-flex;
-
-  align-items: center;
-
-  gap: 7px;
-
-  min-height: 34px;
-
-  padding:
-    0 11px;
-
-  border:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .13
-    );
-
-  border-radius:
-    9px;
-
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .07
-    );
-
-  color:
-    rgba(
-      255,
-      255,
-      255,
-      .83
-    );
-
-  font-size:
-    10px;
-
-  font-weight:
-    700;
-
-  backdrop-filter:
-    blur(8px);
-}
-
-
-/* =====================================================
-   PROFILE CARD
-===================================================== */
-
-.agent-home-profile-card {
-  position: relative;
-
-  z-index: 3;
-
-  min-width: 0;
-
-  padding:
-    24px;
-
-  border:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .17
-    );
-
-  border-radius:
-    20px;
-
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .1
-    );
-
-  box-shadow:
-    0 14px 40px
-    rgba(
-      0,
-      0,
-      0,
-      .13
-    );
-
-  backdrop-filter:
-    blur(14px);
-}
-
-
-.agent-home-avatar {
-  width: 64px;
-
-  height: 64px;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
 
   margin-bottom:
-    18px;
+    4px;
 
-  border:
-    2px solid
-    rgba(
-      255,
-      255,
-      255,
-      .25
-    );
-
-  border-radius:
-    18px;
-
-  background:
-    linear-gradient(
-      135deg,
-      #ffffff,
-      #dbeafe
-    );
 
   color:
-    #1d4ed8;
+    var(--agent-red);
+
 
   font-size:
-    25px;
+    8px;
+
 
   font-weight:
     900;
 
-  box-shadow:
-    0 10px 27px
-    rgba(
-      0,
-      0,
-      0,
-      .12
-    );
-}
-
-
-.agent-home-profile-info > span {
-  display: block;
-
-  margin-bottom:
-    5px;
-
-  color:
-    rgba(
-      255,
-      255,
-      255,
-      .54
-    );
-
-  font-size:
-    9px;
-
-  font-weight:
-    700;
-
-  text-transform:
-    uppercase;
 
   letter-spacing:
-    .08em;
+    .14em;
 }
 
 
-.agent-home-profile-info > strong {
-  display: block;
+.agent-dashboard-title-row h1 {
 
-  overflow: hidden;
+  margin:
+    0;
+
 
   color:
-    #ffffff;
+    var(--agent-dark);
+
+
+  font-size:
+    24px;
+
+
+  font-weight:
+    900;
+
+
+  letter-spacing:
+    -.025em;
+}
+
+
+.agent-dashboard-description {
+
+  margin:
+    11px 0 0 60px;
+
+
+  color:
+    var(--agent-muted);
+
+
+  font-size:
+    10px;
+
+
+  line-height:
+    1.65;
+}
+
+
+/* =====================================================
+   ACCOUNT
+===================================================== */
+
+.agent-dashboard-account {
+
+  min-width:
+    245px;
+
+
+  display:
+    flex;
+
+
+  align-items:
+    center;
+
+
+  gap:
+    11px;
+
+
+  padding:
+    10px 12px;
+
+
+  border:
+    1px solid
+    #ededed;
+
+
+  border-radius:
+    12px;
+
+
+  background:
+    #fafafa;
+}
+
+
+.agent-dashboard-avatar {
+
+  width:
+    43px;
+
+
+  height:
+    43px;
+
+
+  flex-shrink:
+    0;
+
+
+  display:
+    grid;
+
+
+  place-items:
+    center;
+
+
+  border-radius:
+    11px;
+
+
+  background:
+    var(--agent-red-soft);
+
+
+  color:
+    var(--agent-red);
+
 
   font-size:
     17px;
 
+
+  font-weight:
+    950;
+}
+
+
+.agent-dashboard-account-info {
+
+  min-width:
+    0;
+}
+
+
+.agent-dashboard-account-info > span {
+
+  display:
+    block;
+
+
+  color:
+    #9a9a9a;
+
+
+  font-size:
+    7px;
+
+
+  font-weight:
+    700;
+}
+
+
+.agent-dashboard-account-info > strong {
+
+  display:
+    block;
+
+
+  overflow:
+    hidden;
+
+
+  margin-top:
+    2px;
+
+
+  color:
+    #353535;
+
+
+  font-size:
+    11px;
+
+
+  font-weight:
+    850;
+
+
   text-overflow:
     ellipsis;
+
 
   white-space:
     nowrap;
 }
 
 
-.agent-home-profile-info > div {
-  display: inline-flex;
+.agent-dashboard-account-info > small {
 
-  align-items: center;
+  display:
+    flex;
 
-  gap: 5px;
+
+  align-items:
+    center;
+
+
+  gap:
+    4px;
+
 
   margin-top:
-    8px;
+    4px;
+
 
   color:
-    #bfdbfe;
+    var(--agent-red);
+
 
   font-size:
-    10px;
+    7.5px;
+
 
   font-weight:
     750;
@@ -865,64 +839,340 @@ const PAGE_STYLES = `
 
 
 /* =====================================================
-   SECTION HEADING
+   WELCOME
 ===================================================== */
 
-.agent-home-section-heading {
-  display: flex;
+.agent-dashboard-welcome {
 
-  align-items: flex-end;
+  position:
+    relative;
 
-  justify-content: space-between;
 
-  gap: 20px;
+  isolation:
+    isolate;
+
+
+  overflow:
+    hidden;
+
+
+  min-height:
+    180px;
+
+
+  display:
+    flex;
+
+
+  align-items:
+    center;
+
+
+  justify-content:
+    space-between;
+
+
+  gap:
+    30px;
+
+
+  padding:
+    30px 32px;
+
+
+  border:
+    1px solid
+    #ebd7d9;
+
+
+  border-radius:
+    18px;
+
+
+  background:
+    linear-gradient(
+      125deg,
+      #ffffff 0%,
+      #ffffff 62%,
+      #fff5f5 100%
+    );
+
+
+  box-shadow:
+    0 8px 26px
+    rgba(
+      75,
+      28,
+      30,
+      .045
+    );
 }
 
 
-.agent-home-section-heading > div > span {
-  display: block;
+.agent-dashboard-welcome::before {
+
+  content:
+    "";
+
+
+  position:
+    absolute;
+
+
+  z-index:
+    -1;
+
+
+  width:
+    290px;
+
+
+  height:
+    290px;
+
+
+  right:
+    -100px;
+
+
+  top:
+    -140px;
+
+
+  border-radius:
+    50%;
+
+
+  border:
+    45px solid
+    rgba(
+      215,
+      25,
+      32,
+      .035
+    );
+}
+
+
+.agent-dashboard-welcome-content {
+
+  min-width:
+    0;
+}
+
+
+.agent-dashboard-welcome-label {
+
+  display:
+    block;
+
 
   margin-bottom:
-    5px;
+    8px;
+
 
   color:
-    var(--agent-blue);
+    var(--agent-red);
+
 
   font-size:
-    9px;
+    8px;
+
 
   font-weight:
-    850;
+    900;
+
 
   letter-spacing:
     .14em;
 }
 
 
-.agent-home-section-heading h2 {
+.agent-dashboard-welcome h2 {
+
   margin:
     0;
 
+
   color:
-    var(--agent-navy);
+    var(--agent-dark);
+
 
   font-size:
-    26px;
+    clamp(
+      26px,
+      3vw,
+      36px
+    );
+
+
+  font-weight:
+    900;
+
+
+  letter-spacing:
+    -.035em;
+}
+
+
+.agent-dashboard-welcome h2 span {
+
+  color:
+    var(--agent-red);
+}
+
+
+.agent-dashboard-welcome p {
+
+  max-width:
+    580px;
+
+
+  margin:
+    9px 0 0;
+
+
+  color:
+    #777777;
+
+
+  font-size:
+    10.5px;
+
+
+  line-height:
+    1.7;
+}
+
+
+.agent-dashboard-welcome-mark {
+
+  flex-shrink:
+    0;
+
+
+  padding-right:
+    8px;
+}
+
+
+.agent-dashboard-welcome-mark span {
+
+  color:
+    rgba(
+      215,
+      25,
+      32,
+      .075
+    );
+
+
+  font-size:
+    clamp(
+      54px,
+      7vw,
+      86px
+    );
+
+
+  font-weight:
+    950;
+
+
+  letter-spacing:
+    -.07em;
+
+
+  user-select:
+    none;
+}
+
+
+/* =====================================================
+   SECTION TITLE
+===================================================== */
+
+.agent-dashboard-section-heading {
+
+  display:
+    flex;
+
+
+  align-items:
+    flex-end;
+
+
+  justify-content:
+    space-between;
+
+
+  padding:
+    4px 2px 0;
+}
+
+
+.agent-dashboard-section-heading > div > span {
+
+  display:
+    block;
+
+
+  margin-bottom:
+    5px;
+
+
+  color:
+    var(--agent-red);
+
+
+  font-size:
+    8px;
+
+
+  font-weight:
+    900;
+
+
+  letter-spacing:
+    .13em;
+}
+
+
+.agent-dashboard-section-heading h2 {
+
+  margin:
+    0;
+
+
+  color:
+    var(--agent-dark);
+
+
+  font-size:
+    23px;
+
+
+  font-weight:
+    900;
+
 
   letter-spacing:
     -.025em;
 }
 
 
-.agent-home-section-heading p {
+.agent-dashboard-section-heading p {
+
   margin:
-    6px 0 0;
+    5px 0 0;
+
 
   color:
     var(--agent-muted);
 
+
   font-size:
-    11px;
+    9.5px;
 }
 
 
@@ -930,20 +1180,24 @@ const PAGE_STYLES = `
    ACTION GRID
 ===================================================== */
 
-.agent-home-actions {
-  display: grid;
+.agent-dashboard-actions {
+
+  display:
+    grid;
+
 
   grid-template-columns:
     repeat(
-      3,
+      4,
       minmax(
         0,
         1fr
       )
     );
 
+
   gap:
-    17px;
+    14px;
 }
 
 
@@ -951,140 +1205,138 @@ const PAGE_STYLES = `
    ACTION CARD
 ===================================================== */
 
-.agent-home-action-card {
-  position: relative;
+.agent-dashboard-action-card {
 
-  overflow: hidden;
+  position:
+    relative;
+
+
+  overflow:
+    hidden;
+
 
   min-height:
-    245px;
+    220px;
 
-  display: flex;
 
-  flex-direction: column;
+  display:
+    flex;
+
+
+  flex-direction:
+    column;
+
 
   padding:
-    24px;
+    20px;
+
 
   border:
     1px solid
     var(--agent-border);
 
+
   border-radius:
-    19px;
+    15px;
+
 
   background:
     #ffffff;
 
+
   color:
     inherit;
+
 
   text-decoration:
     none;
 
+
   box-shadow:
-    0 8px 26px
+    0 5px 18px
     rgba(
-      15,
-      23,
-      42,
-      .05
+      35,
+      35,
+      35,
+      .035
     );
 
+
   transition:
-    transform .22s ease,
-    border-color .22s ease,
-    box-shadow .22s ease;
+    transform .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease;
 }
 
 
-.agent-home-action-card::before {
+.agent-dashboard-action-card::after {
+
   content:
     "";
 
-  position: absolute;
 
-  width:
-    130px;
+  position:
+    absolute;
 
-  height:
-    130px;
 
-  top:
-    -85px;
+  left:
+    0;
+
 
   right:
-    -55px;
+    0;
 
-  border-radius:
-    50%;
 
-  opacity:
-    .48;
+  bottom:
+    0;
+
+
+  height:
+    3px;
+
+
+  background:
+    var(--agent-red);
+
+
+  transform:
+    scaleX(0);
+
+
+  transform-origin:
+    left;
+
 
   transition:
-    transform .25s ease;
+    transform .22s ease;
 }
 
 
-.agent-home-action-card:hover {
+.agent-dashboard-action-card:hover {
+
   transform:
-    translateY(-5px);
+    translateY(-4px);
+
+
+  border-color:
+    #e7c3c6;
+
 
   box-shadow:
-    0 18px 42px
+    0 14px 34px
     rgba(
-      15,
-      23,
-      42,
-      .1
+      83,
+      25,
+      29,
+      .09
     );
 }
 
 
-.agent-home-action-card:hover::before {
+.agent-dashboard-action-card:hover::after {
+
   transform:
-    scale(1.2);
-}
-
-
-/* =====================================================
-   CARD VARIANTS
-===================================================== */
-
-.agent-home-action-card.blue::before {
-  background:
-    #dbeafe;
-}
-
-
-.agent-home-action-card.orange::before {
-  background:
-    #ffedd5;
-}
-
-
-.agent-home-action-card.purple::before {
-  background:
-    #ede9fe;
-}
-
-
-.agent-home-action-card.blue:hover {
-  border-color:
-    #bfdbfe;
-}
-
-
-.agent-home-action-card.orange:hover {
-  border-color:
-    #fed7aa;
-}
-
-
-.agent-home-action-card.purple:hover {
-  border-color:
-    #ddd6fe;
+    scaleX(1);
 }
 
 
@@ -1092,85 +1344,107 @@ const PAGE_STYLES = `
    ACTION TOP
 ===================================================== */
 
-.agent-home-action-top {
-  display: flex;
+.agent-dashboard-action-top {
 
-  align-items: flex-start;
+  display:
+    flex;
 
-  justify-content: space-between;
 
-  gap: 16px;
+  align-items:
+    flex-start;
+
+
+  justify-content:
+    space-between;
+
+
+  gap:
+    15px;
 }
 
 
-.agent-home-action-icon {
-  width: 50px;
+.agent-dashboard-action-icon {
 
-  height: 50px;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  border-radius:
-    14px;
-}
-
-
-.agent-home-action-icon svg {
   width:
-    22px;
+    46px;
+
 
   height:
-    22px;
-}
+    46px;
 
 
-.agent-home-action-card.blue
-.agent-home-action-icon {
+  display:
+    grid;
+
+
+  place-items:
+    center;
+
+
+  border:
+    1px solid
+    #efd0d2;
+
+
+  border-radius:
+    12px;
+
+
   background:
-    #eff6ff;
+    var(--agent-red-soft);
+
 
   color:
-    #2563eb;
+    var(--agent-red);
+
+
+  transition:
+    background .2s ease,
+    color .2s ease,
+    transform .2s ease;
 }
 
 
-.agent-home-action-card.orange
-.agent-home-action-icon {
+.agent-dashboard-action-icon svg {
+
+  width:
+    20px;
+
+
+  height:
+    20px;
+}
+
+
+.agent-dashboard-action-card:hover
+.agent-dashboard-action-icon {
+
+  transform:
+    translateY(-2px);
+
+
   background:
-    #fff7ed;
+    var(--agent-red);
+
 
   color:
-    #ea580c;
+    #ffffff;
 }
 
 
-.agent-home-action-card.purple
-.agent-home-action-icon {
-  background:
-    #f5f3ff;
+.agent-dashboard-action-number {
 
   color:
-    #7c3aed;
-}
+    #eeeeee;
 
-
-.agent-home-action-index {
-  position: relative;
-
-  z-index: 2;
-
-  color:
-    #e2e8f0;
 
   font-size:
-    30px;
+    25px;
+
 
   font-weight:
-    900;
+    950;
+
 
   line-height:
     1;
@@ -1181,62 +1455,61 @@ const PAGE_STYLES = `
    ACTION CONTENT
 ===================================================== */
 
-.agent-home-action-content {
+.agent-dashboard-action-content {
+
   margin-top:
-    26px;
+    23px;
 }
 
 
-.agent-home-action-helper {
-  display: block;
+.agent-dashboard-action-content h3 {
 
-  margin-bottom:
-    5px;
-
-  color:
-    var(--agent-light);
-
-  font-size:
-    9px;
-
-  font-weight:
-    750;
-
-  text-transform:
-    uppercase;
-
-  letter-spacing:
-    .07em;
-}
-
-
-.agent-home-action-content h3 {
-  margin:
-    0 0 8px;
-
-  color:
-    var(--agent-navy);
-
-  font-size:
-    19px;
-
-  line-height:
-    1.35;
-
-  letter-spacing:
-    -.018em;
-}
-
-
-.agent-home-action-content p {
   margin:
     0;
 
+
   color:
-    var(--agent-muted);
+    var(--agent-dark);
+
 
   font-size:
-    11.5px;
+    16px;
+
+
+  font-weight:
+    900;
+
+
+  letter-spacing:
+    -.018em;
+
+
+  transition:
+    color .2s ease;
+}
+
+
+.agent-dashboard-action-card:hover
+.agent-dashboard-action-content h3 {
+
+  color:
+    var(--agent-red);
+}
+
+
+.agent-dashboard-action-content p {
+
+  margin:
+    8px 0 0;
+
+
+  color:
+    #7f7f7f;
+
+
+  font-size:
+    9.5px;
+
 
   line-height:
     1.7;
@@ -1247,202 +1520,299 @@ const PAGE_STYLES = `
    ACTION FOOTER
 ===================================================== */
 
-.agent-home-action-footer {
-  display: flex;
+.agent-dashboard-action-footer {
 
-  align-items: center;
+  display:
+    flex;
 
-  justify-content: space-between;
 
-  gap: 15px;
+  align-items:
+    center;
+
+
+  justify-content:
+    space-between;
+
+
+  gap:
+    10px;
+
 
   margin-top:
     auto;
 
+
   padding-top:
-    22px;
+    18px;
 }
 
 
-.agent-home-action-footer > span {
+.agent-dashboard-action-footer > span {
+
   color:
-    #475569;
+    #5d5d5d;
+
 
   font-size:
-    10.5px;
+    8.5px;
+
 
   font-weight:
     750;
 }
 
 
-.agent-home-action-arrow {
+.agent-dashboard-action-arrow {
+
   width:
-    34px;
+    31px;
+
 
   height:
-    34px;
+    31px;
 
-  display: flex;
 
-  align-items: center;
+  display:
+    grid;
 
-  justify-content: center;
+
+  place-items:
+    center;
+
+
+  border:
+    1px solid
+    #efd0d2;
+
 
   border-radius:
-    10px;
+    8px;
+
+
+  background:
+    #ffffff;
+
+
+  color:
+    var(--agent-red);
+
 
   transition:
     transform .2s ease,
-    color .2s ease,
-    background .2s ease;
+    background .2s ease,
+    color .2s ease;
 }
 
 
-.agent-home-action-card.blue
-.agent-home-action-arrow {
-  background:
-    #eff6ff;
+.agent-dashboard-action-card:hover
+.agent-dashboard-action-arrow {
 
-  color:
-    #2563eb;
-}
-
-
-.agent-home-action-card.orange
-.agent-home-action-arrow {
-  background:
-    #fff7ed;
-
-  color:
-    #ea580c;
-}
-
-
-.agent-home-action-card.purple
-.agent-home-action-arrow {
-  background:
-    #f5f3ff;
-
-  color:
-    #7c3aed;
-}
-
-
-.agent-home-action-card:hover
-.agent-home-action-arrow {
   transform:
-    translateX(3px);
+    translateX(2px);
+
+
+  background:
+    var(--agent-red);
+
+
+  color:
+    #ffffff;
 }
 
 
 /* =====================================================
-   BOTTOM NOTE
+   NOTE
 ===================================================== */
 
-.agent-home-bottom-note {
-  display: flex;
+.agent-dashboard-note {
 
-  align-items: center;
+  display:
+    flex;
 
-  gap: 13px;
+
+  align-items:
+    center;
+
+
+  gap:
+    12px;
+
 
   padding:
-    17px 19px;
+    14px 16px;
+
 
   border:
     1px solid
-    #dce7f5;
+    #ead9da;
+
 
   border-radius:
-    14px;
+    13px;
+
 
   background:
-    linear-gradient(
-      135deg,
-      #ffffff,
-      #f8fbff
-    );
+    #ffffff;
 }
 
 
-.agent-home-bottom-icon {
+.agent-dashboard-note-icon {
+
   width:
-    42px;
+    39px;
+
 
   height:
-    42px;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  flex-shrink: 0;
-
-  border-radius:
-    11px;
-
-  background:
-    #eff6ff;
-
-  color:
-    #2563eb;
-}
+    39px;
 
 
-.agent-home-bottom-note strong {
-  display: block;
-
-  margin-bottom:
-    3px;
-
-  color:
-    var(--agent-navy);
-
-  font-size:
-    12px;
-}
-
-
-.agent-home-bottom-note p {
-  margin:
+  flex-shrink:
     0;
 
+
+  display:
+    grid;
+
+
+  place-items:
+    center;
+
+
+  border-radius:
+    10px;
+
+
+  background:
+    var(--agent-red-soft);
+
+
   color:
-    var(--agent-muted);
+    var(--agent-red);
+}
+
+
+.agent-dashboard-note > div:nth-child(2) {
+
+  min-width:
+    0;
+
+
+  flex:
+    1;
+}
+
+
+.agent-dashboard-note strong {
+
+  display:
+    block;
+
+
+  color:
+    #3d3d3d;
+
 
   font-size:
     10.5px;
+}
+
+
+.agent-dashboard-note p {
+
+  margin:
+    3px 0 0;
+
+
+  color:
+    #8c8c8c;
+
+
+  font-size:
+    8.5px;
+
 
   line-height:
     1.55;
 }
 
 
+.agent-dashboard-note-status {
+
+  flex-shrink:
+    0;
+
+
+  display:
+    inline-flex;
+
+
+  align-items:
+    center;
+
+
+  gap:
+    6px;
+
+
+  padding:
+    7px 10px;
+
+
+  border:
+    1px solid
+    #eeeeee;
+
+
+  border-radius:
+    999px;
+
+
+  background:
+    #fafafa;
+
+
+  color:
+    #6d6d6d;
+
+
+  font-size:
+    8px;
+
+
+  font-weight:
+    750;
+}
+
+
+.agent-dashboard-note-status > span {
+
+  width:
+    7px;
+
+
+  height:
+    7px;
+
+
+  border-radius:
+    50%;
+
+
+  background:
+    #1f9d67;
+}
+
+
 /* =====================================================
-   TABLET
+   RESPONSIVE
 ===================================================== */
 
 @media (
-  max-width: 1050px
+  max-width: 1150px
 ) {
 
-  .agent-home-hero {
-    grid-template-columns:
-      minmax(
-        0,
-        1fr
-      )
-      260px;
+  .agent-dashboard-actions {
 
-    padding:
-      36px;
-  }
-
-
-  .agent-home-actions {
     grid-template-columns:
       repeat(
         2,
@@ -1452,125 +1822,125 @@ const PAGE_STYLES = `
         )
       );
   }
+}
 
 
-  .agent-home-action-card:last-child {
-    grid-column:
-      1 / -1;
+@media (
+  max-width: 800px
+) {
+
+  .agent-dashboard-header {
+
+    align-items:
+      flex-start;
+
+
+    flex-direction:
+      column;
+  }
+
+
+  .agent-dashboard-account {
+
+    width:
+      100%;
+
+
+    box-sizing:
+      border-box;
+  }
+
+
+  .agent-dashboard-description {
+
+    margin-left:
+      0;
+  }
+
+
+  .agent-dashboard-welcome-mark {
+
+    display:
+      none;
   }
 }
 
 
-/* =====================================================
-   MOBILE TABLET
-===================================================== */
-
 @media (
-  max-width: 760px
+  max-width: 600px
 ) {
 
-  .agent-home-page {
+  .agent-dashboard-page {
+
     gap:
+      18px;
+  }
+
+
+  .agent-dashboard-header {
+
+    padding:
+      20px;
+  }
+
+
+  .agent-dashboard-title-row {
+
+    align-items:
+      flex-start;
+  }
+
+
+  .agent-dashboard-title-row h1 {
+
+    font-size:
       21px;
   }
 
 
-  .agent-home-hero {
-    grid-template-columns:
-      1fr;
+  .agent-dashboard-welcome {
 
-    gap:
-      28px;
-
-    padding:
-      30px 25px;
-
-    border-radius:
-      19px;
-  }
-
-
-  .agent-home-profile-card {
-    max-width:
-      100%;
-  }
-
-
-  .agent-home-actions {
-    grid-template-columns:
-      1fr;
-  }
-
-
-  .agent-home-action-card:last-child {
-    grid-column:
+    min-height:
       auto;
-  }
 
 
-  .agent-home-action-card {
-    min-height:
-      220px;
-  }
-}
-
-
-/* =====================================================
-   MOBILE
-===================================================== */
-
-@media (
-  max-width: 520px
-) {
-
-  .agent-home-hero {
     padding:
-      26px 20px;
+      24px 20px;
   }
 
 
-  .agent-home-hero h1 {
+  .agent-dashboard-welcome h2 {
+
     font-size:
-      31px;
+      27px;
   }
 
 
-  .agent-home-hero-content > p {
-    font-size:
-      11.5px;
+  .agent-dashboard-actions {
+
+    grid-template-columns:
+      1fr;
   }
 
 
-  .agent-home-hero-badges {
-    flex-direction:
-      column;
+  .agent-dashboard-action-card {
+
+    min-height:
+      200px;
+  }
+
+
+  .agent-dashboard-note {
 
     align-items:
       flex-start;
   }
 
 
-  .agent-home-section-heading h2 {
-    font-size:
-      23px;
-  }
+  .agent-dashboard-note-status {
 
-
-  .agent-home-action-card {
-    min-height:
-      210px;
-
-    padding:
-      20px;
-
-    border-radius:
-      16px;
-  }
-
-
-  .agent-home-bottom-note {
-    align-items:
-      flex-start;
+    display:
+      none;
   }
 }
 

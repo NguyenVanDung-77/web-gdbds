@@ -1,45 +1,52 @@
 /* =========================================================
    CONSIGNMENT PAGE
+   GDBDS - RED / WHITE THEME
 ========================================================= */
 
 .consignment-page {
-  --consignment-primary: #2563eb;
-  --consignment-primary-dark: #1d4ed8;
-  --consignment-primary-soft: #eff6ff;
+  --consignment-primary: #d71920;
+  --consignment-primary-dark: #b10e15;
+  --consignment-primary-deep: #930b11;
 
-  --consignment-navy: #0f172a;
-  --consignment-text: #334155;
-  --consignment-muted: #64748b;
-  --consignment-light: #94a3b8;
+  --consignment-primary-soft: #fff1f2;
+  --consignment-primary-softer: #fff8f8;
 
-  --consignment-border: #e2e8f0;
-  --consignment-border-soft: #edf2f7;
+  --consignment-black: #202020;
+  --consignment-title: #292929;
+  --consignment-text: #505050;
+  --consignment-muted: #777777;
+  --consignment-light: #9b9b9b;
 
-  --consignment-bg: #f6f8fc;
+  --consignment-border: #e8e8e8;
+  --consignment-border-soft: #f0f0f0;
+
+  --consignment-bg: #fafafa;
   --consignment-card: #ffffff;
 
   width: 100%;
+
   min-height: 100vh;
 
   padding-bottom: 88px;
 
   background:
-    radial-gradient(
-      circle at 12% 0%,
-      rgba(37, 99, 235, 0.07),
-      transparent 30%
-    ),
-    #f6f8fc;
+    linear-gradient(
+      180deg,
+      #ffffff 0,
+      #fafafa 390px,
+      #fafafa 100%
+    );
 
-  color: var(--consignment-navy);
+  color: var(--consignment-black);
 }
 
 
 .consignment-container {
-  width: min(
-    1240px,
-    calc(100% - 44px)
-  );
+  width:
+    min(
+      1240px,
+      calc(100% - 44px)
+    );
 
   margin: 0 auto;
 }
@@ -54,17 +61,21 @@
 
   overflow: hidden;
 
-  padding: 58px 0 54px;
+  padding:
+    62px 0 70px;
+
+  border-bottom:
+    1px solid #f1dddd;
 
   background:
     linear-gradient(
-      135deg,
-      #08142d 0%,
-      #102a59 48%,
-      #1d4ed8 100%
+      125deg,
+      #ffffff 0%,
+      #ffffff 55%,
+      #fff6f6 100%
     );
 
-  color: #ffffff;
+  color: var(--consignment-black);
 }
 
 
@@ -73,18 +84,32 @@
 
   position: absolute;
 
-  width: 390px;
-  height: 390px;
+  width: 430px;
+  height: 430px;
 
-  top: -220px;
-  right: 8%;
+  top: -250px;
+  right: 6%;
 
   border-radius: 50%;
 
   background:
-    rgba(96, 165, 250, 0.18);
+    rgba(
+      215,
+      25,
+      32,
+      0.08
+    );
 
-  filter: blur(3px);
+  box-shadow:
+    0 0 0 65px
+    rgba(
+      215,
+      25,
+      32,
+      0.025
+    );
+
+  pointer-events: none;
 }
 
 
@@ -93,16 +118,32 @@
 
   position: absolute;
 
-  width: 250px;
-  height: 250px;
+  width: 180px;
+  height: 180px;
 
-  left: -110px;
-  bottom: -180px;
+  right: -80px;
+  bottom: -100px;
 
   border-radius: 50%;
 
   background:
-    rgba(255, 255, 255, 0.08);
+    linear-gradient(
+      135deg,
+      rgba(
+        215,
+        25,
+        32,
+        0.13
+      ),
+      rgba(
+        215,
+        25,
+        32,
+        0.025
+      )
+    );
+
+  pointer-events: none;
 }
 
 
@@ -114,75 +155,110 @@
 
 
 .consignment-eyebrow {
+  width: fit-content;
+
   display: inline-flex;
+
   align-items: center;
 
-  margin-bottom: 15px;
+  gap: 8px;
 
-  padding: 7px 11px;
+  margin-bottom: 16px;
+
+  padding:
+    8px 12px;
 
   border:
-    1px solid rgba(
-      255,
-      255,
-      255,
-      0.16
-    );
+    1px solid #f1cdcf;
 
   border-radius: 999px;
 
   background:
+    var(--consignment-primary-soft);
+
+  color:
+    var(--consignment-primary);
+
+  font-size: 10px;
+
+  font-weight: 850;
+
+  letter-spacing: 0.13em;
+}
+
+
+.consignment-eyebrow::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background:
+    var(--consignment-primary);
+
+  box-shadow:
+    0 0 0 4px
     rgba(
-      255,
-      255,
-      255,
-      0.09
+      215,
+      25,
+      32,
+      0.08
     );
-
-  color: #dbeafe;
-
-  font-size: 11px;
-  font-weight: 800;
-
-  letter-spacing: 0.14em;
 }
 
 
 .consignment-hero h1 {
-  max-width: 760px;
+  max-width: 780px;
 
   margin:
-    0 0 15px;
+    0 0 16px;
 
-  color: #ffffff;
+  color:
+    var(--consignment-title);
 
   font-size:
     clamp(
-      36px,
+      38px,
       5vw,
-      54px
+      57px
     );
 
-  line-height: 1.05;
+  font-weight: 850;
+
+  line-height: 1.04;
 
   letter-spacing: -0.045em;
 }
 
 
+.consignment-hero h1::after {
+  content: "";
+
+  width: 54px;
+  height: 4px;
+
+  display: block;
+
+  margin-top: 20px;
+
+  border-radius: 999px;
+
+  background:
+    var(--consignment-primary);
+}
+
+
 .consignment-hero p {
-  max-width: 720px;
+  max-width: 690px;
 
   margin: 0;
 
   color:
-    rgba(
-      255,
-      255,
-      255,
-      0.72
-    );
+    var(--consignment-muted);
 
-  font-size: 15px;
+  font-size: 14px;
 
   line-height: 1.8;
 }
@@ -202,15 +278,18 @@
   grid-template-columns:
     repeat(
       3,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
-  gap: 16px;
+  gap: 15px;
 
-  margin-top: -25px;
+  margin-top: -30px;
 
   padding:
-    0 0 34px;
+    0 0 38px;
 }
 
 
@@ -219,43 +298,32 @@
 
   overflow: hidden;
 
-  min-height: 170px;
+  min-height: 164px;
 
   padding:
     23px 22px;
 
   border:
     1px solid
-    rgba(
-      226,
-      232,
-      240,
-      0.9
-    );
+    var(--consignment-border);
 
-  border-radius: 19px;
+  border-radius: 18px;
 
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      0.97
-    );
+  background: #ffffff;
 
   box-shadow:
-    0 12px 35px
+    0 12px 34px
     rgba(
-      15,
+      57,
       23,
-      42,
-      0.08
+      25,
+      0.065
     );
 
   transition:
     transform 0.22s ease,
-    box-shadow 0.22s ease,
-    border-color 0.22s ease;
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 
@@ -264,29 +332,56 @@
     translateY(-4px);
 
   border-color:
-    #bfdbfe;
+    #edbabc;
 
   box-shadow:
     0 18px 42px
     rgba(
-      15,
-      23,
-      42,
-      0.12
+      90,
+      27,
+      31,
+      0.10
     );
+}
+
+
+.consignment-process-card::before {
+  content: "";
+
+  position: absolute;
+
+  width: 85px;
+  height: 85px;
+
+  right: -45px;
+  bottom: -45px;
+
+  border-radius: 50%;
+
+  background:
+    var(--consignment-primary-softer);
+
+  pointer-events: none;
 }
 
 
 .consignment-process-card::after {
   position: absolute;
 
-  top: 18px;
-  right: 20px;
+  top: 17px;
+  right: 19px;
 
-  color: #e2e8f0;
+  color:
+    rgba(
+      215,
+      25,
+      32,
+      0.10
+    );
 
   font-size: 38px;
-  font-weight: 900;
+
+  font-weight: 950;
 
   line-height: 1;
 }
@@ -308,35 +403,30 @@
 
 
 .consignment-process-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+
+  z-index: 2;
 
   width: 46px;
   height: 46px;
 
-  margin-bottom: 18px;
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 17px;
+
+  border:
+    1px solid #f0cdcf;
 
   border-radius: 13px;
 
   background:
-    linear-gradient(
-      135deg,
-      #eff6ff,
-      #dbeafe
-    );
+    var(--consignment-primary-soft);
 
   color:
     var(--consignment-primary);
-
-  box-shadow:
-    inset 0 0 0 1px
-    rgba(
-      37,
-      99,
-      235,
-      0.08
-    );
 }
 
 
@@ -346,12 +436,14 @@
   z-index: 2;
 
   margin:
-    0 0 8px;
+    0 0 7px;
 
   color:
-    var(--consignment-navy);
+    var(--consignment-title);
 
   font-size: 16px;
+
+  font-weight: 800;
 
   line-height: 1.35;
 }
@@ -362,14 +454,14 @@
 
   z-index: 2;
 
-  max-width: 285px;
+  max-width: 295px;
 
   margin: 0;
 
   color:
     var(--consignment-muted);
 
-  font-size: 12.5px;
+  font-size: 12px;
 
   line-height: 1.7;
 }
@@ -387,24 +479,47 @@
   margin: 0 auto;
 
   padding:
-    36px 38px 40px;
+    38px 40px 42px;
+
+  overflow: hidden;
 
   border:
     1px solid
     var(--consignment-border);
 
-  border-radius: 24px;
+  border-radius: 22px;
 
   background:
     var(--consignment-card);
 
   box-shadow:
-    0 22px 65px
+    0 18px 52px
     rgba(
-      15,
-      23,
-      42,
-      0.07
+      56,
+      30,
+      31,
+      0.055
+    );
+}
+
+
+.consignment-form-card::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  top: 0;
+
+  height: 4px;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--consignment-primary),
+      #ef4a50,
+      var(--consignment-primary-dark)
     );
 }
 
@@ -412,9 +527,9 @@
 .consignment-form-header {
   position: relative;
 
-  margin-bottom: 32px;
+  margin-bottom: 31px;
 
-  padding-bottom: 24px;
+  padding-bottom: 25px;
 
   border-bottom:
     1px solid
@@ -432,8 +547,9 @@
   color:
     var(--consignment-primary);
 
-  font-size: 10px;
-  font-weight: 850;
+  font-size: 9px;
+
+  font-weight: 900;
 
   letter-spacing: 0.15em;
 }
@@ -444,9 +560,11 @@
     0 0 8px;
 
   color:
-    var(--consignment-navy);
+    var(--consignment-title);
 
-  font-size: 28px;
+  font-size: 29px;
+
+  font-weight: 850;
 
   letter-spacing: -0.025em;
 }
@@ -460,7 +578,7 @@
   color:
     var(--consignment-muted);
 
-  font-size: 13px;
+  font-size: 12.5px;
 
   line-height: 1.75;
 }
@@ -471,9 +589,9 @@
 ========================================================= */
 
 .consignment-form-section {
-  margin-top: 30px;
+  margin-top: 32px;
 
-  padding-top: 30px;
+  padding-top: 31px;
 
   border-top:
     1px solid
@@ -483,25 +601,30 @@
 
 .consignment-section-title {
   display: flex;
+
   align-items: center;
+
   gap: 11px;
 
-  margin-bottom: 21px;
+  margin-bottom: 22px;
 
   color:
-    var(--consignment-navy);
+    var(--consignment-title);
 }
 
 
 .consignment-section-title > svg {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
 
   padding: 9px;
 
   box-sizing: border-box;
 
   flex-shrink: 0;
+
+  border:
+    1px solid #f0d1d2;
 
   border-radius: 11px;
 
@@ -516,7 +639,12 @@
 .consignment-section-title h3 {
   margin: 0;
 
+  color:
+    var(--consignment-title);
+
   font-size: 17px;
+
+  font-weight: 820;
 
   letter-spacing: -0.015em;
 }
@@ -532,7 +660,10 @@
   grid-template-columns:
     repeat(
       2,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
   gap:
@@ -563,23 +694,24 @@
   margin-bottom: 7px;
 
   color:
-    var(--consignment-text);
+    #484848;
 
-  font-size: 12.5px;
+  font-size: 12px;
 
-  font-weight: 720;
+  font-weight: 750;
 
   line-height: 1.4;
 }
 
 
 .consignment-required {
-  color: #dc2626;
+  color:
+    var(--consignment-primary);
 }
 
 
 /* =========================================================
-   INPUTS
+   INPUT / SELECT / TEXTAREA
 ========================================================= */
 
 .consignment-input,
@@ -590,20 +722,22 @@
   box-sizing: border-box;
 
   border:
-    1px solid #d7dee8;
+    1px solid #dedede;
 
-  outline: none;
+  outline: none !important;
 
   border-radius: 11px;
 
   background: #ffffff;
 
   color:
-    var(--consignment-navy);
+    var(--consignment-black);
 
   font-family: inherit;
 
   font-size: 13px;
+
+  box-shadow: none;
 
   transition:
     border-color 0.18s ease,
@@ -614,7 +748,7 @@
 
 .consignment-input,
 .consignment-select {
-  min-height: 48px;
+  min-height: 49px;
 
   padding:
     11px 13px;
@@ -627,27 +761,27 @@
 
 
 .consignment-textarea {
-  min-height: 160px;
+  min-height: 165px;
 
   padding:
     13px 14px;
 
   resize: vertical;
 
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 
 .consignment-input::placeholder,
 .consignment-textarea::placeholder {
-  color: #a3afbf;
+  color: #ababab;
 }
 
 
 .consignment-input:hover,
 .consignment-select:hover,
 .consignment-textarea:hover {
-  border-color: #b9c5d5;
+  border-color: #cfcfcf;
 }
 
 
@@ -655,26 +789,41 @@
 .consignment-select:focus,
 .consignment-textarea:focus {
   border-color:
-    var(--consignment-primary);
+    var(--consignment-primary) !important;
+
+  background: #ffffff;
 
   box-shadow:
     0 0 0 4px
     rgba(
-      37,
-      99,
-      235,
-      0.09
-    );
+      215,
+      25,
+      32,
+      0.075
+    ) !important;
 }
 
 
 .consignment-input[readonly] {
-  background: #f8fafc;
+  border-color: #e6e6e6;
+
+  background: #f7f7f7;
 
   color:
-    var(--consignment-muted);
+    #777777;
 
   cursor: default;
+}
+
+
+.consignment-input:disabled,
+.consignment-select:disabled,
+.consignment-textarea:disabled {
+  background: #f7f7f7;
+
+  color: #999999;
+
+  cursor: not-allowed;
 }
 
 
@@ -688,21 +837,24 @@
 
   font-size: 10.5px;
 
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 
 /* =========================================================
-   INLINE BLOCKS INSIDE FULL FIELDS
-   Google Maps / Amenities
+   INLINE FULL BLOCKS
+   GOOGLE MAP / AMENITIES
 ========================================================= */
 
 .consignment-field.full > div[style] {
   border-color:
-    #e1e8f0 !important;
+    #efd9da !important;
 
   background:
-    #f8fbff !important;
+    var(--consignment-primary-softer) !important;
+
+  box-shadow:
+    none !important;
 }
 
 
@@ -710,25 +862,93 @@
    GOOGLE MAP LINKS
 ========================================================= */
 
-.consignment-field a[href*="google.com/maps"] {
+.consignment-field
+a[href*="google.com/maps"] {
+  border-color:
+    var(--consignment-primary) !important;
+
+  color:
+    var(--consignment-primary) !important;
+
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
-    background 0.18s ease;
+    background 0.18s ease,
+    color 0.18s ease;
 }
 
 
-.consignment-field a[href*="google.com/maps"]:hover {
+.consignment-field.full
+> div[style]
+> a[href*="google.com/maps"] {
+  min-height: 42px !important;
+
+  display: inline-flex !important;
+
+  align-items: center !important;
+
+  justify-content: center !important;
+
+  gap: 7px !important;
+
+  padding:
+    0 15px !important;
+
+  border:
+    1px solid
+    var(--consignment-primary) !important;
+
+  border-radius:
+    9px !important;
+
+  background:
+    var(--consignment-primary) !important;
+
+  color:
+    #ffffff !important;
+
+  font-size:
+    12px !important;
+
+  font-weight:
+    800 !important;
+
+  text-decoration:
+    none !important;
+
+  box-shadow:
+    0 7px 18px
+    rgba(
+      215,
+      25,
+      32,
+      0.16
+    );
+}
+
+
+.consignment-field.full
+> div[style]
+> a[href*="google.com/maps"]:hover {
   transform:
     translateY(-1px);
 
+  background:
+    var(--consignment-primary-dark) !important;
+
+  border-color:
+    var(--consignment-primary-dark) !important;
+
+  color:
+    #ffffff !important;
+
   box-shadow:
-    0 8px 20px
+    0 10px 22px
     rgba(
-      37,
-      99,
-      235,
-      0.18
+      215,
+      25,
+      32,
+      0.22
     );
 }
 
@@ -740,7 +960,10 @@
 .consignment-field.full
 input[type="checkbox"] {
   width: 16px;
+
   height: 16px;
+
+  flex-shrink: 0;
 
   accent-color:
     var(--consignment-primary);
@@ -751,11 +974,21 @@ input[type="checkbox"] {
 
 .consignment-field.full
 label[style] {
+  border-color:
+    #e6e6e6 !important;
+
+  background:
+    #ffffff !important;
+
+  color:
+    #505050 !important;
+
   transition:
     transform 0.17s ease,
     border-color 0.17s ease,
     background 0.17s ease,
-    box-shadow 0.17s ease;
+    box-shadow 0.17s ease,
+    color 0.17s ease;
 }
 
 
@@ -764,13 +997,43 @@ label[style]:hover {
   transform:
     translateY(-1px);
 
+  border-color:
+    #edc5c7 !important;
+
+  background:
+    #fffafa !important;
+
   box-shadow:
     0 5px 14px
     rgba(
-      15,
-      23,
-      42,
-      0.06
+      86,
+      31,
+      34,
+      0.055
+    );
+}
+
+
+.consignment-field.full
+label[style]:has(
+  input[type="checkbox"]:checked
+) {
+  border-color:
+    var(--consignment-primary) !important;
+
+  background:
+    var(--consignment-primary-soft) !important;
+
+  color:
+    var(--consignment-primary-dark) !important;
+
+  box-shadow:
+    0 5px 15px
+    rgba(
+      215,
+      25,
+      32,
+      0.07
     );
 }
 
@@ -785,7 +1048,9 @@ label[style]:hover {
   overflow: hidden;
 
   display: flex;
+
   flex-direction: column;
+
   align-items: center;
   justify-content: center;
 
@@ -795,15 +1060,15 @@ label[style]:hover {
     32px 28px;
 
   border:
-    2px dashed #cbd5e1;
+    2px dashed #e1bfc1;
 
-  border-radius: 18px;
+  border-radius: 17px;
 
   background:
     linear-gradient(
       180deg,
-      #fbfdff 0%,
-      #f5f9ff 100%
+      #ffffff 0%,
+      #fff9f9 100%
     );
 
   text-align: center;
@@ -823,20 +1088,45 @@ label[style]:hover {
 
   position: absolute;
 
-  width: 160px;
-  height: 160px;
+  width: 170px;
+  height: 170px;
 
-  top: -100px;
-  right: -60px;
+  top: -105px;
+  right: -65px;
 
   border-radius: 50%;
 
   background:
     rgba(
-      37,
-      99,
-      235,
+      215,
+      25,
+      32,
       0.05
+    );
+
+  pointer-events: none;
+}
+
+
+.consignment-dropzone::after {
+  content: "";
+
+  position: absolute;
+
+  width: 100px;
+  height: 100px;
+
+  left: -55px;
+  bottom: -60px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(
+      215,
+      25,
+      32,
+      0.025
     );
 
   pointer-events: none;
@@ -847,86 +1137,99 @@ label[style]:hover {
   border-color:
     var(--consignment-primary);
 
-  background: #f0f7ff;
+  background:
+    #fff6f6;
 
   box-shadow:
-    0 10px 30px
+    0 10px 28px
     rgba(
-      37,
-      99,
-      235,
-      0.08
+      215,
+      25,
+      32,
+      0.075
     );
 }
 
 
 .consignment-dropzone.drag-active {
   transform:
-    scale(1.004);
+    scale(1.003);
 
   border-color:
     var(--consignment-primary);
 
-  background: #eaf3ff;
+  background:
+    var(--consignment-primary-soft);
 
   box-shadow:
     0 0 0 5px
     rgba(
-      37,
-      99,
-      235,
-      0.08
+      215,
+      25,
+      32,
+      0.07
     );
 }
 
 
 .consignment-dropzone-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+
+  z-index: 2;
 
   width: 62px;
   height: 62px;
 
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
   margin-bottom: 16px;
 
   border:
-    1px solid #bfdbfe;
+    1px solid #efc5c7;
 
-  border-radius: 18px;
+  border-radius: 17px;
 
   background:
-    linear-gradient(
-      135deg,
-      #eff6ff,
-      #dbeafe
-    );
+    var(--consignment-primary-soft);
 
   color:
     var(--consignment-primary);
 
   box-shadow:
-    0 8px 20px
+    0 7px 18px
     rgba(
-      37,
-      99,
-      235,
-      0.1
+      215,
+      25,
+      32,
+      0.07
     );
 }
 
 
 .consignment-dropzone strong {
+  position: relative;
+
+  z-index: 2;
+
   margin-bottom: 6px;
 
   color:
-    var(--consignment-navy);
+    var(--consignment-title);
 
   font-size: 16px;
+
+  font-weight: 800;
 }
 
 
 .consignment-dropzone p {
+  position: relative;
+
+  z-index: 2;
+
   margin:
     0 0 17px;
 
@@ -938,12 +1241,18 @@ label[style]:hover {
 
 
 .consignment-select-image-button {
-  min-height: 40px;
+  position: relative;
+
+  z-index: 2;
+
+  min-height: 41px;
 
   padding:
     9px 17px;
 
-  border: none;
+  border:
+    1px solid
+    var(--consignment-primary);
 
   border-radius: 10px;
 
@@ -954,22 +1263,23 @@ label[style]:hover {
 
   font-size: 12px;
 
-  font-weight: 750;
+  font-weight: 800;
 
   cursor: pointer;
 
   box-shadow:
-    0 7px 16px
+    0 7px 18px
     rgba(
-      37,
-      99,
-      235,
-      0.2
+      215,
+      25,
+      32,
+      0.18
     );
 
   transition:
     transform 0.17s ease,
     background 0.17s ease,
+    border-color 0.17s ease,
     box-shadow 0.17s ease;
 }
 
@@ -978,21 +1288,28 @@ label[style]:hover {
   transform:
     translateY(-1px);
 
+  border-color:
+    var(--consignment-primary-dark);
+
   background:
     var(--consignment-primary-dark);
 
   box-shadow:
-    0 10px 21px
+    0 10px 22px
     rgba(
-      37,
-      99,
-      235,
-      0.25
+      215,
+      25,
+      32,
+      0.22
     );
 }
 
 
 .consignment-dropzone small {
+  position: relative;
+
+  z-index: 2;
+
   margin-top: 16px;
 
   color:
@@ -1015,6 +1332,7 @@ label[style]:hover {
 
 .consignment-image-header {
   display: flex;
+
   align-items: center;
   justify-content: space-between;
 
@@ -1027,9 +1345,11 @@ label[style]:hover {
 
 .consignment-image-header strong {
   color:
-    var(--consignment-navy);
+    var(--consignment-title);
 
   font-size: 13px;
+
+  font-weight: 800;
 }
 
 
@@ -1038,7 +1358,7 @@ label[style]:hover {
     5px 10px;
 
   border:
-    1px solid #dbeafe;
+    1px solid #efc9cb;
 
   border-radius: 999px;
 
@@ -1050,7 +1370,7 @@ label[style]:hover {
 
   font-size: 10px;
 
-  font-weight: 750;
+  font-weight: 800;
 }
 
 
@@ -1060,7 +1380,10 @@ label[style]:hover {
   grid-template-columns:
     repeat(
       4,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
   gap: 12px;
@@ -1081,14 +1404,14 @@ label[style]:hover {
 
   border-radius: 13px;
 
-  background: #f1f5f9;
+  background: #f3f3f3;
 
   box-shadow:
     0 5px 15px
     rgba(
-      15,
-      23,
-      42,
+      48,
+      27,
+      28,
       0.04
     );
 }
@@ -1120,23 +1443,23 @@ label[style]:hover {
   bottom: 8px;
 
   padding:
-    4px 8px;
+    5px 8px;
 
-  border-radius: 6px;
+  border-radius: 7px;
 
   background:
     rgba(
-      15,
-      23,
-      42,
-      0.74
+      166,
+      14,
+      20,
+      0.88
     );
 
   color: #ffffff;
 
   font-size: 9px;
 
-  font-weight: 700;
+  font-weight: 750;
 
   backdrop-filter:
     blur(5px);
@@ -1149,25 +1472,33 @@ label[style]:hover {
   top: 7px;
   right: 7px;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
   width: 30px;
   height: 30px;
 
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
   padding: 0;
 
-  border: none;
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      0.25
+    );
 
   border-radius: 50%;
 
   background:
     rgba(
-      15,
-      23,
-      42,
-      0.74
+      35,
+      35,
+      35,
+      0.76
     );
 
   color: #ffffff;
@@ -1185,9 +1516,10 @@ label[style]:hover {
 
 .consignment-remove-image:hover {
   transform:
-    scale(1.05);
+    scale(1.06);
 
-  background: #dc2626;
+  background:
+    var(--consignment-primary);
 }
 
 
@@ -1212,15 +1544,19 @@ label[style]:hover {
     14px 16px;
 
   border:
-    1px solid #fecaca;
+    1px solid #f2b9bc;
 
-  background: #fff7f7;
+  background:
+    #fff5f5;
 
-  color: #991b1b;
+  color:
+    #a31319;
 }
 
 
 .consignment-success {
+  display: flex;
+
   align-items: flex-start;
 
   gap: 12px;
@@ -1231,16 +1567,13 @@ label[style]:hover {
     16px 18px;
 
   border:
-    1px solid #bbf7d0;
+    1px solid #bfe7c9;
 
   background:
-    linear-gradient(
-      135deg,
-      #f0fdf4,
-      #f7fff9
-    );
+    #f6fff8;
 
-  color: #166534;
+  color:
+    #176436;
 
   box-shadow:
     0 7px 20px
@@ -1248,7 +1581,7 @@ label[style]:hover {
       22,
       101,
       52,
-      0.05
+      0.04
     );
 }
 
@@ -1257,6 +1590,8 @@ label[style]:hover {
   flex-shrink: 0;
 
   margin-top: 1px;
+
+  color: #24904a;
 }
 
 
@@ -1278,25 +1613,20 @@ label[style]:hover {
 
   padding:
     16px 18px
-    16px 46px;
+    16px 47px;
 
   border:
-    1px solid
-    #dbe5f1;
+    1px solid #efd6d7;
 
   border-radius: 13px;
 
   background:
-    linear-gradient(
-      135deg,
-      #f8fafc,
-      #f5f9ff
-    );
+    var(--consignment-primary-softer);
 
   color:
     var(--consignment-muted);
 
-  font-size: 11.5px;
+  font-size: 11px;
 
   line-height: 1.7;
 }
@@ -1310,18 +1640,21 @@ label[style]:hover {
   top: 15px;
   left: 16px;
 
+  width: 22px;
+  height: 22px;
+
   display: flex;
+
   align-items: center;
   justify-content: center;
 
-  width: 21px;
-  height: 21px;
-
   border-radius: 50%;
 
-  background: #dcfce7;
+  background:
+    var(--consignment-primary-soft);
 
-  color: #15803d;
+  color:
+    var(--consignment-primary);
 
   font-size: 11px;
 
@@ -1331,7 +1664,7 @@ label[style]:hover {
 
 .consignment-account-note strong {
   color:
-    var(--consignment-navy);
+    var(--consignment-title);
 }
 
 
@@ -1344,53 +1677,57 @@ label[style]:hover {
 
   overflow: hidden;
 
+  width: 100%;
+
+  min-height: 57px;
+
   display: flex;
+
   align-items: center;
   justify-content: center;
 
   gap: 9px;
 
-  width: 100%;
-
-  min-height: 56px;
-
-  margin-top: 20px;
+  margin-top: 22px;
 
   padding:
     0 24px;
 
-  border: none;
+  border:
+    1px solid
+    var(--consignment-primary);
 
   border-radius: 13px;
 
   background:
     linear-gradient(
       135deg,
-      #2563eb 0%,
-      #1d4ed8 65%,
-      #1e40af 100%
+      #d71920 0%,
+      #c21218 55%,
+      #aa0d13 100%
     );
 
   color: #ffffff;
 
   font-size: 14px;
 
-  font-weight: 780;
+  font-weight: 820;
 
   cursor: pointer;
 
   box-shadow:
     0 12px 28px
     rgba(
-      37,
-      99,
-      235,
-      0.24
+      215,
+      25,
+      32,
+      0.22
     );
 
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
+    background 0.2s ease,
     opacity 0.2s ease;
 }
 
@@ -1400,11 +1737,11 @@ label[style]:hover {
 
   position: absolute;
 
-  width: 140px;
-  height: 140px;
+  width: 150px;
+  height: 150px;
 
-  top: -110px;
-  right: -20px;
+  top: -115px;
+  right: 10%;
 
   border-radius: 50%;
 
@@ -1413,7 +1750,7 @@ label[style]:hover {
       255,
       255,
       255,
-      0.13
+      0.12
     );
 
   pointer-events: none;
@@ -1424,13 +1761,20 @@ label[style]:hover {
   transform:
     translateY(-2px);
 
+  background:
+    linear-gradient(
+      135deg,
+      #c81219,
+      #ae0e14
+    );
+
   box-shadow:
-    0 16px 34px
+    0 15px 32px
     rgba(
-      37,
-      99,
-      235,
-      0.3
+      215,
+      25,
+      32,
+      0.28
     );
 }
 
@@ -1442,13 +1786,17 @@ label[style]:hover {
 
 
 .consignment-submit:disabled {
-  background: #94a3b8;
+  border-color: #cccccc;
+
+  background: #cccccc;
 
   box-shadow: none;
 
+  color: #ffffff;
+
   cursor: not-allowed;
 
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 
@@ -1482,7 +1830,7 @@ label[style]:hover {
 .consignment-input:-webkit-autofill:hover,
 .consignment-input:-webkit-autofill:focus {
   -webkit-text-fill-color:
-    var(--consignment-navy);
+    var(--consignment-black);
 
   box-shadow:
     0 0 0 1000px
@@ -1491,6 +1839,67 @@ label[style]:hover {
   transition:
     background-color
     9999s ease-in-out 0s;
+}
+
+
+/* =========================================================
+   OVERRIDE INLINE BLUE STYLES FROM CURRENT JSX
+========================================================= */
+
+/*
+ * Google Maps.
+ */
+.consignment-page
+a[href*="google.com/maps"] {
+  color:
+    var(--consignment-primary) !important;
+}
+
+
+/*
+ * Khối vị trí / tiện ích đang dùng inline style trong JSX.
+ */
+.consignment-page
+.consignment-field.full
+> div[style] {
+  border-color:
+    #efd9da !important;
+
+  background:
+    #fffafa !important;
+}
+
+
+/*
+ * Label tiện ích có inline màu xanh trong JSX.
+ */
+.consignment-page
+.consignment-field.full
+label[style] {
+  border-color:
+    #e6e6e6 !important;
+
+  background:
+    #ffffff !important;
+
+  color:
+    #505050 !important;
+}
+
+
+.consignment-page
+.consignment-field.full
+label[style]:has(
+  input[type="checkbox"]:checked
+) {
+  border-color:
+    var(--consignment-primary) !important;
+
+  background:
+    var(--consignment-primary-soft) !important;
+
+  color:
+    var(--consignment-primary-dark) !important;
 }
 
 
@@ -1505,7 +1914,7 @@ label[style]:hover {
   .consignment-container {
     width:
       min(
-        100% - 30px,
+        calc(100% - 30px),
         1240px
       );
   }
@@ -1513,16 +1922,17 @@ label[style]:hover {
 
   .consignment-hero {
     padding:
-      46px 0 48px;
+      48px 0 56px;
   }
 
 
   .consignment-process {
-    margin-top:
-      -20px;
+    margin-top: -22px;
 
     grid-template-columns:
       1fr;
+
+    gap: 12px;
   }
 
 
@@ -1538,7 +1948,7 @@ label[style]:hover {
 
   .consignment-form-card {
     padding:
-      29px 25px 32px;
+      30px 26px 34px;
   }
 
 
@@ -1546,7 +1956,10 @@ label[style]:hover {
     grid-template-columns:
       repeat(
         3,
-        minmax(0, 1fr)
+        minmax(
+          0,
+          1fr
+        )
       );
   }
 }
@@ -1567,13 +1980,24 @@ label[style]:hover {
 
   .consignment-container {
     width:
-      calc(100% - 20px);
+      calc(
+        100% - 20px
+      );
   }
 
 
   .consignment-hero {
     padding:
-      38px 0 42px;
+      38px 0 46px;
+  }
+
+
+  .consignment-hero::before {
+    width: 280px;
+    height: 280px;
+
+    top: -180px;
+    right: -70px;
   }
 
 
@@ -1582,20 +2006,30 @@ label[style]:hover {
   }
 
 
+  .consignment-hero h1::after {
+    width: 43px;
+
+    margin-top: 16px;
+  }
+
+
   .consignment-hero p {
-    font-size: 13px;
+    font-size: 12.5px;
+
+    line-height: 1.75;
   }
 
 
   .consignment-process {
-    gap: 11px;
+    gap: 10px;
 
-    padding-bottom: 22px;
+    padding-bottom: 23px;
   }
 
 
   .consignment-process-card {
-    padding: 18px;
+    padding:
+      18px;
 
     border-radius: 15px;
   }
@@ -1611,7 +2045,7 @@ label[style]:hover {
 
   .consignment-form-card {
     padding:
-      24px 16px 27px;
+      25px 16px 28px;
 
     border-radius: 18px;
   }
@@ -1626,6 +2060,11 @@ label[style]:hover {
 
   .consignment-form-header h2 {
     font-size: 24px;
+  }
+
+
+  .consignment-form-header p {
+    font-size: 11.5px;
   }
 
 
@@ -1654,9 +2093,23 @@ label[style]:hover {
   }
 
 
+  .consignment-section-title h3 {
+    font-size: 16px;
+  }
+
+
   .consignment-input,
   .consignment-select {
-    min-height: 46px;
+    min-height: 47px;
+
+    font-size: 12px;
+  }
+
+
+  .consignment-textarea {
+    min-height: 145px;
+
+    font-size: 12px;
   }
 
 
@@ -1668,11 +2121,22 @@ label[style]:hover {
   }
 
 
+  .consignment-dropzone-icon {
+    width: 54px;
+    height: 54px;
+
+    border-radius: 15px;
+  }
+
+
   .consignment-image-grid {
     grid-template-columns:
       repeat(
         2,
-        minmax(0, 1fr)
+        minmax(
+          0,
+          1fr
+        )
       );
 
     gap: 9px;
@@ -1687,9 +2151,18 @@ label[style]:hover {
 
 
   .consignment-submit {
-    min-height: 53px;
+    min-height: 54px;
 
     font-size: 13px;
+  }
+
+
+  .consignment-field.full
+  > div[style]
+  > a[href*="google.com/maps"] {
+    width: 100%;
+
+    box-sizing: border-box;
   }
 }
 
@@ -1714,6 +2187,12 @@ label[style]:hover {
 
   .consignment-process-card::after {
     font-size: 30px;
+  }
+
+
+  .consignment-form-card {
+    padding:
+      23px 14px 26px;
   }
 
 

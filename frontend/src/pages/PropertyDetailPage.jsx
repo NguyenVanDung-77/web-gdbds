@@ -4,11 +4,15 @@ import {
 } from "react";
 
 import {
+  ArrowRight,
   Bath,
   BedDouble,
+  Building2,
   CheckCircle2,
   ChevronLeft,
   Compass,
+  Eye,
+  FileText,
   Home,
   Layers3,
   LoaderCircle,
@@ -29,8 +33,7 @@ import {
   useParams,
 } from "react-router-dom";
 
-import http
-  from "../api/http";
+import http from "../api/http";
 
 import {
   propertyApi,
@@ -59,305 +62,301 @@ import PropertyGoogleMap
 
 export default function PropertyDetailPage() {
 
-  const { slug } =
-    useParams();
+  const {
+    slug,
+  } = useParams();
+
 
   const {
     user,
-  } =
-    useAuth();
+  } = useAuth();
 
-
-  // =====================================================
-  // PROPERTY
-  // =====================================================
 
   const [
     property,
     setProperty,
-  ] =
-    useState(null);
+  ] = useState(null);
+
 
   const [
     images,
     setImages,
-  ] =
-    useState([]);
+  ] = useState([]);
+
 
   const [
     similar,
     setSimilar,
-  ] =
-    useState([]);
+  ] = useState([]);
+
 
   const [
     loading,
     setLoading,
-  ] =
-    useState(true);
+  ] = useState(true);
+
 
   const [
     error,
     setError,
-  ] =
-    useState("");
+  ] = useState("");
 
-
-  // =====================================================
-  // INQUIRY
-  // =====================================================
 
   const [
     inquiryForm,
     setInquiryForm,
-  ] =
-    useState({
-      fullName: "",
-      phone: "",
-      email: "",
-      message: "",
-    });
+  ] = useState({
+    fullName: "",
+    phone: "",
+    email: "",
+    message: "",
+  });
+
 
   const [
     inquirySubmitting,
     setInquirySubmitting,
-  ] =
-    useState(false);
+  ] = useState(false);
+
 
   const [
     inquiryError,
     setInquiryError,
-  ] =
-    useState("");
+  ] = useState("");
+
 
   const [
     inquirySuccess,
     setInquirySuccess,
-  ] =
-    useState("");
+  ] = useState("");
 
 
-  // =====================================================
-  // PREFILL USER
-  // =====================================================
+  useEffect(
+    () => {
 
-  useEffect(() => {
-
-    if (!user) {
-      return;
-    }
-
-    setInquiryForm(
-      (current) => ({
-        ...current,
-
-        fullName:
-          current.fullName
-          ||
-          user.fullName
-          ||
-          user.name
-          ||
-          "",
-
-        phone:
-          current.phone
-          ||
-          user.phone
-          ||
-          "",
-
-        email:
-          user.email
-          ||
-          current.email
-          ||
-          "",
-      })
-    );
-
-  }, [user]);
+      if (!user) {
+        return;
+      }
 
 
-  // =====================================================
-  // LOAD PROPERTY
-  // =====================================================
+      setInquiryForm(
+        (current) => ({
+          ...current,
 
-  useEffect(() => {
+          fullName:
+            current.fullName
+            ||
+            user.fullName
+            ||
+            user.name
+            ||
+            "",
 
-    let cancelled =
-      false;
+          phone:
+            current.phone
+            ||
+            user.phone
+            ||
+            "",
 
-    const load =
-      async () => {
+          email:
+            user.email
+            ||
+            current.email
+            ||
+            "",
+        })
+      );
 
-        try {
-
-          setLoading(true);
-          setError("");
-
-          setInquiryError("");
-          setInquirySuccess("");
-
-          setProperty(null);
-          setImages([]);
-          setSimilar([]);
-
-
-          const detailResponse =
-            await propertyApi
-              .getBySlug(slug);
-
-
-          if (cancelled) {
-            return;
-          }
-
-
-          const propertyData =
-            detailResponse.data;
+    },
+    [
+      user,
+    ]
+  );
 
 
-          setProperty(
-            propertyData
-          );
+  useEffect(
+    () => {
+
+      let cancelled =
+        false;
 
 
-          const [
-            imageResult,
-            similarResult,
-          ] =
-            await Promise.allSettled([
+      const load =
+        async () => {
 
-              imageApi
-                .getPropertyImages(
-                  propertyData.id
-                ),
+          try {
 
-              propertyApi
-                .getSimilar(
-                  slug,
-                  4
-                ),
-            ]);
+            setLoading(true);
 
+            setError("");
 
-          if (cancelled) {
-            return;
-          }
+            setInquiryError("");
 
+            setInquirySuccess("");
 
-          if (
-            imageResult.status
-            === "fulfilled"
-          ) {
-
-            const imageData =
-              imageResult.value.data;
-
-            setImages(
-              Array.isArray(
-                imageData
-              )
-                ? imageData
-                : []
-            );
-
-          } else {
-
-            console.error(
-              "Không tải được ảnh BĐS:",
-              imageResult.reason
-            );
+            setProperty(null);
 
             setImages([]);
-          }
-
-
-          if (
-            similarResult.status
-            === "fulfilled"
-          ) {
-
-            const similarData =
-              similarResult.value.data;
-
-            setSimilar(
-              Array.isArray(
-                similarData
-              )
-                ? similarData
-                : []
-            );
-
-          } else {
-
-            console.error(
-              "Không tải được BĐS tương tự:",
-              similarResult.reason
-            );
 
             setSimilar([]);
-          }
 
 
-        } catch (
-          loadError
-        ) {
-
-          console.error(
-            "Property Detail Error:",
-            loadError
-          );
+            const detailResponse =
+              await propertyApi
+                .getBySlug(
+                  slug
+                );
 
 
-          if (
-            !cancelled
-          ) {
+            if (cancelled) {
+              return;
+            }
 
-            setError(
-              loadError.response
-                ?.data
-                ?.message
-              ||
-              "Không tìm thấy bất động sản"
+
+            const propertyData =
+              detailResponse.data;
+
+
+            if (!propertyData?.id) {
+
+              throw new Error(
+                "Không tìm thấy bất động sản"
+              );
+            }
+
+
+            setProperty(
+              propertyData
             );
-          }
 
 
-        } finally {
+            const [
+              imageResult,
+              similarResult,
+            ] =
+              await Promise.allSettled([
 
-          if (
-            !cancelled
+                imageApi
+                  .getPropertyImages(
+                    propertyData.id
+                  ),
+
+                propertyApi
+                  .getSimilar(
+                    slug,
+                    4
+                  ),
+              ]);
+
+
+            if (cancelled) {
+              return;
+            }
+
+
+            if (
+              imageResult.status
+              ===
+              "fulfilled"
+            ) {
+
+              setImages(
+                Array.isArray(
+                  imageResult.value.data
+                )
+                  ? imageResult.value.data
+                  : []
+              );
+
+
+            } else {
+
+              console.error(
+                "Không tải được ảnh BĐS:",
+                imageResult.reason
+              );
+            }
+
+
+            if (
+              similarResult.status
+              ===
+              "fulfilled"
+            ) {
+
+              setSimilar(
+                Array.isArray(
+                  similarResult.value.data
+                )
+                  ? similarResult.value.data
+                  : []
+              );
+
+
+            } else {
+
+              console.error(
+                "Không tải được BĐS tương tự:",
+                similarResult.reason
+              );
+            }
+
+
+          } catch (
+            loadError
           ) {
 
-            setLoading(false);
+            console.error(
+              "Property Detail Error:",
+              loadError
+            );
+
+
+            if (!cancelled) {
+
+              setError(
+                loadError?.response
+                  ?.data
+                  ?.message
+                ||
+                loadError?.message
+                ||
+                "Không tìm thấy bất động sản"
+              );
+            }
+
+
+          } finally {
+
+            if (!cancelled) {
+              setLoading(false);
+            }
           }
-        }
+        };
+
+
+      load();
+
+
+      window.scrollTo(
+        0,
+        0
+      );
+
+
+      return () => {
+
+        cancelled =
+          true;
       };
 
+    },
+    [
+      slug,
+    ]
+  );
 
-    load();
-
-
-    window.scrollTo(
-      0,
-      0
-    );
-
-
-    return () => {
-
-      cancelled =
-        true;
-    };
-
-  }, [slug]);
-
-
-  // =====================================================
-  // INQUIRY CHANGE
-  // =====================================================
 
   const handleInquiryChange =
     (event) => {
@@ -377,36 +376,26 @@ export default function PropertyDetailPage() {
       );
 
 
-      if (
-        inquiryError
-      ) {
-
+      if (inquiryError) {
         setInquiryError("");
       }
 
 
-      if (
-        inquirySuccess
-      ) {
-
+      if (inquirySuccess) {
         setInquirySuccess("");
       }
     };
 
 
-  // =====================================================
-  // SUBMIT INQUIRY
-  // =====================================================
-
   const handleInquirySubmit =
-    async (event) => {
+    async (
+      event
+    ) => {
 
       event.preventDefault();
 
 
-      if (
-        !property?.id
-      ) {
+      if (!property?.id) {
 
         setInquiryError(
           "Không xác định được bất động sản cần tư vấn."
@@ -421,15 +410,18 @@ export default function PropertyDetailPage() {
           .fullName
           .trim();
 
+
       const phone =
         inquiryForm
           .phone
           .trim();
 
+
       const email =
         inquiryForm
           .email
           .trim();
+
 
       const message =
         inquiryForm
@@ -437,9 +429,7 @@ export default function PropertyDetailPage() {
           .trim();
 
 
-      if (
-        !fullName
-      ) {
+      if (!fullName) {
 
         setInquiryError(
           "Vui lòng nhập họ và tên."
@@ -449,9 +439,7 @@ export default function PropertyDetailPage() {
       }
 
 
-      if (
-        !phone
-      ) {
+      if (!phone) {
 
         setInquiryError(
           "Vui lòng nhập số điện thoại."
@@ -466,6 +454,7 @@ export default function PropertyDetailPage() {
         setInquirySubmitting(true);
 
         setInquiryError("");
+
         setInquirySuccess("");
 
 
@@ -531,39 +520,39 @@ export default function PropertyDetailPage() {
 
       } finally {
 
-        setInquirySubmitting(
-          false
-        );
+        setInquirySubmitting(false);
       }
     };
 
 
-  // =====================================================
-  // LOADING
-  // =====================================================
-
-  if (
-    loading
-  ) {
+  if (loading) {
 
     return (
 
-      <div className="page-loader-inline">
+      <>
 
-        <div className="spinner" />
+        <style>
+          {DETAIL_PAGE_STYLES}
+        </style>
 
-        <p>
-          Đang tải bất động sản...
-        </p>
 
-      </div>
+        <div className="pd-loading">
+
+          <LoaderCircle
+            size={30}
+            className="pd-spin"
+          />
+
+          <strong>
+            Đang tải bất động sản...
+          </strong>
+
+        </div>
+
+      </>
     );
   }
 
-
-  // =====================================================
-  // ERROR
-  // =====================================================
 
   if (
     error
@@ -573,40 +562,69 @@ export default function PropertyDetailPage() {
 
     return (
 
-      <section className="page-section">
+      <>
 
-        <div className="container">
+        <style>
+          {DETAIL_PAGE_STYLES}
+        </style>
 
-          <div className="alert alert-error">
 
-            {
-              error
-              ||
-              "Không tìm thấy bất động sản"
-            }
+        <section className="pd-error-page">
+
+          <div className="pd-container">
+
+            <div className="pd-error-card">
+
+              <Home
+                size={38}
+              />
+
+              <h1>
+                Không tìm thấy bất động sản
+              </h1>
+
+              <p>
+                {
+                  error
+                  ||
+                  "Bất động sản không tồn tại hoặc không còn được hiển thị."
+                }
+              </p>
+
+              <Link
+                to="/properties"
+              >
+
+                <ChevronLeft
+                  size={16}
+                />
+
+                Quay lại danh sách
+
+              </Link>
+
+            </div>
 
           </div>
 
+        </section>
 
-          <Link
-            to="/properties"
-            className="button button-primary"
-          >
-
-            Quay lại danh sách
-
-          </Link>
-
-        </div>
-
-      </section>
+      </>
     );
   }
 
 
-  // =====================================================
-  // LOCATION
-  // =====================================================
+  const isSale =
+    property.transactionType
+    ===
+    "SALE";
+
+
+  const isRent =
+    property.transactionType
+    ===
+    "RENT";
+
 
   const displayAddress =
     property.address
@@ -618,6 +636,14 @@ export default function PropertyDetailPage() {
     "Đang cập nhật địa chỉ";
 
 
+  const displayPrice =
+    formatTransactionPrice(
+      property.price,
+      property.currency,
+      property.transactionType
+    );
+
+
   const hasCoordinates =
     hasValidCoordinates(
       property.latitude,
@@ -625,9 +651,23 @@ export default function PropertyDetailPage() {
     );
 
 
-  // =====================================================
-  // PAGE
-  // =====================================================
+  const hasStory =
+    Boolean(
+      property.propertyView
+      ||
+      property.description
+    );
+
+
+  const hasLifestyleDetails =
+    Boolean(
+      property.interiorDescription
+      ||
+      property.buildingAmenitiesText
+      ||
+      property.externalAmenitiesText
+    );
+
 
   return (
 
@@ -640,9 +680,7 @@ export default function PropertyDetailPage() {
 
       <div className="pd-page">
 
-        {/* =================================================
-            TOP / GALLERY
-        ================================================= */}
+        {/* GALLERY */}
 
         <section className="pd-top">
 
@@ -692,9 +730,7 @@ export default function PropertyDetailPage() {
         </section>
 
 
-        {/* =================================================
-            PROPERTY HEADING
-        ================================================= */}
+        {/* HEADING */}
 
         <section className="pd-heading-section">
 
@@ -709,7 +745,8 @@ export default function PropertyDetailPage() {
                   <span
                     className={
                       property.transactionType
-                        === "SALE"
+                      ===
+                      "SALE"
                         ? "pd-tag pd-tag-sale"
                         : "pd-tag pd-tag-rent"
                     }
@@ -717,7 +754,8 @@ export default function PropertyDetailPage() {
 
                     {
                       property.transactionType
-                        === "SALE"
+                      ===
+                      "SALE"
                         ? "Đang bán"
                         : "Cho thuê"
                     }
@@ -756,9 +794,7 @@ export default function PropertyDetailPage() {
 
 
                 <h1 className="pd-title">
-
                   {property.title}
-
                 </h1>
 
 
@@ -774,23 +810,53 @@ export default function PropertyDetailPage() {
 
                 </div>
 
+
+                {property.project && (
+
+                  <Link
+                    to={
+                      `/projects/${property.project.slug}`
+                    }
+                    className="pd-project-chip"
+                  >
+
+                    <Building2
+                      size={15}
+                    />
+
+                    <span>
+                      Thuộc dự án
+                    </span>
+
+                    <strong>
+                      {property.project.name}
+                    </strong>
+
+                    <ArrowRight
+                      size={14}
+                    />
+
+                  </Link>
+                )}
+
               </div>
 
-
-              {/* PRICE MOBILE / TOP */}
 
               <div className="pd-heading-price">
 
                 <span>
-                  Giá bất động sản
+                  {
+                    isRent
+                      ? "Giá thuê"
+                      : "Giá bán"
+                  }
                 </span>
 
                 <strong>
 
-                  {formatPrice(
-                    property.price,
-                    property.currency
-                  )}
+                  {
+                    displayPrice
+                  }
 
                 </strong>
 
@@ -815,7 +881,9 @@ export default function PropertyDetailPage() {
                 }
                 label="Diện tích"
                 value={
-                  property.area != null
+                  property.area
+                  !=
+                  null
                     ? `${formatNumber(
                         property.area
                       )} m²`
@@ -841,7 +909,7 @@ export default function PropertyDetailPage() {
                 icon={
                   <Bath />
                 }
-                label="Phòng tắm"
+                label="WC"
                 value={
                   property.bathrooms
                   ??
@@ -852,13 +920,13 @@ export default function PropertyDetailPage() {
 
               <DetailInfo
                 icon={
-                  <Layers3 />
+                  <Compass />
                 }
-                label="Tầng"
+                label="Hướng"
                 value={
-                  property.floor
-                  ??
-                  "—"
+                  translateDirection(
+                    property.direction
+                  )
                 }
               />
 
@@ -869,9 +937,7 @@ export default function PropertyDetailPage() {
         </section>
 
 
-        {/* =================================================
-            BODY
-        ================================================= */}
+        {/* BODY */}
 
         <section className="pd-body">
 
@@ -879,15 +945,96 @@ export default function PropertyDetailPage() {
 
             <div className="pd-layout">
 
-              {/* =============================================
-                  LEFT CONTENT
-              ============================================= */}
-
               <main className="pd-content">
 
-                {/* ===========================================
-                    PROPERTY INFO
-                =========================================== */}
+                {/* PROJECT */}
+
+                {property.project && (
+
+                  <DetailSection
+                    title="Dự án"
+                    subtitle="Bất động sản này đang thuộc dự án bên dưới"
+                  >
+
+                    <Link
+                      to={
+                        `/projects/${property.project.slug}`
+                      }
+                      className="pd-project-card"
+                    >
+
+                      <div className="pd-project-card-icon">
+
+                        <Building2
+                          size={24}
+                        />
+
+                      </div>
+
+
+                      <div className="pd-project-card-content">
+
+                        <span>
+                          DỰ ÁN BẤT ĐỘNG SẢN
+                        </span>
+
+                        <h3>
+                          {property.project.name}
+                        </h3>
+
+
+                        {property.project.projectCode && (
+
+                          <small>
+                            Mã dự án:{" "}
+                            {
+                              property
+                                .project
+                                .projectCode
+                            }
+                          </small>
+                        )}
+
+
+                        {property.project.address && (
+
+                          <p>
+
+                            <MapPin
+                              size={14}
+                            />
+
+                            {
+                              property
+                                .project
+                                .address
+                            }
+
+                          </p>
+                        )}
+
+                      </div>
+
+
+                      <div className="pd-project-card-action">
+
+                        <span>
+                          Xem dự án
+                        </span>
+
+                        <ArrowRight
+                          size={17}
+                        />
+
+                      </div>
+
+                    </Link>
+
+                  </DetailSection>
+                )}
+
+
+                {/* INFO */}
 
                 <DetailSection
                   title="Thông tin bất động sản"
@@ -902,8 +1049,22 @@ export default function PropertyDetailPage() {
                       }
                       label="Loại BĐS"
                       value={
-                        property.propertyType
+                        property
+                          .propertyType
                           ?.name
+                      }
+                    />
+
+
+                    <Spec
+                      icon={
+                        <Layers3 />
+                      }
+                      label="Tầng"
+                      value={
+                        property.floor
+                        ??
+                        "—"
                       }
                     />
 
@@ -980,21 +1141,135 @@ export default function PropertyDetailPage() {
                 </DetailSection>
 
 
-                {/* ===========================================
-                    MAP
-                =========================================== */}
+                {/* SALE DETAILS */}
+
+                {isSale && (
+
+                  <DetailSection
+                    title="Hình thức mua bán"
+                    subtitle="Thông tin sang nhượng và tình trạng hiện tại của bất động sản"
+                  >
+
+                    <div className="pd-deal-grid">
+
+                      <DealInfo
+                        icon={
+                          <ShieldCheck />
+                        }
+                        label="Pháp lý sang nhượng"
+                        value={
+                          translateSaleTransferType(
+                            property.saleTransferType
+                          )
+                        }
+                      />
+
+
+                      <DealInfo
+                        icon={
+                          <CheckCircle2 />
+                        }
+                        label="Tình trạng"
+                        value={
+                          translateOccupancyStatus(
+                            property.occupancyStatus
+                          )
+                        }
+                      />
+
+                    </div>
+
+
+                    {property.transferFeeDescription && (
+
+                      <TextDetailBlock
+                        icon={
+                          <FileText />
+                        }
+                        title="Phí sang nhượng"
+                        text={
+                          property.transferFeeDescription
+                        }
+                      />
+                    )}
+
+                  </DetailSection>
+                )}
+
+
+                {/* RENT DETAILS */}
+
+                {isRent && (
+
+                  <DetailSection
+                    title="Điều kiện thuê"
+                    subtitle="Tiền cọc, chu kỳ thanh toán và các chi phí phát sinh"
+                  >
+
+                    <div className="pd-deal-grid">
+
+                      <DealInfo
+                        icon={
+                          <ShieldCheck />
+                        }
+                        label="Tiền cọc"
+                        value={
+                          property.depositMonths
+                          !=
+                          null
+                            ? `${property.depositMonths} tháng`
+                            : "—"
+                        }
+                      />
+
+
+                      <DealInfo
+                        icon={
+                          <CheckCircle2 />
+                        }
+                        label="Thanh toán"
+                        value={
+                          property.paymentCycleMonths
+                          !=
+                          null
+                            ? `${property.paymentCycleMonths} tháng/lần`
+                            : "—"
+                        }
+                      />
+
+                    </div>
+
+
+                    {property.monthlyCostsText && (
+
+                      <TextDetailBlock
+                        icon={
+                          <FileText />
+                        }
+                        title="Chi phí hàng tháng / Chi phí phát sinh"
+                        text={
+                          property.monthlyCostsText
+                        }
+                      />
+                    )}
+
+                  </DetailSection>
+                )}
+
+
+                {/* LOCATION */}
 
                 <DetailSection
-                  title="Vị trí bất động sản"
-                  subtitle={displayAddress}
+                  title="Vị trí"
+                  subtitle="Địa chỉ và vị trí bất động sản"
                 >
 
-                  <div className="pd-map-location">
+                  <div className="pd-address">
 
-                    <div className="pd-map-pin">
+                    <div className="pd-address-icon">
 
                       <MapPin
-                        size={18}
+                        size={20}
                       />
 
                     </div>
@@ -1017,41 +1292,40 @@ export default function PropertyDetailPage() {
 
                   <div className="pd-map-wrapper">
 
-                    {
-                      hasCoordinates
-                        ? (
+                    {hasCoordinates
+                      ? (
 
-                          <PropertyGoogleMap
-                            address={
-                              displayAddress
-                            }
-                            latitude={
-                              property.latitude
-                            }
-                            longitude={
-                              property.longitude
-                            }
+                        <PropertyGoogleMap
+                          address={
+                            displayAddress
+                          }
+                          latitude={
+                            property.latitude
+                          }
+                          longitude={
+                            property.longitude
+                          }
+                        />
+
+                      )
+                      : (
+
+                        <div className="pd-map-empty">
+
+                          <MapPin
+                            size={28}
                           />
-                        )
-                        : (
 
-                          <div className="pd-map-empty">
+                          <strong>
+                            Vị trí đang được cập nhật
+                          </strong>
 
-                            <MapPin
-                              size={28}
-                            />
+                          <span>
+                            Bản đồ của bất động sản này hiện chưa có tọa độ chính xác.
+                          </span>
 
-                            <strong>
-                              Vị trí đang được cập nhật
-                            </strong>
-
-                            <span>
-                              Bản đồ của bất động sản này
-                              hiện chưa có tọa độ chính xác.
-                            </span>
-
-                          </div>
-                        )
+                        </div>
+                      )
                     }
 
                   </div>
@@ -1059,63 +1333,196 @@ export default function PropertyDetailPage() {
                 </DetailSection>
 
 
-                {/* ===========================================
-                    VIEW + DESCRIPTION
-                =========================================== */}
+                {/* VIEW + DESCRIPTION */}
 
-                {
-                  (
-                    property.propertyView
-                    ||
-                    property.description
-                  )
-                  && (
+                {hasStory && (
 
-                    <div className="pd-text-grid">
+                  <section className="pd-experience">
 
-                      {property.propertyView && (
+                    <div className="pd-experience-heading">
 
-                        <DetailSection
-                          title="View"
-                        >
+                      <div>
 
-                          <p className="pd-description">
+                        <span className="pd-experience-eyebrow">
+                          THÔNG TIN KHÔNG GIAN
+                        </span>
 
+
+                        <h2>
+                          Không gian & mô tả
+                        </h2>
+
+
+                        <p>
+                          Khám phá tầm nhìn và những đặc điểm nổi bật của bất động sản.
+                        </p>
+
+                      </div>
+
+
+                      <div className="pd-experience-heading-icon">
+
+                        <Sparkles
+                          size={21}
+                        />
+
+                      </div>
+
+                    </div>
+
+
+                    {property.propertyView && (
+
+                      <div className="pd-experience-view">
+
+                        <div className="pd-experience-view-icon">
+
+                          <Eye
+                            size={20}
+                          />
+
+                        </div>
+
+
+                        <div className="pd-experience-view-copy">
+
+                          <span>
+                            VIEW
+                          </span>
+
+
+                          <strong>
+                            Tầm nhìn từ bất động sản
+                          </strong>
+
+
+                          <p>
                             {property.propertyView}
-
                           </p>
 
-                        </DetailSection>
+                        </div>
+
+
+                        <span className="pd-experience-view-mark">
+                          VIEW
+                        </span>
+
+                      </div>
+                    )}
+
+
+                    {property.description && (
+
+                      <div className="pd-experience-description">
+
+                        <div className="pd-experience-description-head">
+
+                          <div className="pd-experience-description-icon">
+
+                            <FileText
+                              size={19}
+                            />
+
+                          </div>
+
+
+                          <div>
+
+                            <span>
+                              MÔ TẢ CHI TIẾT
+                            </span>
+
+                            <h3>
+                              Thông tin bất động sản
+                            </h3>
+
+                          </div>
+
+                        </div>
+
+
+                        <div className="pd-experience-description-body">
+
+                          <p>
+                            {property.description}
+                          </p>
+
+                        </div>
+
+                      </div>
+                    )}
+
+                  </section>
+                )}
+
+
+                {/* INTERIOR + TEXT AMENITIES */}
+
+                {hasLifestyleDetails && (
+
+                  <DetailSection
+                    title="Nội thất & tiện ích"
+                    subtitle="Thông tin chi tiết do Agent cập nhật cho bất động sản"
+                  >
+
+                    <div className="pd-text-detail-list">
+
+                      {property.interiorDescription && (
+
+                        <TextDetailBlock
+                          icon={
+                            <Sofa />
+                          }
+                          title="Danh mục nội thất"
+                          text={
+                            property.interiorDescription
+                          }
+                        />
                       )}
 
 
-                      {property.description && (
+                      {property.buildingAmenitiesText && (
 
-                        <DetailSection
-                          title="Mô tả"
-                        >
+                        <TextDetailBlock
+                          icon={
+                            <Building2 />
+                          }
+                          title="Tiện ích trong tòa nhà"
+                          text={
+                            property.buildingAmenitiesText
+                          }
+                        />
+                      )}
 
-                          <p className="pd-description">
 
-                            {property.description}
+                      {property.externalAmenitiesText && (
 
-                          </p>
-
-                        </DetailSection>
+                        <TextDetailBlock
+                          icon={
+                            <MapPin />
+                          }
+                          title="Tiện ích ngoại khu"
+                          text={
+                            property.externalAmenitiesText
+                          }
+                        />
                       )}
 
                     </div>
-                  )
-                }
+
+                  </DetailSection>
+                )}
 
 
-                {/* ===========================================
-                    AMENITIES
-                =========================================== */}
+                {/* AMENITIES */}
 
-                {
+                {Array.isArray(
                   property.amenities
-                    ?.length > 0
+                )
+                  &&
+                  property.amenities.length
+                  >
+                  0
                   && (
 
                     <DetailSection
@@ -1158,9 +1565,7 @@ export default function PropertyDetailPage() {
                 }
 
 
-                {/* ===========================================
-                    INQUIRY
-                =========================================== */}
+                {/* INQUIRY */}
 
                 <section
                   id="inquiry"
@@ -1184,16 +1589,12 @@ export default function PropertyDetailPage() {
                         LIÊN HỆ TƯ VẤN
                       </span>
 
-
                       <h2>
                         Bạn quan tâm bất động sản này?
                       </h2>
 
-
                       <p>
-                        Để lại thông tin. Đội ngũ GDBDS
-                        sẽ tiếp nhận và liên hệ lại với
-                        bạn trong thời gian sớm nhất.
+                        Để lại thông tin. Đội ngũ GDBDS sẽ tiếp nhận và liên hệ lại với bạn trong thời gian sớm nhất.
                       </p>
 
                     </div>
@@ -1204,9 +1605,7 @@ export default function PropertyDetailPage() {
                   {inquiryError && (
 
                     <div className="pd-inquiry-error">
-
                       {inquiryError}
-
                     </div>
                   )}
 
@@ -1366,8 +1765,7 @@ export default function PropertyDetailPage() {
                           handleInquiryChange
                         }
                         maxLength={2000}
-                        rows={5}
-                        placeholder="Ví dụ: Tôi muốn được tư vấn thêm về giá, pháp lý và thời gian có thể xem bất động sản."
+                        placeholder="Tôi muốn được tư vấn thêm về bất động sản này..."
                       />
 
                     </InquiryField>
@@ -1376,8 +1774,7 @@ export default function PropertyDetailPage() {
                     <div className="pd-inquiry-submit-row">
 
                       <span>
-                        Thông tin của bạn được dùng để
-                        Agent liên hệ tư vấn về bất động sản này.
+                        Thông tin của bạn được dùng để liên hệ tư vấn về bất động sản này.
                       </span>
 
 
@@ -1389,27 +1786,28 @@ export default function PropertyDetailPage() {
                         }
                       >
 
+                        {inquirySubmitting
+                          ? (
+
+                            <LoaderCircle
+                              size={17}
+                              className="pd-spin"
+                            />
+
+                          )
+                          : (
+
+                            <Send
+                              size={17}
+                            />
+                          )
+                        }
+
+
                         {
                           inquirySubmitting
-                            ? (
-                              <>
-                                <LoaderCircle
-                                  size={18}
-                                  className="pd-spin"
-                                />
-
-                                Đang gửi...
-                              </>
-                            )
-                            : (
-                              <>
-                                <Send
-                                  size={18}
-                                />
-
-                                Gửi yêu cầu tư vấn
-                              </>
-                            )
+                            ? "Đang gửi..."
+                            : "Gửi yêu cầu tư vấn"
                         }
 
                       </button>
@@ -1423,25 +1821,26 @@ export default function PropertyDetailPage() {
               </main>
 
 
-              {/* =============================================
-                  SIDEBAR
-              ============================================= */}
+              {/* SIDEBAR */}
 
               <aside className="pd-sidebar">
 
                 <div className="pd-price-card">
 
                   <span className="pd-price-label">
-                    Giá bất động sản
+                    {
+                      isRent
+                        ? "GIÁ THUÊ"
+                        : "GIÁ BÁN"
+                    }
                   </span>
 
 
                   <div className="pd-price">
 
-                    {formatPrice(
-                      property.price,
-                      property.currency
-                    )}
+                    {
+                      displayPrice
+                    }
 
                   </div>
 
@@ -1449,9 +1848,7 @@ export default function PropertyDetailPage() {
                   {property.priceNegotiable && (
 
                     <span className="pd-negotiable">
-
                       Có thương lượng
-
                     </span>
                   )}
 
@@ -1466,7 +1863,11 @@ export default function PropertyDetailPage() {
                     </span>
 
                     <strong>
-                      {property.code}
+                      {
+                        property.code
+                        ||
+                        "—"
+                      }
                     </strong>
 
                   </div>
@@ -1480,9 +1881,21 @@ export default function PropertyDetailPage() {
                         Dự án
                       </span>
 
-                      <strong>
+
+                      <Link
+                        to={
+                          `/projects/${property.project.slug}`
+                        }
+                        className="pd-project-sidebar-link"
+                      >
+
                         {property.project.name}
-                      </strong>
+
+                        <ArrowRight
+                          size={13}
+                        />
+
+                      </Link>
 
                     </div>
                   )}
@@ -1491,8 +1904,47 @@ export default function PropertyDetailPage() {
                   <div className="pd-meta">
 
                     <span>
+                      Loại BĐS
+                    </span>
+
+                    <strong>
+                      {
+                        property
+                          .propertyType
+                          ?.name
+                        ||
+                        "—"
+                      }
+                    </strong>
+
+                  </div>
+
+
+                  <div className="pd-meta">
+
+                    <span>
+                      Giao dịch
+                    </span>
+
+                    <strong>
+                      {
+                        property.transactionType
+                        ===
+                        "SALE"
+                          ? "Bán"
+                          : "Cho thuê"
+                      }
+                    </strong>
+
+                  </div>
+
+
+                  <div className="pd-meta">
+
+                    <span>
                       Trạng thái
                     </span>
+
 
                     <strong className="pd-status">
 
@@ -1500,9 +1952,11 @@ export default function PropertyDetailPage() {
                         size={14}
                       />
 
-                      {translateStatus(
-                        property.status
-                      )}
+                      {
+                        translateStatus(
+                          property.status
+                        )
+                      }
 
                     </strong>
 
@@ -1515,10 +1969,10 @@ export default function PropertyDetailPage() {
                   >
 
                     <MessageSquareText
-                      size={18}
+                      size={17}
                     />
 
-                    Yêu cầu tư vấn
+                    Liên hệ tư vấn
 
                   </a>
 
@@ -1526,12 +1980,11 @@ export default function PropertyDetailPage() {
                   <div className="pd-sidebar-note">
 
                     <ShieldCheck
-                      size={16}
+                      size={15}
                     />
 
                     <span>
-                      Thông tin được cung cấp từ
-                      hệ thống GDBDS.
+                      Thông tin được cung cấp từ hệ thống GDBDS.
                     </span>
 
                   </div>
@@ -1547,44 +2000,45 @@ export default function PropertyDetailPage() {
         </section>
 
 
-        {/* =================================================
-            SIMILAR
-        ================================================= */}
+        {/* SIMILAR */}
 
-        {similar.length > 0 && (
+        {similar.length
+          >
+          0
+          && (
 
-          <section className="pd-similar">
+            <section className="pd-similar">
 
-            <div className="pd-container">
+              <div className="pd-container">
 
-              <div className="pd-similar-heading">
+                <div className="pd-similar-heading">
 
-                <span>
-                  CÓ THỂ BẠN QUAN TÂM
-                </span>
+                  <span>
+                    GỢI Ý THÊM
+                  </span>
 
-                <h2>
-                  Bất động sản tương tự
-                </h2>
+                  <h2>
+                    Bất động sản tương tự
+                  </h2>
 
-                <p>
-                  Một số bất động sản khác có thể phù hợp
-                  với nhu cầu của bạn.
-                </p>
+                  <p>
+                    Một số lựa chọn khác có thể phù hợp với nhu cầu của bạn.
+                  </p>
+
+                </div>
+
+
+                <PropertyGrid
+                  properties={
+                    similar
+                  }
+                />
 
               </div>
 
-
-              <PropertyGrid
-                properties={
-                  similar
-                }
-              />
-
-            </div>
-
-          </section>
-        )}
+            </section>
+          )
+        }
 
       </div>
 
@@ -1594,7 +2048,7 @@ export default function PropertyDetailPage() {
 
 
 /* =====================================================
-   DETAIL SECTION
+   SMALL COMPONENTS
 ===================================================== */
 
 function DetailSection({
@@ -1631,10 +2085,6 @@ function DetailSection({
 }
 
 
-/* =====================================================
-   DETAIL INFO
-===================================================== */
-
 function DetailInfo({
   icon,
   label,
@@ -1646,9 +2096,7 @@ function DetailInfo({
     <div className="pd-stat">
 
       <div className="pd-stat-icon">
-
         {icon}
-
       </div>
 
 
@@ -1669,10 +2117,6 @@ function DetailInfo({
 }
 
 
-/* =====================================================
-   SPEC
-===================================================== */
-
 function Spec({
   icon,
   label,
@@ -1684,9 +2128,7 @@ function Spec({
     <div className="pd-spec">
 
       <div className="pd-spec-icon">
-
         {icon}
-
       </div>
 
 
@@ -1697,13 +2139,11 @@ function Spec({
         </span>
 
         <strong>
-
           {
             value
             ||
             "—"
           }
-
         </strong>
 
       </div>
@@ -1713,9 +2153,75 @@ function Spec({
 }
 
 
-/* =====================================================
-   INQUIRY FIELD
-===================================================== */
+function DealInfo({
+  icon,
+  label,
+  value,
+}) {
+
+  return (
+
+    <div className="pd-deal-card">
+
+      <div className="pd-deal-card-icon">
+        {icon}
+      </div>
+
+
+      <div className="pd-deal-card-content">
+
+        <span>
+          {label}
+        </span>
+
+
+        <strong>
+          {
+            value
+            ||
+            "—"
+          }
+        </strong>
+
+      </div>
+
+    </div>
+  );
+}
+
+
+function TextDetailBlock({
+  icon,
+  title,
+  text,
+}) {
+
+  return (
+
+    <div className="pd-text-detail">
+
+      <div className="pd-text-detail-heading">
+
+        <div className="pd-text-detail-icon">
+          {icon}
+        </div>
+
+
+        <h3>
+          {title}
+        </h3>
+
+      </div>
+
+
+      <p>
+        {text}
+      </p>
+
+    </div>
+  );
+}
+
 
 function InquiryField({
   label,
@@ -1745,10 +2251,7 @@ function InquiryField({
 
 
         {required && (
-
-          <b>
-            *
-          </b>
+          <b>*</b>
         )}
 
       </span>
@@ -1762,8 +2265,69 @@ function InquiryField({
 
 
 /* =====================================================
-   PRICE
+   HELPERS
 ===================================================== */
+
+function formatTransactionPrice(
+  value,
+  currency = "VND",
+  transactionType
+) {
+
+  if (
+    transactionType
+    ===
+    "RENT"
+  ) {
+
+    if (
+      value
+      ==
+      null
+    ) {
+
+      return "Liên hệ";
+    }
+
+
+    const price =
+      Number(value);
+
+
+    if (
+      !Number.isFinite(
+        price
+      )
+    ) {
+
+      return "Liên hệ";
+    }
+
+
+    const formatted =
+      new Intl.NumberFormat(
+        "vi-VN"
+      ).format(
+        price
+      );
+
+
+    return (
+      currency
+      ===
+      "VND"
+        ? `${formatted} đ / tháng`
+        : `${formatted} ${currency} / tháng`
+    );
+  }
+
+
+  return formatPrice(
+    value,
+    currency
+  );
+}
+
 
 function formatPrice(
   value,
@@ -1771,7 +2335,9 @@ function formatPrice(
 ) {
 
   if (
-    value == null
+    value
+    ==
+    null
   ) {
 
     return "Liên hệ";
@@ -1779,9 +2345,7 @@ function formatPrice(
 
 
   const price =
-    Number(
-      value
-    );
+    Number(value);
 
 
   if (
@@ -1795,24 +2359,26 @@ function formatPrice(
 
 
   if (
-    currency === "VND"
+    currency
+    ===
+    "VND"
     &&
-    price >= 1_000_000_000
+    price
+    >=
+    1_000_000_000
   ) {
 
     return (
       new Intl.NumberFormat(
         "vi-VN",
         {
-          maximumFractionDigits:
-            2,
+          maximumFractionDigits: 2,
         }
+      ).format(
+        price
+        /
+        1_000_000_000
       )
-        .format(
-          price
-          /
-          1_000_000_000
-        )
       +
       " tỷ"
     );
@@ -1820,24 +2386,26 @@ function formatPrice(
 
 
   if (
-    currency === "VND"
+    currency
+    ===
+    "VND"
     &&
-    price >= 1_000_000
+    price
+    >=
+    1_000_000
   ) {
 
     return (
       new Intl.NumberFormat(
         "vi-VN",
         {
-          maximumFractionDigits:
-            2,
+          maximumFractionDigits: 2,
         }
+      ).format(
+        price
+        /
+        1_000_000
       )
-        .format(
-          price
-          /
-          1_000_000
-        )
       +
       " triệu"
     );
@@ -1847,10 +2415,9 @@ function formatPrice(
   return (
     new Intl.NumberFormat(
       "vi-VN"
+    ).format(
+      price
     )
-      .format(
-        price
-      )
     +
     " "
     +
@@ -1859,18 +2426,18 @@ function formatPrice(
 }
 
 
-/* =====================================================
-   NUMBER
-===================================================== */
-
 function formatNumber(
   value
 ) {
 
   if (
-    value == null
+    value
+    ==
+    null
     ||
-    value === ""
+    value
+    ===
+    ""
   ) {
 
     return "—";
@@ -1878,9 +2445,7 @@ function formatNumber(
 
 
   const number =
-    Number(
-      value
-    );
+    Number(value);
 
 
   if (
@@ -1896,19 +2461,13 @@ function formatNumber(
   return new Intl.NumberFormat(
     "vi-VN",
     {
-      maximumFractionDigits:
-        2,
+      maximumFractionDigits: 2,
     }
-  )
-    .format(
-      number
-    );
+  ).format(
+    number
+  );
 }
 
-
-/* =====================================================
-   API ERROR
-===================================================== */
 
 function getApiErrorMessage(
   error
@@ -1920,7 +2479,8 @@ function getApiErrorMessage(
 
   if (
     typeof data
-    === "string"
+    ===
+    "string"
     &&
     data.trim()
   ) {
@@ -1929,11 +2489,13 @@ function getApiErrorMessage(
   }
 
 
-  if (
-    data?.message
-  ) {
-
+  if (data?.message) {
     return data.message;
+  }
+
+
+  if (data?.error) {
+    return data.error;
   }
 
 
@@ -1942,7 +2504,9 @@ function getApiErrorMessage(
       data?.errors
     )
     &&
-    data.errors.length > 0
+    data.errors.length
+    >
+    0
   ) {
 
     const firstError =
@@ -1951,7 +2515,8 @@ function getApiErrorMessage(
 
     if (
       typeof firstError
-      === "string"
+      ===
+      "string"
     ) {
 
       return firstError;
@@ -1979,23 +2544,27 @@ function getApiErrorMessage(
 }
 
 
-/* =====================================================
-   COORDINATES
-===================================================== */
-
 function hasValidCoordinates(
   latitude,
   longitude
 ) {
 
   if (
-    latitude == null
+    latitude
+    ==
+    null
     ||
-    longitude == null
+    longitude
+    ==
+    null
     ||
-    latitude === ""
+    latitude
+    ===
+    ""
     ||
-    longitude === ""
+    longitude
+    ===
+    ""
   ) {
 
     return false;
@@ -2003,15 +2572,11 @@ function hasValidCoordinates(
 
 
   const lat =
-    Number(
-      latitude
-    );
+    Number(latitude);
 
 
   const lng =
-    Number(
-      longitude
-    );
+    Number(longitude);
 
 
   return (
@@ -2030,39 +2595,19 @@ function hasValidCoordinates(
 }
 
 
-/* =====================================================
-   TRANSLATIONS
-===================================================== */
-
 function translateDirection(
   value
 ) {
 
   const map = {
-
-    NORTH:
-      "Bắc",
-
-    SOUTH:
-      "Nam",
-
-    EAST:
-      "Đông",
-
-    WEST:
-      "Tây",
-
-    NORTHEAST:
-      "Đông Bắc",
-
-    NORTHWEST:
-      "Tây Bắc",
-
-    SOUTHEAST:
-      "Đông Nam",
-
-    SOUTHWEST:
-      "Tây Nam",
+    NORTH: "Bắc",
+    SOUTH: "Nam",
+    EAST: "Đông",
+    WEST: "Tây",
+    NORTHEAST: "Đông Bắc",
+    NORTHWEST: "Tây Bắc",
+    SOUTHEAST: "Đông Nam",
+    SOUTHWEST: "Tây Nam",
   };
 
 
@@ -2079,15 +2624,9 @@ function translateFurniture(
 ) {
 
   const map = {
-
-    NONE:
-      "Không nội thất",
-
-    BASIC:
-      "Nội thất cơ bản",
-
-    FULL:
-      "Full nội thất",
+    NONE: "Không nội thất",
+    BASIC: "Nội thất cơ bản",
+    FULL: "Full nội thất",
   };
 
 
@@ -2104,18 +2643,48 @@ function translateLegal(
 ) {
 
   const map = {
+    PINK_BOOK: "Sổ hồng",
+    SALE_CONTRACT: "Hợp đồng mua bán",
+    WAITING_BOOK: "Đang chờ sổ",
+    OTHER: "Khác",
+  };
 
-    PINK_BOOK:
-      "Sổ hồng",
 
-    SALE_CONTRACT:
-      "Hợp đồng mua bán",
+  return (
+    map[value]
+    ||
+    "—"
+  );
+}
 
-    WAITING_BOOK:
-      "Đang chờ sổ",
 
-    OTHER:
-      "Khác",
+function translateSaleTransferType(
+  value
+) {
+
+  const map = {
+    BOOK_TRANSFER: "Sang sổ",
+    SALE_CONTRACT_TRANSFER: "Sang HĐMB",
+  };
+
+
+  return (
+    map[value]
+    ||
+    "—"
+  );
+}
+
+
+function translateOccupancyStatus(
+  value
+) {
+
+  const map = {
+    VACANT: "Đang để trống",
+    LONG_TERM_CONTRACT: "HĐ dài hạn",
+    BUSINESS: "Kinh doanh",
+    OCCUPIED: "Đang ở",
   };
 
 
@@ -2132,21 +2701,11 @@ function translateStatus(
 ) {
 
   const map = {
-
-    AVAILABLE:
-      "Đang có sẵn",
-
-    RESERVED:
-      "Đã giữ chỗ",
-
-    SOLD:
-      "Đã bán",
-
-    RENTED:
-      "Đã cho thuê",
-
-    HIDDEN:
-      "Đã ẩn",
+    AVAILABLE: "Đang có sẵn",
+    RESERVED: "Đã giữ chỗ",
+    SOLD: "Đã bán",
+    RENTED: "Đã cho thuê",
+    HIDDEN: "Đã ẩn",
   };
 
 
@@ -2161,41 +2720,44 @@ function translateStatus(
 
 
 /* =====================================================
-   PAGE STYLE
+   STYLES
 ===================================================== */
 
 const DETAIL_PAGE_STYLES = `
 
-/* =====================================================
-   BASE
-===================================================== */
-
 .pd-page {
-  --pd-blue: #2563eb;
-  --pd-blue-dark: #1d4ed8;
-  --pd-blue-soft: #eff6ff;
-  --pd-navy: #0f172a;
-  --pd-text: #334155;
-  --pd-muted: #64748b;
-  --pd-light: #94a3b8;
-  --pd-border: #e2e8f0;
-  --pd-bg: #f6f8fc;
+  --pd-red: #d71920;
+  --pd-red-dark: #ae1016;
+  --pd-red-soft: #fff1f2;
+  --pd-red-softer: #fff8f8;
+
+  --pd-dark: #272727;
+  --pd-text: #565656;
+  --pd-muted: #898989;
+  --pd-border: #e9e9e9;
 
   min-height: 100vh;
 
   background:
-    var(--pd-bg);
+    linear-gradient(
+      180deg,
+      #ffffff 0,
+      #fafafa 360px,
+      #fafafa 100%
+    );
 
   color:
-    var(--pd-navy);
+    var(--pd-text);
 }
 
 
 .pd-container {
   width:
     min(
-      1240px,
-      calc(100% - 40px)
+      1180px,
+      calc(
+        100% - 40px
+      )
     );
 
   margin:
@@ -2203,17 +2765,126 @@ const DETAIL_PAGE_STYLES = `
 }
 
 
-/* =====================================================
-   TOP
-===================================================== */
+/* LOADING */
 
-.pd-top {
-  padding:
-    26px 0 0;
+.pd-loading {
+  min-height:
+    calc(
+      100vh - 140px
+    );
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  color:
+    var(--pd-red);
 }
 
 
-.pd-back {
+.pd-loading strong {
+  color:
+    #707070;
+
+  font-size:
+    11px;
+}
+
+
+/* ERROR */
+
+.pd-error-page {
+  min-height:
+    calc(
+      100vh - 120px
+    );
+
+  display: flex;
+  align-items: center;
+
+  padding:
+    50px 0;
+
+  background:
+    #fafafa;
+}
+
+
+.pd-error-card {
+  min-height:
+    320px;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  padding:
+    35px;
+
+  border:
+    1px solid
+    #ecdada;
+
+  border-radius:
+    18px;
+
+  background:
+    #ffffff;
+
+  color:
+    #888888;
+
+  text-align:
+    center;
+
+  box-shadow:
+    0 14px 38px
+    rgba(
+      60,
+      20,
+      20,
+      .06
+    );
+}
+
+
+.pd-error-card > svg {
+  color:
+    var(--pd-red);
+}
+
+
+.pd-error-card h1 {
+  margin:
+    12px 0 5px;
+
+  color:
+    #333333;
+
+  font-size:
+    20px;
+}
+
+
+.pd-error-card p {
+  margin:
+    0;
+
+  font-size:
+    10px;
+}
+
+
+.pd-error-card a {
+  min-height:
+    40px;
+
   display:
     inline-flex;
 
@@ -2221,19 +2892,66 @@ const DETAIL_PAGE_STYLES = `
     center;
 
   gap:
-    6px;
+    5px;
 
-  margin-bottom:
-    18px;
+  margin-top:
+    16px;
+
+  padding:
+    0 14px;
+
+  border-radius:
+    9px;
+
+  background:
+    var(--pd-red);
 
   color:
-    #64748b;
+    #ffffff;
 
   font-size:
-    13px;
+    9px;
 
   font-weight:
-    700;
+    800;
+
+  text-decoration:
+    none;
+}
+
+
+/* GALLERY */
+
+.pd-top {
+  padding:
+    23px 0 0;
+}
+
+
+.pd-back {
+  width:
+    fit-content;
+
+  display:
+    inline-flex;
+
+  align-items:
+    center;
+
+  gap:
+    5px;
+
+  margin-bottom:
+    13px;
+
+  color:
+    #696969;
+
+  font-size:
+    9px;
+
+  font-weight:
+    750;
 
   text-decoration:
     none;
@@ -2246,16 +2964,12 @@ const DETAIL_PAGE_STYLES = `
 
 .pd-back:hover {
   color:
-    var(--pd-blue);
+    var(--pd-red);
 
   transform:
     translateX(-2px);
 }
 
-
-/* =====================================================
-   GALLERY
-===================================================== */
 
 .pd-gallery {
   position:
@@ -2266,28 +2980,75 @@ const DETAIL_PAGE_STYLES = `
 
   border:
     1px solid
-    var(--pd-border);
+    #ededed;
 
   border-radius:
-    22px;
+    20px;
 
   background:
-    #ffffff;
+    #f6f6f6;
 
   box-shadow:
-    0 14px 45px
+    0 16px 42px
     rgba(
-      15,
-      23,
-      42,
+      35,
+      20,
+      20,
       .08
     );
 }
 
 
-.pd-gallery .detail-image {
-  border-radius:
-    0;
+.pd-gallery button:focus,
+.pd-gallery button:focus-visible {
+  outline:
+    none !important;
+}
+
+
+.pd-gallery button.active,
+.pd-gallery button[aria-selected="true"],
+.pd-gallery button[aria-current="true"],
+.pd-gallery [class*="thumbnail"].active,
+.pd-gallery [class*="thumb"].active {
+  border-color:
+    var(--pd-red) !important;
+
+  box-shadow:
+    0 0 0 2px
+    rgba(
+      215,
+      25,
+      32,
+      .13
+    ) !important;
+}
+
+
+.pd-gallery button.active span,
+.pd-gallery button[aria-selected="true"] span,
+.pd-gallery button[aria-current="true"] span,
+.pd-gallery [class*="thumbnail"].active span,
+.pd-gallery [class*="thumb"].active span {
+  background:
+    var(--pd-red) !important;
+
+  border-color:
+    var(--pd-red) !important;
+
+  color:
+    #ffffff !important;
+}
+
+
+.pd-gallery button:hover {
+  border-color:
+    rgba(
+      215,
+      25,
+      32,
+      .55
+    ) !important;
 }
 
 
@@ -2295,24 +3056,22 @@ const DETAIL_PAGE_STYLES = `
   position:
     absolute;
 
-  top:
-    18px;
+  z-index:
+    20;
 
   right:
-    18px;
+    17px;
 
-  z-index:
-    15;
+  top:
+    17px;
 }
 
 
-/* =====================================================
-   HEADING
-===================================================== */
+/* HEADING */
 
 .pd-heading-section {
   padding:
-    29px 0 0;
+    26px 0 0;
 }
 
 
@@ -2321,11 +3080,14 @@ const DETAIL_PAGE_STYLES = `
     grid;
 
   grid-template-columns:
-    minmax(0, 1fr)
+    minmax(
+      0,
+      1fr
+    )
     auto;
 
   align-items:
-    end;
+    flex-start;
 
   gap:
     30px;
@@ -2336,21 +3098,18 @@ const DETAIL_PAGE_STYLES = `
   display:
     flex;
 
-  align-items:
-    center;
-
   flex-wrap:
     wrap;
 
   gap:
-    8px;
-
-  margin-bottom:
-    13px;
+    7px;
 }
 
 
 .pd-tag {
+  min-height:
+    27px;
+
   display:
     inline-flex;
 
@@ -2358,58 +3117,49 @@ const DETAIL_PAGE_STYLES = `
     center;
 
   gap:
-    6px;
-
-  min-height:
-    29px;
+    5px;
 
   padding:
-    0 11px;
+    0 9px;
+
+  border:
+    1px solid
+    transparent;
 
   border-radius:
     999px;
 
   font-size:
-    10.5px;
+    8px;
 
   font-weight:
     800;
 }
 
 
-.pd-tag-sale {
-  background:
-    #dcfce7;
-
-  color:
-    #15803d;
-}
-
-
-.pd-tag-rent {
-  background:
-    #dbeafe;
-
-  color:
-    #1d4ed8;
-}
-
-
+.pd-tag-sale,
+.pd-tag-rent,
 .pd-tag-verified {
+  border-color:
+    #efc7c9;
+
   background:
-    #eff6ff;
+    var(--pd-red-soft);
 
   color:
-    #2563eb;
+    var(--pd-red);
 }
 
 
 .pd-tag-featured {
+  border-color:
+    var(--pd-red);
+
   background:
-    #fff7ed;
+    var(--pd-red);
 
   color:
-    #c2410c;
+    #ffffff;
 }
 
 
@@ -2418,23 +3168,23 @@ const DETAIL_PAGE_STYLES = `
     850px;
 
   margin:
-    0;
+    12px 0 10px;
 
   color:
-    var(--pd-navy);
+    #252525;
 
   font-size:
     clamp(
-      31px,
-      4vw,
-      46px
+      27px,
+      3vw,
+      39px
     );
 
   line-height:
-    1.13;
+    1.18;
 
   letter-spacing:
-    -.038em;
+    -.03em;
 }
 
 
@@ -2448,17 +3198,14 @@ const DETAIL_PAGE_STYLES = `
   gap:
     7px;
 
-  margin-top:
-    13px;
-
   color:
-    var(--pd-muted);
+    #747474;
 
   font-size:
-    13px;
+    11px;
 
   line-height:
-    1.6;
+    1.55;
 }
 
 
@@ -2466,99 +3213,147 @@ const DETAIL_PAGE_STYLES = `
   flex-shrink:
     0;
 
-  margin-top:
-    1px;
-
   color:
-    var(--pd-blue);
+    var(--pd-red);
 }
 
 
-.pd-heading-price {
-  min-width:
-    210px;
+.pd-project-chip {
+  width:
+    fit-content;
+
+  max-width:
+    100%;
+
+  display:
+    inline-flex;
+
+  align-items:
+    center;
+
+  gap:
+    7px;
+
+  margin-top:
+    13px;
 
   padding:
-    17px 19px;
+    8px 10px;
 
   border:
     1px solid
-    #dbeafe;
+    #efd0d2;
+
+  border-radius:
+    999px;
+
+  background:
+    var(--pd-red-softer);
+
+  color:
+    #6d5a5b;
+
+  font-size:
+    9px;
+
+  font-weight:
+    700;
+
+  text-decoration:
+    none;
+}
+
+
+.pd-project-chip > svg,
+.pd-project-chip > strong {
+  color:
+    var(--pd-red);
+}
+
+
+/* PRICE */
+
+.pd-heading-price {
+  min-width:
+    230px;
+
+  padding:
+    19px 20px;
+
+  border:
+    1px solid
+    #ecdada;
 
   border-radius:
     16px;
 
   background:
     linear-gradient(
-      135deg,
+      180deg,
       #ffffff,
-      #eff6ff
+      #fff8f8
     );
 
-  text-align:
-    right;
+  box-shadow:
+    0 10px 28px
+    rgba(
+      65,
+      20,
+      22,
+      .06
+    );
 }
 
 
-.pd-heading-price span,
-.pd-heading-price strong,
-.pd-heading-price small {
+.pd-heading-price > span {
   display:
     block;
-}
-
-
-.pd-heading-price span {
-  margin-bottom:
-    4px;
 
   color:
-    var(--pd-muted);
+    #929292;
 
   font-size:
-    10px;
+    8px;
 
   font-weight:
-    700;
-
-  text-transform:
-    uppercase;
-
-  letter-spacing:
-    .08em;
+    750;
 }
 
 
 .pd-heading-price strong {
+  display:
+    block;
+
+  margin-top:
+    6px;
+
   color:
-    var(--pd-blue);
+    var(--pd-red);
 
   font-size:
-    24px;
+    25px;
 
-  letter-spacing:
-    -.03em;
+  font-weight:
+    900;
 }
 
 
 .pd-heading-price small {
+  display:
+    block;
+
   margin-top:
     5px;
 
   color:
-    #15803d;
+    #777777;
 
   font-size:
-    10px;
-
-  font-weight:
-    700;
+    9px;
 }
 
 
-/* =====================================================
-   MAIN STATS
-===================================================== */
+/* STATS */
 
 .pd-main-stats {
   display:
@@ -2567,11 +3362,14 @@ const DETAIL_PAGE_STYLES = `
   grid-template-columns:
     repeat(
       4,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
   margin-top:
-    25px;
+    24px;
 
   overflow:
     hidden;
@@ -2581,23 +3379,17 @@ const DETAIL_PAGE_STYLES = `
     var(--pd-border);
 
   border-radius:
-    18px;
+    17px;
 
   background:
     #ffffff;
-
-  box-shadow:
-    0 9px 28px
-    rgba(
-      15,
-      23,
-      42,
-      .045
-    );
 }
 
 
 .pd-stat {
+  min-width:
+    0;
+
   display:
     flex;
 
@@ -2607,34 +3399,22 @@ const DETAIL_PAGE_STYLES = `
   gap:
     11px;
 
-  min-width:
-    0;
-
   padding:
-    19px 18px;
+    18px;
 
   border-right:
     1px solid
-    #edf2f7;
+    #eeeeee;
 }
 
 
 .pd-stat:last-child {
   border-right:
-    none;
+    0;
 }
 
 
 .pd-stat-icon {
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
   width:
     40px;
 
@@ -2644,67 +3424,55 @@ const DETAIL_PAGE_STYLES = `
   flex-shrink:
     0;
 
+  display:
+    grid;
+
+  place-items:
+    center;
+
   border-radius:
-    11px;
+    10px;
 
   background:
-    var(--pd-blue-soft);
+    var(--pd-red-soft);
 
   color:
-    var(--pd-blue);
-}
-
-
-.pd-stat-icon svg {
-  width:
-    18px;
-
-  height:
-    18px;
-}
-
-
-.pd-stat span,
-.pd-stat strong {
-  display:
-    block;
+    var(--pd-red);
 }
 
 
 .pd-stat span {
+  display:
+    block;
+
   color:
-    var(--pd-light);
+    #929292;
 
   font-size:
-    10px;
-
-  font-weight:
-    600;
+    8px;
 }
 
 
 .pd-stat strong {
+  display:
+    block;
+
   margin-top:
     3px;
 
   color:
-    var(--pd-navy);
+    #3e3e3e;
 
   font-size:
-    14px;
-
-  font-weight:
-    800;
+    11px;
 }
 
 
-/* =====================================================
-   BODY
-===================================================== */
+/* BODY */
 
 .pd-body {
   padding:
-    28px 0 70px;
+    23px 0 58px;
 }
 
 
@@ -2713,11 +3481,14 @@ const DETAIL_PAGE_STYLES = `
     grid;
 
   grid-template-columns:
-    minmax(0, 1fr)
-    315px;
+    minmax(
+      0,
+      1fr
+    )
+    300px;
 
   gap:
-    26px;
+    22px;
 
   align-items:
     start;
@@ -2727,113 +3498,238 @@ const DETAIL_PAGE_STYLES = `
 .pd-content {
   min-width:
     0;
+
+  display:
+    flex;
+
+  flex-direction:
+    column;
+
+  gap:
+    17px;
 }
 
 
-/* =====================================================
-   SECTION
-===================================================== */
+/* SECTIONS */
 
 .pd-section {
-  margin-bottom:
-    18px;
-
   padding:
-    27px;
+    23px;
+
+  overflow:
+    hidden;
 
   border:
     1px solid
     var(--pd-border);
 
   border-radius:
-    18px;
+    17px;
 
   background:
     #ffffff;
 
   box-shadow:
-    0 7px 25px
+    0 7px 24px
     rgba(
-      15,
-      23,
-      42,
-      .04
+      35,
+      25,
+      25,
+      .035
     );
 }
 
 
 .pd-section-heading {
   margin-bottom:
-    22px;
+    17px;
 }
 
 
 .pd-section-heading h2 {
-  position:
-    relative;
-
   margin:
     0;
 
-  padding-left:
-    13px;
-
   color:
-    var(--pd-navy);
+    #303030;
 
   font-size:
-    18px;
-
-  letter-spacing:
-    -.018em;
-}
-
-
-.pd-section-heading h2::before {
-  content:
-    "";
-
-  position:
-    absolute;
-
-  left:
-    0;
-
-  top:
-    2px;
-
-  width:
-    4px;
-
-  height:
-    20px;
-
-  border-radius:
-    999px;
-
-  background:
-    var(--pd-blue);
+    19px;
 }
 
 
 .pd-section-heading p {
   margin:
-    7px 0 0 13px;
+    5px 0 0;
 
   color:
-    var(--pd-muted);
+    #898989;
 
   font-size:
-    11px;
-
-  line-height:
-    1.6;
+    9px;
 }
 
 
-/* =====================================================
-   SPEC GRID
-===================================================== */
+/* PROJECT */
+
+.pd-project-card {
+  display:
+    grid;
+
+  grid-template-columns:
+    auto
+    minmax(
+      0,
+      1fr
+    )
+    auto;
+
+  align-items:
+    center;
+
+  gap:
+    14px;
+
+  padding:
+    17px;
+
+  border:
+    1px solid
+    #efd7d8;
+
+  border-radius:
+    14px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #ffffff,
+      #fff6f6
+    );
+
+  color:
+    inherit;
+
+  text-decoration:
+    none;
+}
+
+
+.pd-project-card-icon {
+  width:
+    48px;
+
+  height:
+    48px;
+
+  display:
+    grid;
+
+  place-items:
+    center;
+
+  border-radius:
+    12px;
+
+  background:
+    var(--pd-red);
+
+  color:
+    #ffffff;
+}
+
+
+.pd-project-card-content {
+  min-width:
+    0;
+}
+
+
+.pd-project-card-content > span {
+  display:
+    block;
+
+  color:
+    var(--pd-red);
+
+  font-size:
+    7px;
+
+  font-weight:
+    850;
+}
+
+
+.pd-project-card-content h3 {
+  margin:
+    5px 0 0;
+
+  color:
+    #343434;
+
+  font-size:
+    14px;
+}
+
+
+.pd-project-card-content small {
+  display:
+    block;
+
+  margin-top:
+    4px;
+
+  color:
+    #8e8e8e;
+
+  font-size:
+    8px;
+}
+
+
+.pd-project-card-content p {
+  display:
+    flex;
+
+  align-items:
+    flex-start;
+
+  gap:
+    5px;
+
+  margin:
+    7px 0 0;
+
+  color:
+    #707070;
+
+  font-size:
+    8px;
+}
+
+
+.pd-project-card-action {
+  display:
+    flex;
+
+  align-items:
+    center;
+
+  gap:
+    6px;
+
+  color:
+    var(--pd-red);
+
+  font-size:
+    8px;
+
+  font-weight:
+    800;
+}
+
+
+/* SPECS */
 
 .pd-spec-grid {
   display:
@@ -2842,11 +3738,14 @@ const DETAIL_PAGE_STYLES = `
   grid-template-columns:
     repeat(
       2,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
   gap:
-    11px;
+    10px;
 }
 
 
@@ -2858,173 +3757,108 @@ const DETAIL_PAGE_STYLES = `
     center;
 
   gap:
-    12px;
-
-  min-height:
-    67px;
+    10px;
 
   padding:
-    11px 13px;
+    12px;
 
   border:
     1px solid
-    #e8edf4;
+    #ececec;
 
   border-radius:
-    13px;
+    11px;
 
   background:
-    #fbfcfe;
-
-  transition:
-    border-color .18s ease,
-    transform .18s ease,
-    box-shadow .18s ease;
-}
-
-
-.pd-spec:hover {
-  transform:
-    translateY(-1px);
-
-  border-color:
-    #d4e2fb;
-
-  box-shadow:
-    0 6px 15px
-    rgba(
-      15,
-      23,
-      42,
-      .05
-    );
+    #fffdfd;
 }
 
 
 .pd-spec-icon {
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
   width:
-    39px;
+    34px;
 
   height:
-    39px;
+    34px;
 
   flex-shrink:
     0;
 
+  display:
+    grid;
+
+  place-items:
+    center;
+
   border-radius:
-    10px;
+    9px;
 
   background:
-    var(--pd-blue-soft);
+    var(--pd-red-soft);
 
   color:
-    var(--pd-blue);
-}
-
-
-.pd-spec-icon svg {
-  width:
-    17px;
-
-  height:
-    17px;
-}
-
-
-.pd-spec-content {
-  min-width:
-    0;
-}
-
-
-.pd-spec-content span,
-.pd-spec-content strong {
-  display:
-    block;
+    var(--pd-red);
 }
 
 
 .pd-spec-content span {
-  margin-bottom:
-    3px;
+  display:
+    block;
 
   color:
-    var(--pd-light);
+    #929292;
 
   font-size:
-    9.5px;
-
-  font-weight:
-    600;
+    7px;
 }
 
 
 .pd-spec-content strong {
+  display:
+    block;
+
+  margin-top:
+    3px;
+
   color:
-    var(--pd-text);
+    #454545;
 
   font-size:
-    12px;
-
-  font-weight:
-    800;
-
-  line-height:
-    1.4;
+    9px;
 }
 
 
-/* =====================================================
-   MAP
-===================================================== */
+/* LOCATION */
 
-.pd-map-location {
+.pd-address {
   display:
     flex;
 
   align-items:
-    center;
+    flex-start;
 
   gap:
-    12px;
+    10px;
 
   margin-bottom:
-    17px;
+    14px;
 
   padding:
-    12px 14px;
+    13px;
 
   border:
     1px solid
-    #e3ebf7;
+    #f0e1e2;
 
   border-radius:
     12px;
 
   background:
-    #f8fbff;
+    #fffafa;
 }
 
 
-.pd-map-pin {
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
+.pd-address-icon {
   width:
     38px;
 
@@ -3034,45 +3868,50 @@ const DETAIL_PAGE_STYLES = `
   flex-shrink:
     0;
 
+  display:
+    grid;
+
+  place-items:
+    center;
+
   border-radius:
     10px;
 
   background:
-    #dbeafe;
+    var(--pd-red-soft);
 
   color:
-    var(--pd-blue);
+    var(--pd-red);
 }
 
 
-.pd-map-location span,
-.pd-map-location strong {
+.pd-address span {
   display:
     block;
+
+  color:
+    #929292;
+
+  font-size:
+    7px;
 }
 
 
-.pd-map-location span {
+.pd-address strong {
+  display:
+    block;
+
+  margin-top:
+    4px;
+
   color:
-    var(--pd-light);
+    #4a4a4a;
 
   font-size:
     9px;
 
-  font-weight:
-    600;
-}
-
-
-.pd-map-location strong {
-  margin-top:
-    2px;
-
-  color:
-    var(--pd-text);
-
-  font-size:
-    12px;
+  line-height:
+    1.55;
 }
 
 
@@ -3080,8 +3919,15 @@ const DETAIL_PAGE_STYLES = `
   overflow:
     hidden;
 
+  border:
+    1px solid
+    #e8e8e8;
+
   border-radius:
-    15px;
+    13px;
+
+  background:
+    #f5f5f5;
 }
 
 
@@ -3090,22 +3936,19 @@ const DETAIL_PAGE_STYLES = `
     100%;
 
   min-height:
-    380px;
+    360px;
 
   border:
-    none;
-
-  border-radius:
-    15px;
+    0;
 }
 
 
 .pd-map-empty {
+  min-height:
+    270px;
+
   display:
     flex;
-
-  min-height:
-    230px;
 
   flex-direction:
     column;
@@ -3117,90 +3960,301 @@ const DETAIL_PAGE_STYLES = `
     center;
 
   gap:
-    8px;
+    7px;
 
   padding:
-    30px;
-
-  border:
-    1px dashed
-    #cbd5e1;
-
-  border-radius:
-    15px;
-
-  background:
-    #f8fafc;
+    25px;
 
   color:
-    var(--pd-muted);
+    #909090;
 
   text-align:
     center;
 }
 
 
-.pd-map-empty svg {
+.pd-map-empty > svg {
   color:
-    var(--pd-blue);
-}
-
-
-.pd-map-empty strong {
-  color:
-    var(--pd-text);
-
-  font-size:
-    13px;
-}
-
-
-.pd-map-empty span {
-  max-width:
-    420px;
-
-  font-size:
-    11px;
-
-  line-height:
-    1.6;
+    var(--pd-red);
 }
 
 
 /* =====================================================
-   VIEW + DESCRIPTION
+   EXPERIENCE
 ===================================================== */
 
-.pd-text-grid {
-  display:
-    grid;
+.pd-experience {
+  position:
+    relative;
 
-  grid-template-columns:
-    repeat(
-      2,
-      minmax(0, 1fr)
+  overflow:
+    hidden;
+
+  padding:
+    28px;
+
+  border:
+    1px solid
+    #e8e8e8;
+
+  border-radius:
+    22px;
+
+  background:
+    #ffffff;
+
+  box-shadow:
+    0 12px 34px
+    rgba(
+      35,
+      25,
+      25,
+      .045
     );
+}
+
+
+/* HEADER */
+
+.pd-experience-heading {
+  display:
+    flex;
+
+  align-items:
+    flex-start;
+
+  justify-content:
+    space-between;
 
   gap:
-    18px;
-}
+    20px;
 
-
-.pd-text-grid .pd-section {
   margin-bottom:
-    18px;
+    23px;
 }
 
 
-.pd-description {
+.pd-experience-eyebrow {
+  display:
+    block;
+
+  margin-bottom:
+    7px;
+
+  color:
+    var(--pd-red);
+
+  font-size:
+    7.5px;
+
+  font-weight:
+    900;
+
+  letter-spacing:
+    .14em;
+}
+
+
+.pd-experience-heading h2 {
   margin:
     0;
 
   color:
-    var(--pd-text);
+    #272727;
+
+  font-size:
+    23px;
+
+  font-weight:
+    850;
+
+  letter-spacing:
+    -.025em;
+}
+
+
+.pd-experience-heading p {
+  max-width:
+    570px;
+
+  margin:
+    7px 0 0;
+
+  color:
+    #8b8b8b;
+
+  font-size:
+    9px;
+
+  line-height:
+    1.7;
+}
+
+
+.pd-experience-heading-icon {
+  width:
+    44px;
+
+  height:
+    44px;
+
+  flex-shrink:
+    0;
+
+  display:
+    grid;
+
+  place-items:
+    center;
+
+  border:
+    1px solid
+    #efd4d5;
+
+  border-radius:
+    50%;
+
+  background:
+    #fff6f6;
+
+  color:
+    var(--pd-red);
+}
+
+
+/* VIEW */
+
+.pd-experience-view {
+  position:
+    relative;
+
+  overflow:
+    hidden;
+
+  display:
+    grid;
+
+  grid-template-columns:
+    48px
+    minmax(
+      0,
+      1fr
+    )
+    auto;
+
+  align-items:
+    center;
+
+  gap:
+    15px;
+
+  margin-bottom:
+    15px;
+
+  padding:
+    19px 20px;
+
+  border:
+    1px solid
+    #efd6d7;
+
+  border-radius:
+    16px;
+
+  background:
+    linear-gradient(
+      105deg,
+      #fff2f3 0%,
+      #fff9f9 52%,
+      #ffffff 100%
+    );
+}
+
+
+.pd-experience-view-icon {
+  width:
+    48px;
+
+  height:
+    48px;
+
+  display:
+    grid;
+
+  place-items:
+    center;
+
+  border-radius:
+    14px;
+
+  background:
+    var(--pd-red);
+
+  color:
+    #ffffff;
+
+  box-shadow:
+    0 8px 20px
+    rgba(
+      215,
+      25,
+      32,
+      .16
+    );
+}
+
+
+.pd-experience-view-copy {
+  min-width:
+    0;
+}
+
+
+.pd-experience-view-copy > span {
+  display:
+    block;
+
+  margin-bottom:
+    3px;
+
+  color:
+    var(--pd-red);
+
+  font-size:
+    7px;
+
+  font-weight:
+    900;
+
+  letter-spacing:
+    .12em;
+}
+
+
+.pd-experience-view-copy strong {
+  display:
+    block;
+
+  margin-bottom:
+    6px;
+
+  color:
+    #313131;
 
   font-size:
     13px;
+}
+
+
+.pd-experience-view-copy p {
+  margin:
+    0;
+
+  color:
+    #5c5c5c;
+
+  font-size:
+    10.5px;
 
   line-height:
     1.8;
@@ -3210,53 +4264,203 @@ const DETAIL_PAGE_STYLES = `
 }
 
 
-/* =====================================================
-   AMENITIES
-===================================================== */
+.pd-experience-view-mark {
+  color:
+    rgba(
+      215,
+      25,
+      32,
+      .09
+    );
 
-.pd-amenity-list {
-  display:
-    flex;
+  font-size:
+    38px;
 
-  flex-wrap:
-    wrap;
+  font-weight:
+    950;
 
-  gap:
-    10px;
+  letter-spacing:
+    -.05em;
+
+  pointer-events:
+    none;
 }
 
 
-.pd-amenity {
+/* DESCRIPTION */
+
+.pd-experience-description {
+  padding:
+    22px;
+
+  border:
+    1px solid
+    #ededed;
+
+  border-radius:
+    16px;
+
+  background:
+    #ffffff;
+}
+
+
+.pd-experience-description-head {
   display:
-    inline-flex;
+    flex;
 
   align-items:
     center;
 
   gap:
-    8px;
+    11px;
 
-  min-height:
-    39px;
+  margin-bottom:
+    18px;
+}
+
+
+.pd-experience-description-icon {
+  width:
+    40px;
+
+  height:
+    40px;
+
+  flex-shrink:
+    0;
+
+  display:
+    grid;
+
+  place-items:
+    center;
+
+  border-radius:
+    11px;
+
+  background:
+    var(--pd-red-soft);
+
+  color:
+    var(--pd-red);
+}
+
+
+.pd-experience-description-head span {
+  display:
+    block;
+
+  margin-bottom:
+    3px;
+
+  color:
+    var(--pd-red);
+
+  font-size:
+    7px;
+
+  font-weight:
+    900;
+
+  letter-spacing:
+    .12em;
+}
+
+
+.pd-experience-description-head h3 {
+  margin:
+    0;
+
+  color:
+    #303030;
+
+  font-size:
+    15px;
+
+  font-weight:
+    820;
+}
+
+
+.pd-experience-description-body {
+  padding:
+    18px 20px;
+
+  border-radius:
+    13px;
+
+  background:
+    #fafafa;
+}
+
+
+.pd-experience-description-body p {
+  margin:
+    0;
+
+  color:
+    #525252;
+
+  font-size:
+    10.5px;
+
+  line-height:
+    2;
+
+  white-space:
+    pre-line;
+}
+
+
+/* AMENITIES */
+
+.pd-amenity-list {
+  display:
+    grid;
+
+  grid-template-columns:
+    repeat(
+      3,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  gap:
+    8px;
+}
+
+
+.pd-amenity {
+  display:
+    flex;
+
+  align-items:
+    center;
+
+  gap:
+    7px;
 
   padding:
-    0 12px;
+    10px;
 
   border:
     1px solid
-    #dce8f8;
+    #ececec;
 
   border-radius:
-    10px;
+    9px;
 
   background:
-    #f8fbff;
+    #fffdfd;
 
   color:
-    #334155;
+    #555555;
 
   font-size:
-    11px;
+    8px;
 
   font-weight:
     700;
@@ -3265,16 +4469,14 @@ const DETAIL_PAGE_STYLES = `
 
 .pd-amenity-icon {
   display:
-    flex;
+    inline-flex;
 
   color:
-    var(--pd-blue);
+    var(--pd-red);
 }
 
 
-/* =====================================================
-   SIDEBAR
-===================================================== */
+/* SIDEBAR */
 
 .pd-sidebar {
   min-width:
@@ -3287,109 +4489,59 @@ const DETAIL_PAGE_STYLES = `
     sticky;
 
   top:
-    100px;
-
-  overflow:
-    hidden;
+    95px;
 
   padding:
-    25px;
+    22px;
 
   border:
     1px solid
-    var(--pd-border);
+    #ead9da;
 
   border-radius:
-    20px;
+    17px;
 
   background:
     #ffffff;
 
   box-shadow:
-    0 16px 42px
+    0 14px 38px
     rgba(
-      15,
-      23,
-      42,
-      .08
-    );
-}
-
-
-.pd-price-card::before {
-  content:
-    "";
-
-  position:
-    absolute;
-
-  width:
-    150px;
-
-  height:
-    150px;
-
-  top:
-    -100px;
-
-  right:
-    -60px;
-
-  border-radius:
-    50%;
-
-  background:
-    rgba(
-      37,
-      99,
-      235,
-      .08
+      50,
+      20,
+      22,
+      .075
     );
 }
 
 
 .pd-price-label {
-  position:
-    relative;
-
   display:
     block;
 
-  margin-bottom:
-    5px;
-
   color:
-    var(--pd-muted);
+    var(--pd-red);
 
   font-size:
-    10px;
+    8px;
 
   font-weight:
-    700;
-
-  text-transform:
-    uppercase;
-
-  letter-spacing:
-    .08em;
+    850;
 }
 
 
 .pd-price {
-  position:
-    relative;
+  margin-top:
+    7px;
 
   color:
-    var(--pd-blue);
+    var(--pd-red);
 
   font-size:
-    29px;
+    27px;
 
   font-weight:
-    850;
-
-  letter-spacing:
-    -.035em;
+    900;
 }
 
 
@@ -3398,22 +4550,26 @@ const DETAIL_PAGE_STYLES = `
     inline-flex;
 
   margin-top:
-    8px;
+    7px;
 
   padding:
-    5px 9px;
+    5px 8px;
+
+  border:
+    1px solid
+    #efc8ca;
 
   border-radius:
     999px;
 
   background:
-    #ecfdf5;
+    var(--pd-red-soft);
 
   color:
-    #15803d;
+    var(--pd-red);
 
   font-size:
-    9px;
+    8px;
 
   font-weight:
     800;
@@ -3425,10 +4581,10 @@ const DETAIL_PAGE_STYLES = `
     1px;
 
   margin:
-    21px 0;
+    18px 0;
 
   background:
-    #edf2f7;
+    #eeeeee;
 }
 
 
@@ -3443,40 +4599,67 @@ const DETAIL_PAGE_STYLES = `
     space-between;
 
   gap:
-    16px;
+    12px;
 
   margin-bottom:
-    14px;
+    13px;
 }
 
 
 .pd-meta > span {
   color:
-    var(--pd-light);
+    #929292;
 
   font-size:
-    10px;
+    9px;
 }
 
 
 .pd-meta > strong {
   max-width:
-    175px;
+    170px;
 
   color:
-    var(--pd-text);
+    #444444;
 
   font-size:
-    11px;
+    9px;
+
+  text-align:
+    right;
+}
+
+
+.pd-project-sidebar-link {
+  max-width:
+    170px;
+
+  display:
+    inline-flex;
+
+  align-items:
+    center;
+
+  justify-content:
+    flex-end;
+
+  gap:
+    5px;
+
+  color:
+    var(--pd-red);
+
+  font-size:
+    9px;
+
+  font-weight:
+    800;
 
   text-align:
     right;
 
-  line-height:
-    1.45;
-
-  word-break:
-    break-word;
+  text-decoration:
+    none;
 }
 
 
@@ -3491,11 +4674,14 @@ const DETAIL_PAGE_STYLES = `
     5px;
 
   color:
-    #15803d !important;
+    var(--pd-red) !important;
 }
 
 
 .pd-contact-button {
+  min-height:
+    45px;
+
   display:
     flex;
 
@@ -3506,29 +4692,26 @@ const DETAIL_PAGE_STYLES = `
     center;
 
   gap:
-    8px;
-
-  min-height:
-    49px;
+    7px;
 
   margin-top:
-    22px;
+    19px;
 
   border-radius:
-    12px;
+    10px;
 
   background:
     linear-gradient(
       135deg,
-      #2563eb,
-      #1d4ed8
+      #df1b22,
+      #b10e15
     );
 
   color:
     #ffffff;
 
   font-size:
-    12px;
+    10px;
 
   font-weight:
     800;
@@ -3537,31 +4720,12 @@ const DETAIL_PAGE_STYLES = `
     none;
 
   box-shadow:
-    0 9px 21px
+    0 8px 19px
     rgba(
-      37,
-      99,
-      235,
-      .22
-    );
-
-  transition:
-    transform .18s ease,
-    box-shadow .18s ease;
-}
-
-
-.pd-contact-button:hover {
-  transform:
-    translateY(-1px);
-
-  box-shadow:
-    0 12px 28px
-    rgba(
-      37,
-      99,
-      235,
-      .28
+      215,
+      25,
+      32,
+      .19
     );
 }
 
@@ -3577,22 +4741,26 @@ const DETAIL_PAGE_STYLES = `
     7px;
 
   margin-top:
-    16px;
+    14px;
 
   padding:
-    11px;
-
-  border-radius:
     10px;
 
+  border:
+    1px solid
+    #f0e2e3;
+
+  border-radius:
+    9px;
+
   background:
-    #f8fafc;
+    #fffafa;
 
   color:
-    var(--pd-muted);
+    #858585;
 
   font-size:
-    9.5px;
+    8px;
 
   line-height:
     1.55;
@@ -3600,52 +4768,32 @@ const DETAIL_PAGE_STYLES = `
 
 
 .pd-sidebar-note svg {
-  flex-shrink:
-    0;
-
   color:
-    var(--pd-blue);
+    var(--pd-red);
 }
 
 
-/* =====================================================
-   INQUIRY
-===================================================== */
+/* INQUIRY */
 
 .pd-inquiry {
   scroll-margin-top:
-    105px;
-
-  margin-top:
-    26px;
+    100px;
 
   padding:
-    30px;
-
-  overflow:
-    hidden;
+    26px;
 
   border:
     1px solid
-    #dce8fb;
+    #ecd6d7;
 
   border-radius:
-    20px;
+    17px;
 
   background:
     linear-gradient(
       145deg,
-      #ffffff 0%,
-      #f8fbff 100%
-    );
-
-  box-shadow:
-    0 12px 38px
-    rgba(
-      15,
-      23,
-      42,
-      .055
+      #ffffff,
+      #fff7f7
     );
 }
 
@@ -3658,44 +4806,37 @@ const DETAIL_PAGE_STYLES = `
     flex-start;
 
   gap:
-    14px;
+    13px;
 
   margin-bottom:
-    25px;
+    21px;
 }
 
 
 .pd-inquiry-heading-icon {
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
   width:
-    47px;
+    44px;
 
   height:
-    47px;
+    44px;
 
   flex-shrink:
     0;
 
+  display:
+    grid;
+
+  place-items:
+    center;
+
   border-radius:
-    13px;
+    11px;
 
   background:
-    linear-gradient(
-      135deg,
-      #dbeafe,
-      #eff6ff
-    );
+    var(--pd-red-soft);
 
   color:
-    var(--pd-blue);
+    var(--pd-red);
 }
 
 
@@ -3704,19 +4845,16 @@ const DETAIL_PAGE_STYLES = `
     block;
 
   margin-bottom:
-    5px;
+    4px;
 
   color:
-    var(--pd-blue);
+    var(--pd-red);
 
   font-size:
-    9px;
+    8px;
 
   font-weight:
     850;
-
-  letter-spacing:
-    .13em;
 }
 
 
@@ -3725,10 +4863,10 @@ const DETAIL_PAGE_STYLES = `
     0 0 5px;
 
   color:
-    var(--pd-navy);
+    #333333;
 
   font-size:
-    20px;
+    19px;
 }
 
 
@@ -3740,10 +4878,10 @@ const DETAIL_PAGE_STYLES = `
     0;
 
   color:
-    var(--pd-muted);
+    #828282;
 
   font-size:
-    11.5px;
+    9px;
 
   line-height:
     1.7;
@@ -3757,32 +4895,35 @@ const DETAIL_PAGE_STYLES = `
   grid-template-columns:
     repeat(
       2,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
   gap:
-    16px;
+    13px;
 }
 
 
 .pd-inquiry-field {
-  display:
-    flex;
-
   min-width:
     0;
+
+  display:
+    flex;
 
   flex-direction:
     column;
 
   gap:
-    7px;
+    6px;
 }
 
 
 .pd-inquiry-field-full {
   margin-top:
-    16px;
+    13px;
 }
 
 
@@ -3797,25 +4938,20 @@ const DETAIL_PAGE_STYLES = `
     6px;
 
   color:
-    #475569;
+    #555555;
 
   font-size:
-    11px;
+    9px;
 
   font-weight:
-    700;
+    750;
 }
 
 
-.pd-inquiry-label svg {
-  color:
-    var(--pd-blue);
-}
-
-
+.pd-inquiry-label svg,
 .pd-inquiry-label b {
   color:
-    #dc2626;
+    var(--pd-red);
 }
 
 
@@ -3829,10 +4965,10 @@ const DETAIL_PAGE_STYLES = `
 
   border:
     1px solid
-    #d8e0ea;
+    #e2e2e2;
 
   border-radius:
-    11px;
+    9px;
 
   outline:
     none;
@@ -3841,35 +4977,31 @@ const DETAIL_PAGE_STYLES = `
     #ffffff;
 
   color:
-    var(--pd-navy);
+    #3f3f3f;
 
   font-family:
     inherit;
 
   font-size:
-    12px;
-
-  transition:
-    border-color .18s ease,
-    box-shadow .18s ease;
+    10px;
 }
 
 
 .pd-inquiry-field input {
   min-height:
-    47px;
+    43px;
 
   padding:
-    0 13px;
+    0 11px;
 }
 
 
 .pd-inquiry-field textarea {
   min-height:
-    125px;
+    115px;
 
   padding:
-    12px 13px;
+    10px 11px;
 
   resize:
     vertical;
@@ -3882,25 +5014,22 @@ const DETAIL_PAGE_STYLES = `
 .pd-inquiry-field input:focus,
 .pd-inquiry-field textarea:focus {
   border-color:
-    var(--pd-blue);
+    var(--pd-red);
 
   box-shadow:
-    0 0 0 4px
+    0 0 0 3px
     rgba(
-      37,
-      99,
-      235,
-      .08
+      215,
+      25,
+      32,
+      .07
     );
 }
 
 
 .pd-inquiry-field input[readonly] {
   background:
-    #f8fafc;
-
-  color:
-    #64748b;
+    #f8f8f8;
 }
 
 
@@ -3915,10 +5044,10 @@ const DETAIL_PAGE_STYLES = `
     space-between;
 
   gap:
-    20px;
+    18px;
 
   margin-top:
-    20px;
+    17px;
 }
 
 
@@ -3927,17 +5056,20 @@ const DETAIL_PAGE_STYLES = `
     450px;
 
   color:
-    var(--pd-light);
+    #909090;
 
   font-size:
-    9.5px;
-
-  line-height:
-    1.55;
+    8px;
 }
 
 
 .pd-inquiry-submit {
+  min-width:
+    180px;
+
+  min-height:
+    43px;
+
   display:
     inline-flex;
 
@@ -3948,65 +5080,43 @@ const DETAIL_PAGE_STYLES = `
     center;
 
   gap:
-    8px;
-
-  min-width:
-    190px;
-
-  min-height:
-    47px;
+    7px;
 
   padding:
-    0 18px;
+    0 15px;
 
   border:
-    none;
+    0;
 
   border-radius:
-    11px;
+    10px;
 
   background:
-    var(--pd-blue);
+    var(--pd-red);
 
   color:
     #ffffff;
 
   font-size:
-    11.5px;
+    9px;
 
   font-weight:
     800;
 
   cursor:
     pointer;
-
-  box-shadow:
-    0 8px 18px
-    rgba(
-      37,
-      99,
-      235,
-      .2
-    );
-
-  transition:
-    transform .18s ease,
-    background .18s ease;
 }
 
 
 .pd-inquiry-submit:hover:not(:disabled) {
-  transform:
-    translateY(-1px);
-
   background:
-    var(--pd-blue-dark);
+    var(--pd-red-dark);
 }
 
 
 .pd-inquiry-submit:disabled {
   opacity:
-    .65;
+    .6;
 
   cursor:
     not-allowed;
@@ -4016,19 +5126,16 @@ const DETAIL_PAGE_STYLES = `
 .pd-inquiry-error,
 .pd-inquiry-success {
   margin-bottom:
-    18px;
+    15px;
 
   padding:
-    13px 15px;
+    11px 13px;
 
   border-radius:
-    11px;
+    9px;
 
   font-size:
-    11px;
-
-  line-height:
-    1.6;
+    9px;
 }
 
 
@@ -4049,41 +5156,30 @@ const DETAIL_PAGE_STYLES = `
   display:
     flex;
 
-  align-items:
-    flex-start;
-
   gap:
-    9px;
+    8px;
 
   border:
     1px solid
-    #bbf7d0;
+    #efc9cb;
 
   background:
-    #f0fdf4;
+    #fff5f5;
 
   color:
-    #166534;
+    var(--pd-red-dark);
 }
 
 
-.pd-inquiry-success svg {
-  flex-shrink:
-    0;
-}
-
-
-/* =====================================================
-   SIMILAR
-===================================================== */
+/* SIMILAR */
 
 .pd-similar {
   padding:
-    58px 0 72px;
+    50px 0 65px;
 
   border-top:
     1px solid
-    var(--pd-border);
+    #eeeeee;
 
   background:
     #ffffff;
@@ -4092,7 +5188,7 @@ const DETAIL_PAGE_STYLES = `
 
 .pd-similar-heading {
   margin-bottom:
-    27px;
+    23px;
 }
 
 
@@ -4101,19 +5197,16 @@ const DETAIL_PAGE_STYLES = `
     block;
 
   margin-bottom:
-    6px;
+    5px;
 
   color:
-    var(--pd-blue);
+    var(--pd-red);
 
   font-size:
-    9px;
+    8px;
 
   font-weight:
     850;
-
-  letter-spacing:
-    .14em;
 }
 
 
@@ -4122,42 +5215,37 @@ const DETAIL_PAGE_STYLES = `
     0;
 
   color:
-    var(--pd-navy);
+    #303030;
 
   font-size:
-    27px;
-
-  letter-spacing:
-    -.025em;
+    25px;
 }
 
 
 .pd-similar-heading p {
   margin:
-    7px 0 0;
+    6px 0 0;
 
   color:
-    var(--pd-muted);
+    #898989;
 
   font-size:
-    11px;
+    9px;
 }
 
 
-/* =====================================================
-   SPIN
-===================================================== */
+/* SPINNER */
 
 .pd-spin {
   animation:
-    pd-spin
+    pdSpin
     .8s
     linear
     infinite;
 }
 
 
-@keyframes pd-spin {
+@keyframes pdSpin {
 
   to {
     transform:
@@ -4166,9 +5254,7 @@ const DETAIL_PAGE_STYLES = `
 }
 
 
-/* =====================================================
-   RESPONSIVE
-===================================================== */
+/* RESPONSIVE */
 
 @media (
   max-width: 1050px
@@ -4180,27 +5266,27 @@ const DETAIL_PAGE_STYLES = `
   }
 
 
-  .pd-price-card {
-    position:
-      static;
-  }
-
-
   .pd-sidebar {
     order:
       -1;
   }
 
 
-  .pd-heading-price {
-    display:
-      none;
+  .pd-price-card {
+    position:
+      static;
   }
 
 
   .pd-heading-grid {
     grid-template-columns:
       1fr;
+  }
+
+
+  .pd-heading-price {
+    display:
+      none;
   }
 }
 
@@ -4211,19 +5297,9 @@ const DETAIL_PAGE_STYLES = `
 
   .pd-container {
     width:
-      calc(100% - 24px);
-  }
-
-
-  .pd-top {
-    padding-top:
-      18px;
-  }
-
-
-  .pd-gallery {
-    border-radius:
-      16px;
+      calc(
+        100% - 24px
+      );
   }
 
 
@@ -4237,21 +5313,24 @@ const DETAIL_PAGE_STYLES = `
     grid-template-columns:
       repeat(
         2,
-        minmax(0, 1fr)
+        minmax(
+          0,
+          1fr
+        )
       );
   }
 
 
   .pd-stat:nth-child(2) {
     border-right:
-      none;
+      0;
   }
 
 
   .pd-stat:nth-child(-n + 2) {
     border-bottom:
       1px solid
-      #edf2f7;
+      #eeeeee;
   }
 
 
@@ -4261,30 +5340,43 @@ const DETAIL_PAGE_STYLES = `
   }
 
 
-  .pd-text-grid {
+  .pd-amenity-list {
     grid-template-columns:
-      1fr;
-
-    gap:
-      0;
+      repeat(
+        2,
+        minmax(
+          0,
+          1fr
+        )
+      );
   }
 
 
-  .pd-section {
+  .pd-experience {
     padding:
-      21px 18px;
+      21px;
+  }
 
-    border-radius:
-      15px;
+
+  .pd-experience-view-mark {
+    display:
+      none;
+  }
+
+
+  .pd-experience-view {
+    grid-template-columns:
+      46px
+      minmax(
+        0,
+        1fr
+      );
   }
 
 
   .pd-inquiry {
     padding:
-      22px 18px;
-
-    border-radius:
-      16px;
+      20px 17px;
   }
 
 
@@ -4309,9 +5401,22 @@ const DETAIL_PAGE_STYLES = `
   }
 
 
-  .pd-map-wrapper iframe {
-    min-height:
-      300px;
+  .pd-project-card {
+    grid-template-columns:
+      auto
+      minmax(
+        0,
+        1fr
+      );
+  }
+
+
+  .pd-project-card-action {
+    grid-column:
+      1 / -1;
+
+    justify-content:
+      flex-end;
   }
 }
 
@@ -4328,50 +5433,372 @@ const DETAIL_PAGE_STYLES = `
 
   .pd-stat {
     border-right:
-      none;
+      0;
 
     border-bottom:
       1px solid
-      #edf2f7;
+      #eeeeee;
   }
 
 
   .pd-stat:last-child {
     border-bottom:
-      none;
-  }
-
-
-  .pd-heading-section {
-    padding-top:
-      22px;
+      0;
   }
 
 
   .pd-title {
     font-size:
-      26px;
+      25px;
   }
 
 
-  .pd-inquiry-heading-icon {
+  .pd-section,
+  .pd-experience {
+    padding:
+      17px;
+  }
+
+
+  .pd-experience-heading {
+    align-items:
+      center;
+  }
+
+
+  .pd-experience-heading-icon {
     width:
-      42px;
+      40px;
 
     height:
-      42px;
+      40px;
+  }
+
+
+  .pd-experience-heading h2 {
+    font-size:
+      18px;
+  }
+
+
+  .pd-experience-view {
+    grid-template-columns:
+      1fr;
+
+    gap:
+      11px;
+
+    padding:
+      17px;
+  }
+
+
+  .pd-experience-view-icon {
+    width:
+      41px;
+
+    height:
+      41px;
+  }
+
+
+  .pd-experience-description {
+    padding:
+      17px;
+  }
+
+
+  .pd-experience-description-body {
+    padding:
+      15px;
+  }
+
+
+  .pd-amenity-list {
+    grid-template-columns:
+      1fr;
   }
 
 
   .pd-price-card {
     padding:
-      21px;
+      19px;
   }
 
 
   .pd-price {
     font-size:
-      26px;
+      24px;
+  }
+}
+
+
+/* =====================================================
+   SALE / RENT DETAILS
+===================================================== */
+
+.pd-deal-grid {
+  display:
+    grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  gap:
+    10px;
+}
+
+
+.pd-deal-card {
+  min-width:
+    0;
+
+  display:
+    flex;
+
+  align-items:
+    center;
+
+  gap:
+    11px;
+
+  padding:
+    14px;
+
+  border:
+    1px solid
+    #ececec;
+
+  border-radius:
+    12px;
+
+  background:
+    #fffdfd;
+}
+
+
+.pd-deal-card-icon {
+  width:
+    38px;
+
+  height:
+    38px;
+
+  flex-shrink:
+    0;
+
+  display:
+    grid;
+
+  place-items:
+    center;
+
+  border-radius:
+    10px;
+
+  background:
+    var(--pd-red-soft);
+
+  color:
+    var(--pd-red);
+}
+
+
+.pd-deal-card-icon svg {
+  width:
+    18px;
+
+  height:
+    18px;
+}
+
+
+.pd-deal-card-content {
+  min-width:
+    0;
+}
+
+
+.pd-deal-card-content span {
+  display:
+    block;
+
+  color:
+    #929292;
+
+  font-size:
+    8px;
+
+  font-weight:
+    700;
+}
+
+
+.pd-deal-card-content strong {
+  display:
+    block;
+
+  margin-top:
+    4px;
+
+  color:
+    #3f3f3f;
+
+  font-size:
+    12px;
+
+  line-height:
+    1.45;
+}
+
+
+.pd-text-detail-list {
+  display:
+    flex;
+
+  flex-direction:
+    column;
+
+  gap:
+    12px;
+}
+
+
+.pd-deal-grid
++
+.pd-text-detail {
+  margin-top:
+    12px;
+}
+
+
+.pd-text-detail {
+  overflow:
+    hidden;
+
+  border:
+    1px solid
+    #ececec;
+
+  border-radius:
+    13px;
+
+  background:
+    #fffdfd;
+}
+
+
+.pd-text-detail-heading {
+  display:
+    flex;
+
+  align-items:
+    center;
+
+  gap:
+    10px;
+
+  padding:
+    13px 15px;
+
+  border-bottom:
+    1px solid
+    #f0e5e5;
+
+  background:
+    linear-gradient(
+      135deg,
+      #ffffff,
+      var(--pd-red-softer)
+    );
+}
+
+
+.pd-text-detail-icon {
+  width:
+    34px;
+
+  height:
+    34px;
+
+  flex-shrink:
+    0;
+
+  display:
+    grid;
+
+  place-items:
+    center;
+
+  border-radius:
+    9px;
+
+  background:
+    var(--pd-red-soft);
+
+  color:
+    var(--pd-red);
+}
+
+
+.pd-text-detail-icon svg {
+  width:
+    17px;
+
+  height:
+    17px;
+}
+
+
+.pd-text-detail-heading h3 {
+  margin:
+    0;
+
+  color:
+    #3d3d3d;
+
+  font-size:
+    13px;
+}
+
+
+.pd-text-detail > p {
+  margin:
+    0;
+
+  padding:
+    15px;
+
+  color:
+    #626262;
+
+  font-size:
+    10px;
+
+  line-height:
+    1.85;
+
+  white-space:
+    pre-line;
+
+  overflow-wrap:
+    anywhere;
+}
+
+
+@media (
+  max-width: 620px
+) {
+
+  .pd-deal-grid {
+    grid-template-columns:
+      1fr;
   }
 }
 

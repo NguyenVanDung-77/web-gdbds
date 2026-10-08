@@ -5,6 +5,7 @@ import {
   Heart,
   Home,
   KeyRound,
+  MapPin,
   MessageCircle,
   Search,
   ShieldCheck,
@@ -13,7 +14,6 @@ import {
 } from "lucide-react";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -25,6 +25,10 @@ import {
 import vanTinLandLogo
   from "../assets/logo.png";
 
+
+/* =====================================================
+   HOME PAGE
+===================================================== */
 
 export default function HomePage() {
 
@@ -46,9 +50,9 @@ export default function HomePage() {
     useState("SALE");
 
 
-  /* =====================================================
+  /* ===================================================
      SEARCH
-  ===================================================== */
+  =================================================== */
 
   const handleSearch =
     () => {
@@ -86,103 +90,6 @@ export default function HomePage() {
     };
 
 
-  /* =====================================================
-     SCROLL REVEAL
-  ===================================================== */
-
-  useEffect(
-    () => {
-
-      const elements =
-        document.querySelectorAll(
-          ".vt-reveal"
-        );
-
-
-      if (
-        !(
-          "IntersectionObserver"
-          in window
-        )
-      ) {
-
-        elements.forEach(
-          (
-            element
-          ) => {
-
-            element
-              .classList
-              .add(
-                "is-visible"
-              );
-          }
-        );
-
-        return;
-      }
-
-
-      const observer =
-        new IntersectionObserver(
-          (
-            entries
-          ) => {
-
-            entries.forEach(
-              (
-                entry
-              ) => {
-
-                if (
-                  entry.isIntersecting
-                ) {
-
-                  entry
-                    .target
-                    .classList
-                    .add(
-                      "is-visible"
-                    );
-
-
-                  observer
-                    .unobserve(
-                      entry.target
-                    );
-                }
-              }
-            );
-          },
-          {
-            threshold:
-              0.12,
-          }
-        );
-
-
-      elements.forEach(
-        (
-          element
-        ) => {
-
-          observer.observe(
-            element
-          );
-        }
-      );
-
-
-      return () => {
-
-        observer.disconnect();
-      };
-
-    },
-    []
-  );
-
-
   return (
 
     <>
@@ -200,32 +107,303 @@ export default function HomePage() {
 
         <section className="vt-home-hero">
 
-          {/* BACKGROUND */}
-
-          <div className="vt-home-grid" />
-
-          <div className="vt-home-noise" />
-
-          <div className="vt-home-light light-one" />
-
-          <div className="vt-home-light light-two" />
-
-          <div className="vt-home-light light-three" />
-
-
           <div className="vt-home-container">
+
+            {/* =============================================
+                SEARCH TOP
+            ============================================= */}
+
+            <div className="vt-home-search">
+
+              <div className="vt-home-search-top">
+
+                <div>
+
+                  <span>
+                    TÌM KIẾM BẤT ĐỘNG SẢN
+                  </span>
+
+
+                  <strong>
+                    Bạn đang tìm gì?
+                  </strong>
+
+                </div>
+
+
+                <div className="vt-home-search-tabs">
+
+                  <button
+                    type="button"
+                    className={
+                      transactionType
+                      ===
+                      "SALE"
+                        ? "active"
+                        : ""
+                    }
+                    onClick={
+                      () =>
+                        setTransactionType(
+                          "SALE"
+                        )
+                    }
+                  >
+
+                    <Home
+                      size={16}
+                    />
+
+                    Mua
+
+                  </button>
+
+
+                  <button
+                    type="button"
+                    className={
+                      transactionType
+                      ===
+                      "RENT"
+                        ? "active"
+                        : ""
+                    }
+                    onClick={
+                      () =>
+                        setTransactionType(
+                          "RENT"
+                        )
+                    }
+                  >
+
+                    <KeyRound
+                      size={16}
+                    />
+
+                    Thuê
+
+                  </button>
+
+                </div>
+
+              </div>
+
+
+              <div className="vt-home-search-row">
+
+                <div className="vt-home-search-field">
+
+                  <Search
+                    size={21}
+                  />
+
+
+                  <input
+                    type="text"
+                    value={
+                      keyword
+                    }
+                    placeholder="Tên dự án, mã BĐS, khu vực..."
+                    onChange={
+                      (event) =>
+                        setKeyword(
+                          event.target.value
+                        )
+                    }
+                    onKeyDown={
+                      (event) => {
+
+                        if (
+                          event.key
+                          ===
+                          "Enter"
+                        ) {
+
+                          handleSearch();
+                        }
+                      }
+                    }
+                  />
+
+                </div>
+
+
+                <button
+                  type="button"
+                  className="vt-home-search-button"
+                  onClick={
+                    handleSearch
+                  }
+                >
+
+                  <Search
+                    size={18}
+                  />
+
+                  Tìm kiếm
+
+                  <ArrowRight
+                    size={17}
+                  />
+
+                </button>
+
+              </div>
+
+
+              <div className="vt-home-search-bottom">
+
+                <div>
+
+                  <Sparkles
+                    size={14}
+                  />
+
+                  Gợi ý: căn hộ, nhà phố,
+                  đất nền, tên dự án...
+
+                </div>
+
+
+                <Link
+                  to="/properties"
+                >
+
+                  Xem tất cả BĐS
+
+                  <ArrowRight
+                    size={14}
+                  />
+
+                </Link>
+
+              </div>
+
+            </div>
+
+
+            {/* =============================================
+                HERO CONTENT
+            ============================================= */}
 
             <div className="vt-home-hero-layout">
 
-              {/* =============================================
-                  HERO LEFT
-              ============================================= */}
+              <div className="vt-home-hero-copy">
 
-              <div className="vt-home-copy">
+                <div className="vt-home-eyebrow">
 
-                <div className="vt-home-brand-pill">
+                  <span />
 
-                  <div className="vt-home-brand-mini-logo">
+                  VẠN TÍN LAND
+
+                </div>
+
+
+                <h1>
+
+                  Tìm đúng
+                  {" "}
+
+                  <span>
+                    bất động sản
+                  </span>
+
+                  {" "}cho bạn.
+
+                </h1>
+
+
+                <p>
+
+                  Khám phá bất động sản mua,
+                  thuê và các dự án nổi bật
+                  với thông tin rõ ràng,
+                  dễ tìm kiếm và dễ lựa chọn.
+
+                </p>
+
+
+                <div className="vt-home-hero-actions">
+
+                  <Link
+                    to="/properties"
+                    className="vt-home-primary-button"
+                  >
+
+                    Xem bất động sản
+
+                    <ArrowRight
+                      size={17}
+                    />
+
+                  </Link>
+
+
+                  <Link
+                    to="/projects"
+                    className="vt-home-secondary-button"
+                  >
+
+                    Xem dự án
+
+                  </Link>
+
+                </div>
+
+
+                <div className="vt-home-trust">
+
+                  <div>
+
+                    <CheckCircle2
+                      size={16}
+                    />
+
+                    Thông tin rõ ràng
+
+                  </div>
+
+
+                  <div>
+
+                    <CheckCircle2
+                      size={16}
+                    />
+
+                    Tìm kiếm nhanh
+
+                  </div>
+
+
+                  <div>
+
+                    <CheckCircle2
+                      size={16}
+                    />
+
+                    Tư vấn trực tiếp
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+              {/* ===========================================
+                  HERO VISUAL
+              =========================================== */}
+
+              <div className="vt-home-hero-visual">
+
+                <div className="vt-home-red-shape one" />
+
+                <div className="vt-home-red-shape two" />
+
+
+                <div className="vt-home-visual-card">
+
+                  <div className="vt-home-visual-logo">
 
                     <img
                       src={
@@ -237,394 +415,58 @@ export default function HomePage() {
                   </div>
 
 
-                  <div>
-
-                    <strong>
-                      VẠN TÍN LAND
-                    </strong>
-
-                    <span>
-                      REAL ESTATE
-                    </span>
-
-                  </div>
-
-
-                  <div className="vt-home-brand-status">
-
-                    <span />
-
-                    Đang hoạt động
-
-                  </div>
-
-                </div>
-
-
-                <div className="vt-home-kicker">
-
-                  <span className="vt-home-kicker-line" />
-
-                  BẤT ĐỘNG SẢN MINH BẠCH
-
-                </div>
-
-
-                <h1>
-
-                  Không chỉ tìm nhà.
-
-                  <span>
-                    Tìm đúng nơi
-                  </span>
-
-                  <em>
-                    dành cho bạn.
-                  </em>
-
-                </h1>
-
-
-                <p className="vt-home-description">
-
-                  Khám phá bất động sản bán
-                  và cho thuê với thông tin
-                  rõ ràng, thao tác nhanh
-                  và trải nghiệm tìm kiếm
-                  trực quan hơn cùng
-                  Vạn Tín Land.
-
-                </p>
-
-
-                <div className="vt-home-trust-list">
-
-                  <span>
-
-                    <CheckCircle2 size={15} />
-
-                    Thông tin rõ ràng
-
-                  </span>
-
-
-                  <span>
-
-                    <CheckCircle2 size={15} />
-
-                    Tìm kiếm nhanh
-
-                  </span>
-
-
-                  <span>
-
-                    <CheckCircle2 size={15} />
-
-                    Hỗ trợ tận tâm
-
-                  </span>
-
-                </div>
-
-
-                {/* ===========================================
-                    SEARCH - NORMAL FLOW
-                =========================================== */}
-
-                <div className="vt-home-search">
-
-                  <div className="vt-home-search-head">
-
-                    <div>
-
-                      <span>
-                        TÌM BẤT ĐỘNG SẢN
-                      </span>
-
-                      <strong>
-                        Bạn đang tìm gì?
-                      </strong>
-
-                    </div>
-
-
-                    <div className="vt-home-tabs">
-
-                      <button
-                        type="button"
-                        className={
-                          transactionType
-                          ===
-                          "SALE"
-                            ? "active"
-                            : ""
-                        }
-                        onClick={
-                          () =>
-                            setTransactionType(
-                              "SALE"
-                            )
-                        }
-                      >
-
-                        <Home size={15} />
-
-                        Mua
-
-                      </button>
-
-
-                      <button
-                        type="button"
-                        className={
-                          transactionType
-                          ===
-                          "RENT"
-                            ? "active"
-                            : ""
-                        }
-                        onClick={
-                          () =>
-                            setTransactionType(
-                              "RENT"
-                            )
-                        }
-                      >
-
-                        <KeyRound size={15} />
-
-                        Thuê
-
-                      </button>
-
-                    </div>
-
-                  </div>
-
-
-                  <div className="vt-home-search-main">
-
-                    <div className="vt-home-search-field">
-
-                      <div className="vt-home-search-icon">
-
-                        <Search size={20} />
-
-                      </div>
-
-
-                      <div className="vt-home-search-input-wrap">
-
-                        <span>
-                          TỪ KHÓA
-                        </span>
-
-
-                        <input
-                          type="text"
-                          value={
-                            keyword
-                          }
-                          placeholder="Tên dự án, mã BĐS, khu vực..."
-                          onChange={
-                            (
-                              event
-                            ) =>
-                              setKeyword(
-                                event.target.value
-                              )
-                          }
-                          onKeyDown={
-                            (
-                              event
-                            ) => {
-
-                              if (
-                                event.key
-                                ===
-                                "Enter"
-                              ) {
-
-                                handleSearch();
-                              }
-                            }
-                          }
-                        />
-
-                      </div>
-
-                    </div>
-
-
-                    <button
-                      type="button"
-                      className="vt-home-search-submit"
-                      onClick={
-                        handleSearch
-                      }
-                    >
-
-                      <span className="vt-home-button-shine" />
-
-                      <Search size={18} />
-
-                      Tìm kiếm
-
-                      <ArrowRight size={17} />
-
-                    </button>
-
-                  </div>
-
-
-                  <div className="vt-home-search-footer">
-
-                    <div>
-
-                      <Sparkles size={13} />
-
-                      Gợi ý:
-                      căn hộ, nhà phố,
-                      đất nền, mã BĐS...
-
-                    </div>
-
-
-                    <Link
-                      to="/properties"
-                    >
-
-                      Xem tất cả BĐS
-
-                      <ArrowRight size={14} />
-
-                    </Link>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-
-              {/* =============================================
-                  HERO RIGHT VISUAL
-              ============================================= */}
-
-              <div className="vt-home-scene">
-
-                <div className="vt-scene-glow" />
-
-
-                <div className="vt-scene-orbit orbit-a" />
-
-                <div className="vt-scene-orbit orbit-b" />
-
-
-                {/* BLUEPRINT BUILDINGS */}
-
-                <div className="vt-building-world">
-
-                  <div className="vt-building building-left">
-
-                    <div className="vt-building-roof" />
-
-                    <BuildingWindows
-                      count={
-                        12
-                      }
-                    />
-
-                  </div>
-
-
-                  <div className="vt-building building-center">
-
-                    <div className="vt-building-crown">
-
-                      <span />
-
-                      <span />
-
-                      <span />
-
-                    </div>
-
-
-                    <BuildingWindows
-                      count={
-                        20
-                      }
-                    />
-
-                  </div>
-
-
-                  <div className="vt-building building-right">
-
-                    <BuildingWindows
-                      count={
-                        12
-                      }
-                    />
-
-                  </div>
-
-                </div>
-
-
-                {/* LOGO */}
-
-                <div className="vt-scene-brand">
-
-                  <div className="vt-scene-logo-ring">
-
-                    <div className="vt-scene-logo">
-
-                      <img
-                        src={
-                          vanTinLandLogo
-                        }
-                        alt="Vạn Tín Land"
-                      />
-
-                    </div>
-
-                  </div>
-
-
                   <span>
                     VẠN TÍN LAND
                   </span>
 
 
-                  <strong>
-                    REAL ESTATE
-                  </strong>
+                  <h2>
+
+                    Real Estate
+
+                  </h2>
+
+
+                  <p>
+
+                    Đồng hành cùng khách hàng
+                    trong hành trình tìm kiếm
+                    bất động sản phù hợp.
+
+                  </p>
+
+
+                  <div className="vt-home-visual-line" />
+
+
+                  <div className="vt-home-visual-location">
+
+                    <MapPin
+                      size={17}
+                    />
+
+                    42 Ỷ Lan
+
+                  </div>
 
                 </div>
 
 
-                {/* FLOATING CARDS */}
+                <div className="vt-home-floating-card first">
 
-                <div className="vt-scene-card vt-scene-card-one">
-
-                  <div className="vt-scene-card-icon">
-
-                    <Building2 size={17} />
-
-                  </div>
+                  <Building2
+                    size={21}
+                  />
 
 
                   <div>
 
                     <strong>
-                      100+
+                      Bất động sản
                     </strong>
 
                     <span>
-                      Bất động sản
+                      Mua & Cho thuê
                     </span>
 
                   </div>
@@ -632,19 +474,17 @@ export default function HomePage() {
                 </div>
 
 
-                <div className="vt-scene-card vt-scene-card-two">
+                <div className="vt-home-floating-card second">
 
-                  <div className="vt-scene-card-icon gold">
-
-                    <ShieldCheck size={17} />
-
-                  </div>
+                  <ShieldCheck
+                    size={21}
+                  />
 
 
                   <div>
 
                     <strong>
-                      Tin cậy
+                      Minh bạch
                     </strong>
 
                     <span>
@@ -655,27 +495,9 @@ export default function HomePage() {
 
                 </div>
 
-
-                <div className="vt-scene-badge">
-
-                  <span />
-
-                  PROPERTY EXPERIENCE
-
-                </div>
-
               </div>
 
             </div>
-
-          </div>
-
-
-          <div className="vt-home-scroll-hint">
-
-            <span />
-
-            CUỘN ĐỂ KHÁM PHÁ
 
           </div>
 
@@ -683,40 +505,122 @@ export default function HomePage() {
 
 
         {/* =================================================
-            NUMBERS
+            BENEFIT BAR
         ================================================= */}
 
-        <section className="vt-home-numbers">
+        <section className="vt-home-benefits">
 
           <div className="vt-home-container">
 
-            <div className="vt-home-number-grid vt-reveal">
+            <div className="vt-home-benefit-grid">
 
-              <Stat
-                value="100+"
-                label="Bất động sản"
-                description="Danh sách đang được cập nhật"
+              <BenefitItem
+                icon={
+                  <Search
+                    size={24}
+                  />
+                }
+                title="Tìm kiếm dễ dàng"
+                text="Nhanh chóng theo nhu cầu"
               />
 
 
-              <Stat
-                value="20+"
-                label="Dự án"
-                description="Thông tin đa dạng"
+              <BenefitItem
+                icon={
+                  <ShieldCheck
+                    size={24}
+                  />
+                }
+                title="Thông tin rõ ràng"
+                text="Dễ xem và dễ lựa chọn"
               />
 
 
-              <Stat
-                value="24/7"
-                label="Hỗ trợ"
-                description="Sẵn sàng đồng hành"
+              <BenefitItem
+                icon={
+                  <Building2
+                    size={24}
+                  />
+                }
+                title="Dự án đa dạng"
+                text="Khám phá nhiều lựa chọn"
               />
 
 
-              <Stat
-                value="01"
-                label="Nền tảng"
-                description="Trải nghiệm thống nhất"
+              <BenefitItem
+                icon={
+                  <MessageCircle
+                    size={24}
+                  />
+                }
+                title="Tư vấn trực tiếp"
+                text="Chọn chuyên viên phù hợp"
+              />
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        {/* =================================================
+            QUICK ACCESS
+        ================================================= */}
+
+        <section className="vt-home-explore">
+
+          <div className="vt-home-container">
+
+            <SectionHeading
+              kicker="KHÁM PHÁ"
+              title="Bắt đầu từ nhu cầu của bạn"
+              description="Các lựa chọn chính được bố trí đơn giản để bạn tìm đúng thông tin nhanh hơn."
+            />
+
+
+            <div className="vt-home-explore-grid">
+
+              <ExploreCard
+                icon={
+                  <Home
+                    size={30}
+                  />
+                }
+                label="MUA & THUÊ"
+                title="Bất động sản"
+                description="Tìm nhà, căn hộ, đất và các sản phẩm đang được giao dịch."
+                link="/properties"
+                button="Xem bất động sản"
+              />
+
+
+              <ExploreCard
+                icon={
+                  <Building2
+                    size={30}
+                  />
+                }
+                label="DỰ ÁN"
+                title="Dự án nổi bật"
+                description="Xem tổng quan, mặt bằng, quy mô, giá và các sản phẩm thuộc dự án."
+                link="/projects"
+                button="Xem dự án"
+                featured
+              />
+
+
+              <ExploreCard
+                icon={
+                  <Users
+                    size={30}
+                  />
+                }
+                label="TƯ VẤN"
+                title="Chuyên viên hỗ trợ"
+                description="Chọn chuyên viên để liên hệ trực tiếp qua Hotline hoặc Zalo."
+                link="/consultants"
+                button="Chọn chuyên viên"
               />
 
             </div>
@@ -734,40 +638,33 @@ export default function HomePage() {
 
           <div className="vt-home-container">
 
-            <div className="vt-home-section-heading vt-reveal">
+            <div className="vt-home-why-layout">
 
-              <div>
+              <div className="vt-home-why-copy">
 
-                <div className="vt-home-section-tag">
-
-                  <span />
-
+                <span>
                   VẠN TÍN LAND
-
-                </div>
+                </span>
 
 
                 <h2>
 
-                  Một cách tìm BĐS
+                  Tìm bất động sản
+                  {" "}
 
-                  <span>
-                    rõ ràng hơn.
-                  </span>
+                  <strong>
+                    đơn giản hơn.
+                  </strong>
 
                 </h2>
 
-              </div>
-
-
-              <div className="vt-home-heading-description">
 
                 <p>
 
-                  Từ tìm kiếm đến lưu sản phẩm
-                  và kết nối tư vấn,
-                  mọi thao tác được thiết kế
-                  để bạn dễ dàng đưa ra lựa chọn.
+                  Tập trung vào những thông tin
+                  khách hàng thật sự cần:
+                  sản phẩm, dự án và chuyên viên
+                  hỗ trợ trực tiếp.
 
                 </p>
 
@@ -778,154 +675,62 @@ export default function HomePage() {
 
                   Khám phá ngay
 
-                  <ArrowRight size={16} />
-
-                </Link>
-
-              </div>
-
-            </div>
-
-
-            <div className="vt-home-feature-grid">
-
-              <Feature
-                delay="0s"
-                number="01"
-                icon={
-                  <Search size={26} />
-                }
-                title="Tìm kiếm thông minh"
-                description="Tìm, lọc và sắp xếp bất động sản theo nhu cầu mà không cần thao tác phức tạp."
-              />
-
-
-              <Feature
-                delay=".10s"
-                number="02"
-                icon={
-                  <ShieldCheck size={26} />
-                }
-                title="Thông tin minh bạch"
-                description="Dễ dàng nhận biết thông tin bất động sản và trạng thái xác minh trên hệ thống."
-              />
-
-
-              <Feature
-                delay=".20s"
-                number="03"
-                icon={
-                  <Heart size={26} />
-                }
-                title="Lưu điều bạn thích"
-                description="Lưu bất động sản quan tâm để quay lại xem và cân nhắc bất cứ lúc nào."
-              />
-
-            </div>
-
-          </div>
-
-        </section>
-
-
-        {/* =================================================
-            EXPERIENCE
-        ================================================= */}
-
-        <section className="vt-home-experience">
-
-          <div className="vt-home-container">
-
-            <div className="vt-home-experience-card vt-reveal">
-
-              <div className="vt-home-experience-copy">
-
-                <div className="vt-home-section-tag light">
-
-                  <span />
-
-                  TRẢI NGHIỆM ĐƠN GIẢN
-
-                </div>
-
-
-                <h2>
-
-                  Từ nhu cầu
-
-                  <span>
-                    đến lựa chọn.
-                  </span>
-
-                </h2>
-
-
-                <p>
-
-                  Ba bước đơn giản để bắt đầu
-                  hành trình tìm kiếm bất động sản
-                  phù hợp trên Vạn Tín Land.
-
-                </p>
-
-
-                <Link
-                  to="/properties"
-                  className="vt-home-experience-link"
-                >
-
-                  Bắt đầu tìm kiếm
-
-                  <ArrowRight size={17} />
+                  <ArrowRight
+                    size={16}
+                  />
 
                 </Link>
 
               </div>
 
 
-              <div className="vt-home-steps">
+              <div className="vt-home-why-list">
 
-                <Step
+                <WhyItem
                   number="01"
                   icon={
-                    <Search size={21} />
+                    <Search
+                      size={22}
+                    />
                   }
-                  title="Tìm kiếm"
-                  text="Nhập nhu cầu và lựa chọn Mua hoặc Thuê."
+                  title="Tìm nhanh"
+                  text="Tìm theo từ khóa và nhu cầu mua hoặc thuê."
                 />
 
 
-                <div className="vt-step-connector">
-
-                  <span />
-
-                </div>
-
-
-                <Step
+                <WhyItem
                   number="02"
                   icon={
-                    <Heart size={21} />
+                    <Heart
+                      size={22}
+                    />
                   }
-                  title="Lựa chọn"
-                  text="Xem chi tiết và lưu sản phẩm bạn quan tâm."
+                  title="Lưu sản phẩm"
+                  text="Giữ lại những bất động sản bạn đang quan tâm."
                 />
 
 
-                <div className="vt-step-connector">
-
-                  <span />
-
-                </div>
-
-
-                <Step
+                <WhyItem
                   number="03"
                   icon={
-                    <MessageCircle size={21} />
+                    <ShieldCheck
+                      size={22}
+                    />
                   }
-                  title="Kết nối"
-                  text="Gửi yêu cầu để nhận hỗ trợ và tư vấn."
+                  title="Thông tin rõ ràng"
+                  text="Các thông tin được trình bày trực quan và dễ kiểm tra."
+                />
+
+
+                <WhyItem
+                  number="04"
+                  icon={
+                    <MessageCircle
+                      size={22}
+                    />
+                  }
+                  title="Kết nối trực tiếp"
+                  text="Chọn chuyên viên phù hợp để nhận tư vấn."
                 />
 
               </div>
@@ -945,38 +750,27 @@ export default function HomePage() {
 
           <div className="vt-home-container">
 
-            <div className="vt-home-cta-card vt-reveal">
+            <div className="vt-home-cta-card">
 
-              <div className="vt-home-cta-grid" />
+              <div className="vt-home-cta-decoration one" />
 
-              <div className="vt-home-cta-light" />
-
-
-              <div className="vt-home-cta-logo">
-
-                <img
-                  src={
-                    vanTinLandLogo
-                  }
-                  alt="Vạn Tín Land"
-                />
-
-              </div>
+              <div className="vt-home-cta-decoration two" />
 
 
-              <div className="vt-home-cta-copy">
+              <div className="vt-home-cta-content">
 
                 <span>
-                  VẠN TÍN LAND · REAL ESTATE
+                  VẠN TÍN LAND
                 </span>
 
 
                 <h2>
 
-                  Bất động sản phù hợp
+                  Bạn đã sẵn sàng tìm
+                  {" "}
 
                   <strong>
-                    bắt đầu từ đây.
+                    bất động sản phù hợp?
                   </strong>
 
                 </h2>
@@ -984,9 +778,9 @@ export default function HomePage() {
 
                 <p>
 
-                  Khám phá danh sách bất động sản
-                  hoặc gửi nhu cầu ký gửi để
-                  đội ngũ Vạn Tín Land hỗ trợ.
+                  Bắt đầu tìm kiếm ngay
+                  hoặc liên hệ chuyên viên
+                  để được hỗ trợ trực tiếp.
 
                 </p>
 
@@ -997,22 +791,24 @@ export default function HomePage() {
 
                 <Link
                   to="/properties"
-                  className="vt-home-cta-primary"
+                  className="primary"
                 >
 
                   Xem bất động sản
 
-                  <ArrowRight size={17} />
+                  <ArrowRight
+                    size={17}
+                  />
 
                 </Link>
 
 
                 <Link
-                  to="/consignment"
-                  className="vt-home-cta-secondary"
+                  to="/consultants"
+                  className="secondary"
                 >
 
-                  Ký gửi BĐS
+                  Liên hệ tư vấn
 
                 </Link>
 
@@ -1032,69 +828,35 @@ export default function HomePage() {
 
 
 /* =====================================================
-   BUILDING WINDOWS
+   BENEFIT ITEM
 ===================================================== */
 
-function BuildingWindows({
-  count,
+function BenefitItem({
+  icon,
+  title,
+  text,
 }) {
 
   return (
 
-    <div className="vt-building-windows">
+    <article className="vt-home-benefit-item">
 
-      {Array.from(
-        {
-          length:
-            count,
-        }
-      ).map(
-        (
-          _,
-          index
-        ) => (
+      <div className="vt-home-benefit-icon">
 
-          <span
-            key={
-              index
-            }
-          />
+        {icon}
 
-        )
-      )}
-
-    </div>
-  );
-}
-
-
-/* =====================================================
-   STAT
-===================================================== */
-
-function Stat({
-  value,
-  label,
-  description,
-}) {
-
-  return (
-
-    <article className="vt-home-stat">
-
-      <strong>
-        {value}
-      </strong>
+      </div>
 
 
       <div>
 
-        <h3>
-          {label}
-        </h3>
+        <strong>
+          {title}
+        </strong>
+
 
         <span>
-          {description}
+          {text}
         </span>
 
       </div>
@@ -1105,41 +867,84 @@ function Stat({
 
 
 /* =====================================================
-   FEATURE
+   SECTION HEADING
 ===================================================== */
 
-function Feature({
-  number,
-  icon,
+function SectionHeading({
+  kicker,
   title,
   description,
-  delay,
+}) {
+
+  return (
+
+    <div className="vt-home-section-heading">
+
+      <span>
+        {kicker}
+      </span>
+
+
+      <h2>
+        {title}
+      </h2>
+
+
+      <p>
+        {description}
+      </p>
+
+    </div>
+  );
+}
+
+
+/* =====================================================
+   EXPLORE CARD
+===================================================== */
+
+function ExploreCard({
+  icon,
+  label,
+  title,
+  description,
+  link,
+  button,
+  featured = false,
 }) {
 
   return (
 
     <article
-      className="vt-home-feature vt-reveal"
-      style={{
-        transitionDelay:
-          delay,
-      }}
+      className={
+        featured
+          ? "vt-home-explore-card featured"
+          : "vt-home-explore-card"
+      }
     >
 
-      <div className="vt-feature-top">
+      {featured && (
 
-        <div className="vt-feature-icon">
+        <div className="vt-home-explore-badge">
 
-          {icon}
+          NỔI BẬT
 
         </div>
+      )}
 
 
-        <span>
-          {number}
-        </span>
+      <div className="vt-home-explore-icon">
+
+        {icon}
 
       </div>
+
+
+      <span className="vt-home-explore-label">
+
+        {label}
+
+      </span>
 
 
       <h3>
@@ -1152,13 +957,19 @@ function Feature({
       </p>
 
 
-      <div className="vt-feature-bottom">
+      <Link
+        to={
+          link
+        }
+      >
 
-        <span />
+        {button}
 
-        <ArrowRight size={17} />
+        <ArrowRight
+          size={16}
+        />
 
-      </div>
+      </Link>
 
     </article>
   );
@@ -1166,10 +977,10 @@ function Feature({
 
 
 /* =====================================================
-   STEP
+   WHY ITEM
 ===================================================== */
 
-function Step({
+function WhyItem({
   number,
   icon,
   title,
@@ -1178,26 +989,36 @@ function Step({
 
   return (
 
-    <article className="vt-step">
+    <article className="vt-home-why-item">
 
-      <div className="vt-step-number">
-        {number}
-      </div>
+      <div className="vt-home-why-icon">
 
-
-      <div className="vt-step-icon">
         {icon}
+
       </div>
 
 
-      <h3>
-        {title}
-      </h3>
+      <div className="vt-home-why-item-content">
+
+        <div>
+
+          <span>
+            {number}
+          </span>
 
 
-      <p>
-        {text}
-      </p>
+          <strong>
+            {title}
+          </strong>
+
+        </div>
+
+
+        <p>
+          {text}
+        </p>
+
+      </div>
 
     </article>
   );
@@ -1205,7 +1026,7 @@ function Step({
 
 
 /* =====================================================
-   PAGE STYLES
+   STYLES
 ===================================================== */
 
 const PAGE_STYLES = `
@@ -1215,44 +1036,41 @@ const PAGE_STYLES = `
 ===================================================== */
 
 .vt-home-page {
-  --vt-blue: #2468f2;
-  --vt-blue-2: #4d8cff;
-  --vt-navy: #06142e;
-  --vt-navy-2: #0b2c63;
+  --vt-red: #d71920;
+  --vt-red-dark: #af1016;
+  --vt-red-deep: #8f0c12;
+  --vt-red-soft: #fff0f1;
+  --vt-red-soft-2: #fff7f7;
 
-  --vt-gold: #d8b86b;
-  --vt-gold-light: #f0d99a;
+  --vt-white: #ffffff;
 
-  --vt-text: #101828;
-  --vt-muted: #667085;
+  --vt-dark: #202020;
+  --vt-text: #3f3f46;
+  --vt-muted: #737373;
 
-  --vt-border: #e4eaf1;
+  --vt-border: #e8e8e8;
+  --vt-bg-soft: #fafafa;
 
   min-height: 100vh;
 
   overflow: hidden;
 
-  background:
-    #ffffff;
+  background: var(--vt-white);
 
-  color:
-    var(--vt-text);
+  color: var(--vt-dark);
 }
 
 
 .vt-home-container {
   width:
     min(
-      1240px,
+      1180px,
       calc(
-        100%
-        -
-        48px
+        100% - 48px
       )
     );
 
-  margin:
-    0 auto;
+  margin: 0 auto;
 }
 
 
@@ -1263,915 +1081,167 @@ const PAGE_STYLES = `
 .vt-home-hero {
   position: relative;
 
-  min-height: 760px;
-
   overflow: hidden;
 
   padding:
-    72px 0 55px;
-
-  background:
-    radial-gradient(
-      circle at 82% 28%,
-      rgba(
-        65,
-        128,
-        255,
-        .22
-      ),
-      transparent
-      27%
-    ),
-    linear-gradient(
-      122deg,
-      #020916 0%,
-      #07162f 47%,
-      #0b367c 100%
-    );
-
-  color:
-    #ffffff;
-}
-
-
-/* =====================================================
-   HERO BACKGROUND
-===================================================== */
-
-.vt-home-grid {
-  position: absolute;
-
-  inset: 0;
-
-  background-image:
-    linear-gradient(
-      rgba(
-        255,
-        255,
-        255,
-        .025
-      )
-      1px,
-      transparent
-      1px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(
-        255,
-        255,
-        255,
-        .025
-      )
-      1px,
-      transparent
-      1px
-    );
-
-  background-size:
-    58px 58px;
-
-  mask-image:
-    linear-gradient(
-      90deg,
-      transparent,
-      black 28%,
-      black
-    );
-
-  pointer-events: none;
-}
-
-
-.vt-home-noise {
-  position: absolute;
-
-  inset: 0;
-
-  opacity: .24;
-
-  pointer-events: none;
-
-  background:
-    radial-gradient(
-      circle at 12% 15%,
-      rgba(
-        255,
-        255,
-        255,
-        .08
-      )
-      0 1px,
-      transparent 2px
-    );
-
-  background-size:
-    36px 36px;
-}
-
-
-.vt-home-light {
-  position: absolute;
-
-  border-radius:
-    50%;
-
-  pointer-events:
-    none;
-
-  filter:
-    blur(4px);
-}
-
-
-.light-one {
-  width: 620px;
-  height: 620px;
-
-  right: -290px;
-  top: -330px;
-
-  background:
-    rgba(
-      59,
-      130,
-      246,
-      .15
-    );
-
-  animation:
-    vtLightOne
-    12s ease-in-out
-    infinite alternate;
-}
-
-
-.light-two {
-  width: 430px;
-  height: 430px;
-
-  left: 34%;
-  bottom: -350px;
-
-  background:
-    rgba(
-      67,
-      125,
-      255,
-      .10
-    );
-
-  animation:
-    vtLightTwo
-    14s ease-in-out
-    infinite alternate;
-}
-
-
-.light-three {
-  width: 230px;
-  height: 230px;
-
-  right: 34%;
-  top: 23%;
-
-  background:
-    rgba(
-      216,
-      184,
-      107,
-      .055
-    );
-
-  animation:
-    vtLightThree
-    9s ease-in-out
-    infinite alternate;
-}
-
-
-@keyframes vtLightOne {
-
-  to {
-    transform:
-      translate(
-        -80px,
-        70px
-      )
-      scale(1.12);
-  }
-
-}
-
-
-@keyframes vtLightTwo {
-
-  to {
-    transform:
-      translateX(
-        130px
-      )
-      scale(1.15);
-  }
-
-}
-
-
-@keyframes vtLightThree {
-
-  to {
-    transform:
-      translateY(
-        -70px
-      );
-  }
-
-}
-
-
-/* =====================================================
-   HERO LAYOUT
-===================================================== */
-
-.vt-home-hero-layout {
-  position: relative;
-
-  z-index: 3;
-
-  display: grid;
-
-  grid-template-columns:
-    minmax(
-      0,
-      1.12fr
-    )
-    minmax(
-      420px,
-      .88fr
-    );
-
-  align-items:
-    center;
-
-  gap:
+    28px
+    0
     70px;
-}
-
-
-/* =====================================================
-   BRAND PILL
-===================================================== */
-
-.vt-home-brand-pill {
-  width:
-    fit-content;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  gap:
-    10px;
-
-  margin-bottom:
-    27px;
-
-  padding:
-    7px 10px 7px 7px;
-
-  border:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .11
-    );
-
-  border-radius:
-    14px;
-
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .055
-    );
-
-  box-shadow:
-    inset
-    0 1px 0
-    rgba(
-      255,
-      255,
-      255,
-      .06
-    );
-
-  backdrop-filter:
-    blur(12px);
-
-  animation:
-    vtEnterDown
-    .65s ease both;
-}
-
-
-.vt-home-brand-mini-logo {
-  width: 39px;
-  height: 39px;
-
-  display: flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  overflow:
-    hidden;
-
-  padding:
-    4px;
-
-  border-radius:
-    10px;
-
-  background:
-    #ffffff;
-}
-
-
-.vt-home-brand-mini-logo img {
-  width: 100%;
-  height: 100%;
-
-  object-fit:
-    contain;
-}
-
-
-.vt-home-brand-pill > div:nth-child(2) {
-  display:
-    flex;
-
-  flex-direction:
-    column;
-
-  padding-right:
-    5px;
-}
-
-
-.vt-home-brand-pill strong {
-  color:
-    #ffffff;
-
-  font-size:
-    10px;
-
-  letter-spacing:
-    .10em;
-}
-
-
-.vt-home-brand-pill
-> div:nth-child(2)
-> span {
-  margin-top:
-    2px;
-
-  color:
-    rgba(
-      191,
-      219,
-      254,
-      .62
-    );
-
-  font-size:
-    7px;
-
-  font-weight:
-    700;
-
-  letter-spacing:
-    .18em;
-}
-
-
-.vt-home-brand-status {
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  gap:
-    5px;
-
-  padding-left:
-    10px;
-
-  border-left:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .09
-    );
-
-  color:
-    rgba(
-      226,
-      232,
-      240,
-      .56
-    );
-
-  font-size:
-    8px;
-}
-
-
-.vt-home-brand-status > span {
-  width: 6px;
-  height: 6px;
-
-  border-radius:
-    50%;
-
-  background:
-    #42d38b;
-
-  box-shadow:
-    0 0 0 4px
-    rgba(
-      66,
-      211,
-      139,
-      .10
-    );
-
-  animation:
-    vtStatusPulse
-    2.2s ease-in-out
-    infinite;
-}
-
-
-@keyframes vtStatusPulse {
-
-  50% {
-    box-shadow:
-      0 0 0 8px
-      rgba(
-        66,
-        211,
-        139,
-        0
-      );
-  }
-
-}
-
-
-/* =====================================================
-   HERO COPY
-===================================================== */
-
-.vt-home-kicker {
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  gap:
-    9px;
-
-  margin-bottom:
-    11px;
-
-  color:
-    #a9c6f8;
-
-  font-size:
-    9px;
-
-  font-weight:
-    800;
-
-  letter-spacing:
-    .16em;
-
-  animation:
-    vtEnterUp
-    .7s .06s ease both;
-}
-
-
-.vt-home-kicker-line {
-  width: 27px;
-  height: 2px;
-
-  border-radius:
-    99px;
 
   background:
     linear-gradient(
-      90deg,
-      #5a95ff,
-      var(--vt-gold)
-    );
-}
-
-
-.vt-home-copy h1 {
-  max-width:
-    720px;
-
-  margin:
-    0 0 22px;
-
-  color:
-    #ffffff;
-
-  font-size:
-    clamp(
-      50px,
-      5.4vw,
-      76px
-    );
-
-  line-height:
-    .96;
-
-  letter-spacing:
-    -.058em;
-
-  animation:
-    vtEnterUp
-    .8s .10s ease both;
-}
-
-
-.vt-home-copy h1 span,
-.vt-home-copy h1 em {
-  display:
-    block;
-
-  font-style:
-    normal;
-}
-
-
-.vt-home-copy h1 span {
-  margin-top:
-    7px;
-
-  color:
-    #79a9ff;
-}
-
-
-.vt-home-copy h1 em {
-  margin-top:
-    6px;
-
-  color:
-    transparent;
-
-  background:
-    linear-gradient(
-      90deg,
+      180deg,
       #ffffff 0%,
-      #cbdcff 60%,
-      #f0d99a 100%
+      #ffffff 68%,
+      #fff8f8 100%
     );
-
-  background-clip:
-    text;
-
-  -webkit-background-clip:
-    text;
-
-  -webkit-text-fill-color:
-    transparent;
 }
 
 
-.vt-home-description {
-  max-width:
-    610px;
+.vt-home-hero::before {
+  content: "";
 
-  margin:
-    0;
+  position: absolute;
 
-  color:
+  width: 520px;
+  height: 520px;
+
+  right: -230px;
+  top: 100px;
+
+  border-radius: 50%;
+
+  background:
     rgba(
-      226,
-      232,
-      240,
-      .70
+      215,
+      25,
+      32,
+      .045
     );
 
-  font-size:
-    14px;
-
-  line-height:
-    1.82;
-
-  animation:
-    vtEnterUp
-    .8s .17s ease both;
-}
-
-
-.vt-home-trust-list {
-  display:
-    flex;
-
-  flex-wrap:
-    wrap;
-
-  gap:
-    18px;
-
-  margin-top:
-    22px;
-
-  animation:
-    vtEnterUp
-    .8s .23s ease both;
-}
-
-
-.vt-home-trust-list > span {
-  display:
-    inline-flex;
-
-  align-items:
-    center;
-
-  gap:
-    6px;
-
-  color:
-    rgba(
-      226,
-      232,
-      240,
-      .78
-    );
-
-  font-size:
-    9.5px;
-
-  font-weight:
-    650;
-}
-
-
-.vt-home-trust-list svg {
-  color:
-    var(--vt-gold-light);
+  pointer-events: none;
 }
 
 
 /* =====================================================
-   SEARCH
-   QUAN TRỌNG:
-   KHÔNG ABSOLUTE
-   KHÔNG ĐÈ SECTION
+   SEARCH TOP
 ===================================================== */
 
 .vt-home-search {
-  position:
-    relative;
+  position: relative;
 
-  width:
-    100%;
+  z-index: 5;
 
-  max-width:
-    720px;
+  width: 100%;
 
-  margin-top:
-    30px;
+  margin-bottom: 55px;
 
-  padding:
-    16px;
-
-  overflow:
-    hidden;
+  padding: 16px;
 
   border:
     1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .16
-    );
+    #ededed;
 
-  border-radius:
-    20px;
+  border-radius: 16px;
 
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .975
-    );
-
-  color:
-    var(--vt-text);
+  background: #ffffff;
 
   box-shadow:
-    0 27px 70px
+    0 14px 40px
     rgba(
-      0,
-      0,
-      0,
-      .26
+      31,
+      31,
+      31,
+      .07
     );
-
-  animation:
-    vtSearchEnter
-    .85s .28s
-    ease both;
 }
 
 
-.vt-home-search::before {
-  content: "";
+.vt-home-search-top {
+  display: flex;
 
-  position:
-    absolute;
+  align-items: flex-end;
 
-  width:
-    220px;
+  justify-content: space-between;
 
-  height:
-    220px;
+  gap: 20px;
 
-  right:
-    -130px;
-
-  top:
-    -150px;
-
-  border-radius:
-    50%;
-
-  background:
-    rgba(
-      36,
-      104,
-      242,
-      .055
-    );
-
-  pointer-events:
-    none;
+  margin-bottom: 12px;
 }
 
 
-.vt-home-search-head {
-  position:
-    relative;
+.vt-home-search-top > div:first-child {
+  display: flex;
 
-  z-index:
-    2;
-
-  display:
-    flex;
-
-  align-items:
-    flex-end;
-
-  justify-content:
-    space-between;
-
-  gap:
-    20px;
-
-  margin-bottom:
-    12px;
+  flex-direction: column;
 }
 
 
-.vt-home-search-head
-> div:first-child {
-  display:
-    flex;
+.vt-home-search-top > div:first-child > span {
+  color: var(--vt-red);
 
-  flex-direction:
-    column;
+  font-size: 9px;
+
+  font-weight: 850;
+
+  letter-spacing: .13em;
 }
 
 
-.vt-home-search-head
-> div:first-child
-> span {
-  color:
-    #98a2b3;
+.vt-home-search-top > div:first-child > strong {
+  margin-top: 3px;
 
-  font-size:
-    7.5px;
+  color: #242424;
 
-  font-weight:
-    800;
-
-  letter-spacing:
-    .15em;
+  font-size: 15px;
 }
 
 
-.vt-home-search-head
-> div:first-child
-> strong {
-  margin-top:
-    3px;
+.vt-home-search-tabs {
+  display: flex;
 
-  color:
-    #172033;
+  gap: 4px;
 
-  font-size:
-    14px;
+  padding: 4px;
+
+  border-radius: 10px;
+
+  background: #f3f3f3;
 }
 
 
-/* =====================================================
-   SEARCH TABS
-===================================================== */
+.vt-home-search-tabs button {
+  min-width: 88px;
 
-.vt-home-tabs {
-  display:
-    flex;
+  min-height: 35px;
 
-  gap:
-    3px;
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 6px;
 
   padding:
-    3px;
+    0
+    13px;
 
-  border-radius:
-    10px;
+  border: 0;
 
-  background:
-    #eef2f7;
-}
+  border-radius: 8px;
 
+  background: transparent;
 
-.vt-home-tabs button {
-  min-height:
-    34px;
+  color: #6b6b6b;
 
-  display:
-    inline-flex;
+  font-family: inherit;
 
-  align-items:
-    center;
+  font-size: 11px;
 
-  justify-content:
-    center;
+  font-weight: 750;
 
-  gap:
-    6px;
-
-  padding:
-    0 13px;
-
-  border:
-    0;
-
-  border-radius:
-    8px;
-
-  background:
-    transparent;
-
-  color:
-    #667085;
-
-  font-family:
-    inherit;
-
-  font-size:
-    10px;
-
-  font-weight:
-    750;
-
-  cursor:
-    pointer;
+  cursor: pointer;
 
   transition:
     background .2s ease,
@@ -2180,272 +1250,155 @@ const PAGE_STYLES = `
 }
 
 
-.vt-home-tabs button.active {
-  background:
-    #ffffff;
+.vt-home-search-tabs button.active {
+  background: #ffffff;
 
-  color:
-    var(--vt-blue);
+  color: var(--vt-red);
 
   box-shadow:
     0 3px 10px
     rgba(
-      15,
-      23,
-      42,
-      .09
+      0,
+      0,
+      0,
+      .08
     );
 }
 
 
-/* =====================================================
-   SEARCH MAIN
-===================================================== */
-
-.vt-home-search-main {
-  position:
-    relative;
-
-  z-index:
-    2;
-
-  display:
-    grid;
+.vt-home-search-row {
+  display: grid;
 
   grid-template-columns:
     minmax(
       0,
       1fr
     )
-    155px;
+    170px;
 
-  gap:
-    9px;
+  gap: 10px;
 }
 
 
 .vt-home-search-field {
-  min-height:
-    60px;
+  min-height: 61px;
 
-  display:
-    flex;
+  display: flex;
 
-  align-items:
-    center;
+  align-items: center;
 
-  gap:
-    12px;
+  gap: 12px;
 
   padding:
-    0 15px;
+    0
+    17px;
 
   border:
     1px solid
-    #dfe5ec;
+    #e3e3e3;
 
-  border-radius:
-    12px;
+  border-radius: 11px;
 
-  background:
-    #f8fafc;
+  background: #fafafa;
+
+  color: var(--vt-red);
 
   transition:
-    background .2s ease,
     border-color .2s ease,
-    box-shadow .2s ease;
+    box-shadow .2s ease,
+    background .2s ease;
 }
 
 
 .vt-home-search-field:focus-within {
   border-color:
     rgba(
-      36,
-      104,
-      242,
-      .45
+      215,
+      25,
+      32,
+      .42
     );
 
-  background:
-    #ffffff;
+  background: white;
 
   box-shadow:
     0 0 0 4px
     rgba(
-      36,
-      104,
-      242,
+      215,
+      25,
+      32,
       .06
     );
 }
 
 
-.vt-home-search-icon {
-  width:
-    38px;
+.vt-home-search-field input {
+  width: 100%;
 
-  height:
-    38px;
+  min-width: 0;
 
-  flex-shrink:
-    0;
+  border: 0;
 
-  display:
-    flex;
+  outline: none;
 
-  align-items:
-    center;
+  background: transparent;
 
-  justify-content:
-    center;
+  color: #252525;
 
-  border-radius:
-    10px;
+  font-family: inherit;
 
-  background:
-    #eaf2ff;
-
-  color:
-    var(--vt-blue);
+  font-size: 13px;
 }
 
 
-.vt-home-search-input-wrap {
-  min-width:
-    0;
-
-  flex:
-    1;
-
-  display:
-    flex;
-
-  flex-direction:
-    column;
+.vt-home-search-field input::placeholder {
+  color: #a0a0a0;
 }
 
 
-.vt-home-search-input-wrap
-> span {
-  margin-bottom:
-    2px;
+.vt-home-search-button {
+  min-height: 61px;
 
-  color:
-    #98a2b3;
+  display: inline-flex;
 
-  font-size:
-    7px;
+  align-items: center;
 
-  font-weight:
-    800;
+  justify-content: center;
 
-  letter-spacing:
-    .13em;
-}
-
-
-.vt-home-search-input-wrap
-input {
-  width:
-    100%;
-
-  min-width:
-    0;
+  gap: 8px;
 
   padding:
-    0;
+    0
+    18px;
 
-  border:
-    0;
+  border: 0;
 
-  outline:
-    0;
-
-  background:
-    transparent;
-
-  color:
-    #101828;
-
-  font-family:
-    inherit;
-
-  font-size:
-    12.5px;
-}
-
-
-.vt-home-search-input-wrap
-input::placeholder {
-  color:
-    #a3abba;
-}
-
-
-/* =====================================================
-   SEARCH BUTTON
-===================================================== */
-
-.vt-home-search-submit {
-  position:
-    relative;
-
-  min-height:
-    60px;
-
-  overflow:
-    hidden;
-
-  display:
-    inline-flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  gap:
-    7px;
-
-  padding:
-    0 15px;
-
-  border:
-    0;
-
-  border-radius:
-    12px;
+  border-radius: 11px;
 
   background:
     linear-gradient(
       135deg,
-      #2a6cf3,
-      #1046b7
+      var(--vt-red),
+      var(--vt-red-dark)
     );
 
-  color:
-    #ffffff;
+  color: white;
 
-  font-family:
-    inherit;
+  font-family: inherit;
 
-  font-size:
-    10.5px;
+  font-size: 12px;
 
-  font-weight:
-    800;
+  font-weight: 800;
 
-  cursor:
-    pointer;
+  cursor: pointer;
 
   box-shadow:
-    0 12px 28px
+    0 12px 25px
     rgba(
-      36,
-      104,
-      242,
-      .27
+      215,
+      25,
+      32,
+      .22
     );
 
   transition:
@@ -2454,1453 +1407,849 @@ input::placeholder {
 }
 
 
-.vt-home-search-submit:hover {
+.vt-home-search-button:hover {
   transform:
     translateY(-2px);
 
   box-shadow:
-    0 17px 37px
+    0 16px 32px
     rgba(
-      36,
-      104,
-      242,
-      .34
+      215,
+      25,
+      32,
+      .28
     );
 }
 
 
-.vt-home-button-shine {
-  position:
-    absolute;
+.vt-home-search-bottom {
+  display: flex;
 
-  width:
-    42px;
+  align-items: center;
 
-  height:
-    180%;
+  justify-content: space-between;
 
-  left:
-    -80px;
+  gap: 20px;
 
-  top:
-    -40%;
-
-  transform:
-    rotate(20deg);
-
-  background:
-    linear-gradient(
-      90deg,
-      transparent,
-      rgba(
-        255,
-        255,
-        255,
-        .24
-      ),
-      transparent
-    );
-
-  animation:
-    vtButtonShine
-    4.5s ease-in-out
-    infinite;
+  margin-top: 10px;
 }
 
 
-@keyframes vtButtonShine {
+.vt-home-search-bottom > div {
+  display: flex;
 
-  0%,
-  65% {
-    left:
-      -80px;
-  }
+  align-items: center;
 
-  90%,
-  100% {
-    left:
-      130%;
-  }
+  gap: 6px;
 
+  color: #969696;
+
+  font-size: 9px;
+}
+
+
+.vt-home-search-bottom > div svg {
+  color: var(--vt-red);
+}
+
+
+.vt-home-search-bottom a {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  color: var(--vt-red);
+
+  font-size: 9px;
+
+  font-weight: 800;
+
+  text-decoration: none;
 }
 
 
 /* =====================================================
-   SEARCH FOOTER
+   HERO LAYOUT
 ===================================================== */
 
-.vt-home-search-footer {
-  position:
-    relative;
-
-  z-index:
-    2;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    space-between;
-
-  gap:
-    20px;
-
-  margin-top:
-    9px;
-}
-
-
-.vt-home-search-footer
-> div {
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  gap:
-    5px;
-
-  color:
-    #98a2b3;
-
-  font-size:
-    8.5px;
-}
-
-
-.vt-home-search-footer
-> div svg {
-  color:
-    #b78d3c;
-}
-
-
-.vt-home-search-footer a {
-  display:
-    inline-flex;
-
-  align-items:
-    center;
-
-  gap:
-    5px;
-
-  color:
-    var(--vt-blue);
-
-  font-size:
-    8.5px;
-
-  font-weight:
-    750;
-
-  text-decoration:
-    none;
-}
-
-
-/* =====================================================
-   SCENE
-===================================================== */
-
-.vt-home-scene {
-  position:
-    relative;
-
-  min-height:
-    610px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  isolation:
-    isolate;
-
-  animation:
-    vtSceneEnter
-    .9s .12s ease both;
-}
-
-
-.vt-scene-glow {
-  position:
-    absolute;
-
-  z-index:
-    -3;
-
-  width:
-    460px;
-
-  height:
-    460px;
-
-  border-radius:
-    50%;
-
-  background:
-    radial-gradient(
-      circle,
-      rgba(
-        70,
-        140,
-        255,
-        .27
-      ),
-      rgba(
-        70,
-        140,
-        255,
-        .06
-      ) 48%,
-      transparent 70%
-    );
-}
-
-
-.vt-scene-orbit {
-  position:
-    absolute;
-
-  z-index:
-    -2;
-
-  border-radius:
-    50%;
-
-  pointer-events:
-    none;
-}
-
-
-.orbit-a {
-  width:
-    470px;
-
-  height:
-    470px;
-
-  border:
-    1px dashed
-    rgba(
-      216,
-      184,
-      107,
-      .14
-    );
-
-  animation:
-    vtRotate
-    35s linear
-    infinite;
-}
-
-
-.orbit-b {
-  width:
-    390px;
-
-  height:
-    390px;
-
-  border:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .075
-    );
-
-  animation:
-    vtRotateReverse
-    28s linear
-    infinite;
-}
-
-
-@keyframes vtRotate {
-
-  to {
-    transform:
-      rotate(
-        360deg
-      );
-  }
-
-}
-
-
-@keyframes vtRotateReverse {
-
-  to {
-    transform:
-      rotate(
-        -360deg
-      );
-  }
-
-}
-
-
-/* =====================================================
-   BLUEPRINT BUILDINGS
-===================================================== */
-
-.vt-building-world {
-  position:
-    absolute;
-
-  z-index:
-    -1;
-
-  left:
-    50%;
-
-  bottom:
-    38px;
-
-  width:
-    440px;
-
-  height:
-    370px;
-
-  transform:
-    translateX(
-      -50%
-    );
-
-  display:
-    flex;
-
-  align-items:
-    flex-end;
-
-  justify-content:
-    center;
-
-  gap:
-    11px;
-
-  opacity:
-    .38;
-}
-
-
-.vt-building {
-  position:
-    relative;
-
-  overflow:
-    hidden;
-
-  border:
-    1px solid
-    rgba(
-      159,
-      195,
-      255,
-      .27
-    );
-
-  background:
-    linear-gradient(
-      180deg,
-      rgba(
-        103,
-        158,
-        255,
-        .08
-      ),
-      rgba(
-        103,
-        158,
-        255,
-        .015
-      )
-    );
-
-  box-shadow:
-    inset
-    0 0 25px
-    rgba(
-      97,
-      155,
-      255,
-      .035
-    );
-}
-
-
-.building-left {
-  width:
-    92px;
-
-  height:
-    210px;
-
-  animation:
-    vtBuildingFloatOne
-    7s ease-in-out
-    infinite;
-}
-
-
-.building-center {
-  width:
-    125px;
-
-  height:
-    330px;
-
-  animation:
-    vtBuildingFloatTwo
-    8s ease-in-out
-    infinite;
-}
-
-
-.building-right {
-  width:
-    100px;
-
-  height:
-    250px;
-
-  animation:
-    vtBuildingFloatThree
-    7.5s ease-in-out
-    infinite;
-}
-
-
-.vt-building-roof {
-  position:
-    absolute;
-
-  width:
-    55px;
-
-  height:
-    22px;
-
-  left:
-    50%;
-
-  top:
-    -1px;
-
-  transform:
-    translateX(
-      -50%
-    );
-
-  border:
-    1px solid
-    rgba(
-      159,
-      195,
-      255,
-      .27
-    );
-}
-
-
-.vt-building-crown {
-  position:
-    absolute;
-
-  top:
-    12px;
-
-  left:
-    50%;
-
-  transform:
-    translateX(
-      -50%
-    );
-
-  display:
-    flex;
-
-  gap:
-    6px;
-}
-
-
-.vt-building-crown span {
-  width:
-    3px;
-
-  height:
-    28px;
-
-  background:
-    rgba(
-      184,
-      210,
-      255,
-      .27
-    );
-}
-
-
-.vt-building-windows {
-  position:
-    absolute;
-
-  inset:
-    47px 12px 15px;
-
-  display:
-    grid;
-
-  grid-template-columns:
-    repeat(
-      4,
-      1fr
-    );
-
-  align-content:
-    start;
-
-  gap:
-    10px 8px;
-}
-
-
-.vt-building-windows span {
-  height:
-    6px;
-
-  border:
-    1px solid
-    rgba(
-      170,
-      203,
-      255,
-      .27
-    );
-
-  background:
-    rgba(
-      116,
-      171,
-      255,
-      .05
-    );
-
-  animation:
-    vtWindowGlow
-    4s ease-in-out
-    infinite;
-}
-
-
-.vt-building-windows
-span:nth-child(3n) {
-  animation-delay:
-    .8s;
-}
-
-
-.vt-building-windows
-span:nth-child(4n) {
-  animation-delay:
-    1.5s;
-}
-
-
-@keyframes vtWindowGlow {
-
-  50% {
-    background:
-      rgba(
-        216,
-        184,
-        107,
-        .19
-      );
-
-    border-color:
-      rgba(
-        240,
-        217,
-        154,
-        .32
-      );
-  }
-
-}
-
-
-@keyframes vtBuildingFloatOne {
-
-  50% {
-    transform:
-      translateY(
-        -8px
-      );
-  }
-
-}
-
-
-@keyframes vtBuildingFloatTwo {
-
-  50% {
-    transform:
-      translateY(
-        -11px
-      );
-  }
-
-}
-
-
-@keyframes vtBuildingFloatThree {
-
-  50% {
-    transform:
-      translateY(
-        -6px
-      );
-  }
-
-}
-
-
-/* =====================================================
-   SCENE LOGO
-===================================================== */
-
-.vt-scene-brand {
-  position:
-    relative;
-
-  z-index:
-    4;
-
-  display:
-    flex;
-
-  flex-direction:
-    column;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  text-align:
-    center;
-
-  animation:
-    vtLogoFloat
-    5s ease-in-out
-    infinite;
-}
-
-
-.vt-scene-logo-ring {
-  width:
-    165px;
-
-  height:
-    165px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  margin-bottom:
-    18px;
-
-  border:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .10
-    );
-
-  border-radius:
-    50%;
-
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .025
-    );
-
-  box-shadow:
-    0 0 0 18px
-    rgba(
-      255,
-      255,
-      255,
-      .018
-    ),
-    0 25px 60px
-    rgba(
-      0,
-      0,
-      0,
-      .20
-    );
-
-  backdrop-filter:
-    blur(10px);
-}
-
-
-.vt-scene-logo {
-  width:
-    118px;
-
-  height:
-    118px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  padding:
-    11px;
-
-  overflow:
-    hidden;
-
-  border-radius:
-    26px;
-
-  background:
-    #ffffff;
-
-  box-shadow:
-    0 20px 45px
-    rgba(
-      0,
-      0,
-      0,
-      .23
-    );
-}
-
-
-.vt-scene-logo img {
-  width:
-    100%;
-
-  height:
-    100%;
-
-  object-fit:
-    contain;
-}
-
-
-.vt-scene-brand > span {
-  color:
-    #ffffff;
-
-  font-size:
-    15px;
-
-  font-weight:
-    850;
-
-  letter-spacing:
-    .12em;
-
-  text-shadow:
-    0 6px 20px
-    rgba(
-      0,
-      0,
-      0,
-      .35
-    );
-}
-
-
-.vt-scene-brand > strong {
-  margin-top:
-    4px;
-
-  color:
-    var(--vt-gold-light);
-
-  font-size:
-    7.5px;
-
-  letter-spacing:
-    .23em;
-}
-
-
-@keyframes vtLogoFloat {
-
-  50% {
-    transform:
-      translateY(
-        -10px
-      );
-  }
-
-}
-
-
-/* =====================================================
-   SCENE FLOATING CARDS
-===================================================== */
-
-.vt-scene-card {
-  position:
-    absolute;
-
-  z-index:
-    6;
-
-  min-width:
-    165px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  gap:
-    9px;
-
-  padding:
-    9px 11px;
-
-  border:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .10
-    );
-
-  border-radius:
-    12px;
-
-  background:
-    rgba(
-      3,
-      15,
-      35,
-      .80
-    );
-
-  box-shadow:
-    0 18px 40px
-    rgba(
-      0,
-      0,
-      0,
-      .20
-    );
-
-  backdrop-filter:
-    blur(13px);
-}
-
-
-.vt-scene-card-one {
-  left:
-    4px;
-
-  top:
-    160px;
-
-  animation:
-    vtCardFloatOne
-    5.5s ease-in-out
-    infinite;
-}
-
-
-.vt-scene-card-two {
-  right:
-    0;
-
-  bottom:
-    137px;
-
-  animation:
-    vtCardFloatTwo
-    6s ease-in-out
-    infinite;
-}
-
-
-.vt-scene-card-icon {
-  width:
-    36px;
-
-  height:
-    36px;
-
-  flex-shrink:
-    0;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  border-radius:
-    9px;
-
-  background:
-    linear-gradient(
-      145deg,
-      #2f73f5,
-      #1249bc
-    );
-
-  color:
-    #ffffff;
-}
-
-
-.vt-scene-card-icon.gold {
-  background:
-    linear-gradient(
-      145deg,
-      #dfc574,
-      #a57b29
-    );
-}
-
-
-.vt-scene-card
-> div:last-child {
-  display:
-    flex;
-
-  flex-direction:
-    column;
-}
-
-
-.vt-scene-card strong {
-  color:
-    #ffffff;
-
-  font-size:
-    10px;
-}
-
-
-.vt-scene-card span {
-  margin-top:
-    2px;
-
-  color:
-    rgba(
-      203,
-      213,
-      225,
-      .59
-    );
-
-  font-size:
-    7.5px;
-}
-
-
-@keyframes vtCardFloatOne {
-
-  50% {
-    transform:
-      translateY(
-        -9px
-      );
-  }
-
-}
-
-
-@keyframes vtCardFloatTwo {
-
-  50% {
-    transform:
-      translateY(
-        9px
-      );
-  }
-
-}
-
-
-.vt-scene-badge {
-  position:
-    absolute;
-
-  right:
-    40px;
-
-  top:
-    82px;
-
-  display:
-    inline-flex;
-
-  align-items:
-    center;
-
-  gap:
-    7px;
-
-  color:
-    rgba(
-      219,
-      234,
-      254,
-      .48
-    );
-
-  font-size:
-    7px;
-
-  font-weight:
-    750;
-
-  letter-spacing:
-    .18em;
-
-  transform:
-    rotate(
-      90deg
-    );
-
-  transform-origin:
-    right center;
-}
-
-
-.vt-scene-badge > span {
-  width:
-    24px;
-
-  height:
-    1px;
-
-  background:
-    rgba(
-      216,
-      184,
-      107,
-      .55
-    );
-}
-
-
-/* =====================================================
-   SCROLL
-===================================================== */
-
-.vt-home-scroll-hint {
-  position:
-    absolute;
-
-  z-index:
-    4;
-
-  right:
-    28px;
-
-  bottom:
-    30px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  gap:
-    8px;
-
-  color:
-    rgba(
-      226,
-      232,
-      240,
-      .35
-    );
-
-  font-size:
-    6.5px;
-
-  font-weight:
-    750;
-
-  letter-spacing:
-    .18em;
-
-  transform:
-    rotate(
-      90deg
-    );
-
-  transform-origin:
-    right bottom;
-}
-
-
-.vt-home-scroll-hint span {
-  width:
-    30px;
-
-  height:
-    1px;
-
-  background:
-    rgba(
-      216,
-      184,
-      107,
-      .45
-    );
-}
-
-
-/* =====================================================
-   NUMBERS
-===================================================== */
-
-.vt-home-numbers {
-  padding:
-    42px 0
-    68px;
-
-  background:
-    #ffffff;
-}
-
-
-.vt-home-number-grid {
-  display:
-    grid;
-
-  grid-template-columns:
-    repeat(
-      4,
-      1fr
-    );
-
-  overflow:
-    hidden;
-
-  border:
-    1px solid
-    #e5eaf0;
-
-  border-radius:
-    18px;
-
-  background:
-    #ffffff;
-
-  box-shadow:
-    0 16px 50px
-    rgba(
-      15,
-      23,
-      42,
-      .055
-    );
-}
-
-
-.vt-home-stat {
-  min-height:
-    105px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  gap:
-    14px;
-
-  padding:
-    20px;
-
-  border-right:
-    1px solid
-    #edf0f4;
-}
-
-
-.vt-home-stat:last-child {
-  border-right:
-    0;
-}
-
-
-.vt-home-stat > strong {
-  color:
-    var(--vt-blue);
-
-  font-size:
-    29px;
-
-  letter-spacing:
-    -.04em;
-}
-
-
-.vt-home-stat > div {
-  display:
-    flex;
-
-  flex-direction:
-    column;
-}
-
-
-.vt-home-stat h3 {
-  margin:
-    0;
-
-  color:
-    #1d2939;
-
-  font-size:
-    10.5px;
-}
-
-
-.vt-home-stat span {
-  margin-top:
-    3px;
-
-  color:
-    #98a2b3;
-
-  font-size:
-    7.5px;
-}
-
-
-/* =====================================================
-   WHY
-===================================================== */
-
-.vt-home-why {
-  position:
-    relative;
-
-  padding:
-    65px 0
-    105px;
-
-  background:
-    radial-gradient(
-      circle at 90% 5%,
-      rgba(
-        36,
-        104,
-        242,
-        .045
-      ),
-      transparent 27%
-    ),
-    #ffffff;
-}
-
-
-.vt-home-section-heading {
-  display:
-    grid;
+.vt-home-hero-layout {
+  display: grid;
 
   grid-template-columns:
     minmax(
       0,
       1fr
     )
-    420px;
-
-  align-items:
-    end;
-
-  gap:
-    70px;
-
-  margin-bottom:
-    42px;
-}
-
-
-.vt-home-section-tag {
-  display:
-    inline-flex;
-
-  align-items:
-    center;
-
-  gap:
-    8px;
-
-  margin-bottom:
-    10px;
-
-  color:
-    var(--vt-blue);
-
-  font-size:
-    8.5px;
-
-  font-weight:
-    850;
-
-  letter-spacing:
-    .15em;
-}
-
-
-.vt-home-section-tag > span {
-  width:
-    22px;
-
-  height:
-    2px;
-
-  background:
-    linear-gradient(
-      90deg,
-      var(--vt-blue),
-      var(--vt-gold)
-    );
-}
-
-
-.vt-home-section-heading h2 {
-  max-width:
-    650px;
-
-  margin:
-    0;
-
-  color:
-    #101828;
-
-  font-size:
-    clamp(
-      36px,
-      4vw,
-      49px
+    minmax(
+      420px,
+      .85fr
     );
 
-  line-height:
-    1.07;
+  align-items: center;
 
-  letter-spacing:
-    -.045em;
-}
-
-
-.vt-home-section-heading h2
-span {
-  display:
-    block;
-
-  color:
-    var(--vt-blue);
-}
-
-
-.vt-home-heading-description
-p {
-  margin:
-    0 0 14px;
-
-  color:
-    #667085;
-
-  font-size:
-    11.5px;
-
-  line-height:
-    1.8;
-}
-
-
-.vt-home-heading-description
-a {
-  display:
-    inline-flex;
-
-  align-items:
-    center;
-
-  gap:
-    6px;
-
-  color:
-    var(--vt-blue);
-
-  font-size:
-    9.5px;
-
-  font-weight:
-    750;
-
-  text-decoration:
-    none;
+  gap: 75px;
 }
 
 
 /* =====================================================
-   FEATURES
+   HERO COPY
 ===================================================== */
 
-.vt-home-feature-grid {
-  display:
-    grid;
+.vt-home-eyebrow {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 14px;
+
+  color: var(--vt-red);
+
+  font-size: 10px;
+
+  font-weight: 850;
+
+  letter-spacing: .14em;
+}
+
+
+.vt-home-eyebrow > span {
+  width: 31px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: var(--vt-red);
+}
+
+
+.vt-home-hero-copy h1 {
+  max-width: 700px;
+
+  margin:
+    0
+    0
+    20px;
+
+  color: #222222;
+
+  font-size:
+    clamp(
+      44px,
+      5.5vw,
+      72px
+    );
+
+  line-height: 1;
+
+  letter-spacing: -.055em;
+}
+
+
+.vt-home-hero-copy h1 span {
+  color: var(--vt-red);
+}
+
+
+.vt-home-hero-copy > p {
+  max-width: 570px;
+
+  margin: 0;
+
+  color: #696969;
+
+  font-size: 15px;
+
+  line-height: 1.8;
+}
+
+
+.vt-home-hero-actions {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 11px;
+
+  margin-top: 28px;
+}
+
+
+.vt-home-primary-button,
+.vt-home-secondary-button {
+  min-height: 49px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  padding:
+    0
+    19px;
+
+  border-radius: 9px;
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+  text-decoration: none;
+
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    background .2s ease;
+}
+
+
+.vt-home-primary-button {
+  background:
+    linear-gradient(
+      135deg,
+      var(--vt-red),
+      var(--vt-red-dark)
+    );
+
+  color: white;
+
+  box-shadow:
+    0 12px 28px
+    rgba(
+      215,
+      25,
+      32,
+      .2
+    );
+}
+
+
+.vt-home-primary-button:hover {
+  transform:
+    translateY(-2px);
+
+  box-shadow:
+    0 16px 32px
+    rgba(
+      215,
+      25,
+      32,
+      .27
+    );
+}
+
+
+.vt-home-secondary-button {
+  border:
+    1px solid
+    #e1b1b3;
+
+  background: white;
+
+  color: var(--vt-red);
+}
+
+
+.vt-home-secondary-button:hover {
+  background: var(--vt-red-soft);
+}
+
+
+.vt-home-trust {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 19px;
+
+  margin-top: 25px;
+}
+
+
+.vt-home-trust > div {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  color: #707070;
+
+  font-size: 10px;
+
+  font-weight: 650;
+}
+
+
+.vt-home-trust svg {
+  color: var(--vt-red);
+}
+
+
+/* =====================================================
+   HERO VISUAL
+===================================================== */
+
+.vt-home-hero-visual {
+  position: relative;
+
+  min-height: 470px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+}
+
+
+.vt-home-red-shape {
+  position: absolute;
+
+  border-radius: 50%;
+
+  background: var(--vt-red-soft);
+}
+
+
+.vt-home-red-shape.one {
+  width: 390px;
+
+  height: 390px;
+
+  right: 20px;
+
+  bottom: 20px;
+}
+
+
+.vt-home-red-shape.two {
+  width: 130px;
+
+  height: 130px;
+
+  left: 15px;
+
+  top: 20px;
+
+  opacity: .72;
+}
+
+
+.vt-home-visual-card {
+  position: relative;
+
+  z-index: 2;
+
+  width: 315px;
+
+  min-height: 350px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding:
+    32px
+    30px;
+
+  border-radius: 28px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #d71920,
+      #a80f15
+    );
+
+  color: white;
+
+  text-align: center;
+
+  box-shadow:
+    0 28px 60px
+    rgba(
+      156,
+      16,
+      21,
+      .27
+    );
+}
+
+
+.vt-home-visual-card::before {
+  content: "";
+
+  position: absolute;
+
+  width: 220px;
+
+  height: 220px;
+
+  right: -90px;
+
+  top: -90px;
+
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      .14
+    );
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 45px
+    rgba(
+      255,
+      255,
+      255,
+      .025
+    );
+}
+
+
+.vt-home-visual-logo {
+  position: relative;
+
+  z-index: 2;
+
+  width: 92px;
+
+  height: 92px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 8px;
+
+  overflow: hidden;
+
+  border-radius: 20px;
+
+  background: white;
+
+  box-shadow:
+    0 13px 30px
+    rgba(
+      0,
+      0,
+      0,
+      .17
+    );
+}
+
+
+.vt-home-visual-logo img {
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: contain;
+}
+
+
+.vt-home-visual-card > span {
+  position: relative;
+
+  z-index: 2;
+
+  margin-top: 20px;
+
+  font-size: 11px;
+
+  font-weight: 850;
+
+  letter-spacing: .17em;
+}
+
+
+.vt-home-visual-card h2 {
+  position: relative;
+
+  z-index: 2;
+
+  margin:
+    5px
+    0
+    12px;
+
+  color: white;
+
+  font-size: 31px;
+}
+
+
+.vt-home-visual-card p {
+  position: relative;
+
+  z-index: 2;
+
+  max-width: 235px;
+
+  margin: 0;
+
+  color:
+    rgba(
+      255,
+      255,
+      255,
+      .75
+    );
+
+  font-size: 11px;
+
+  line-height: 1.7;
+}
+
+
+.vt-home-visual-line {
+  position: relative;
+
+  z-index: 2;
+
+  width: 55px;
+
+  height: 2px;
+
+  margin:
+    21px
+    0;
+
+  border-radius: 999px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      .5
+    );
+}
+
+
+.vt-home-visual-location {
+  position: relative;
+
+  z-index: 2;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  color: white;
+
+  font-size: 11px;
+
+  font-weight: 700;
+}
+
+
+.vt-home-floating-card {
+  position: absolute;
+
+  z-index: 4;
+
+  min-width: 175px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding:
+    12px
+    13px;
+
+  border:
+    1px solid
+    #ededed;
+
+  border-radius: 13px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      .97
+    );
+
+  color: var(--vt-red);
+
+  box-shadow:
+    0 15px 35px
+    rgba(
+      30,
+      30,
+      30,
+      .12
+    );
+}
+
+
+.vt-home-floating-card.first {
+  left: 0;
+
+  top: 100px;
+}
+
+
+.vt-home-floating-card.second {
+  right: -10px;
+
+  bottom: 80px;
+}
+
+
+.vt-home-floating-card > div {
+  display: flex;
+
+  flex-direction: column;
+}
+
+
+.vt-home-floating-card strong {
+  color: #303030;
+
+  font-size: 11px;
+}
+
+
+.vt-home-floating-card span {
+  margin-top: 2px;
+
+  color: #8a8a8a;
+
+  font-size: 8px;
+}
+
+
+/* =====================================================
+   BENEFIT BAR
+===================================================== */
+
+.vt-home-benefits {
+  position: relative;
+
+  z-index: 5;
+
+  margin-top: -28px;
+}
+
+
+.vt-home-benefit-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  overflow: hidden;
+
+  border-radius: 15px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #dc191f,
+      #b90f16
+    );
+
+  box-shadow:
+    0 15px 38px
+    rgba(
+      166,
+      17,
+      23,
+      .23
+    );
+}
+
+
+.vt-home-benefit-item {
+  display: flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  min-height: 105px;
+
+  padding:
+    20px
+    22px;
+
+  border-right:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      .14
+    );
+
+  color: white;
+}
+
+
+.vt-home-benefit-item:last-child {
+  border-right: 0;
+}
+
+
+.vt-home-benefit-icon {
+  width: 45px;
+
+  height: 45px;
+
+  flex-shrink: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 11px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      .12
+    );
+
+  color: white;
+}
+
+
+.vt-home-benefit-item > div:last-child {
+  display: flex;
+
+  flex-direction: column;
+}
+
+
+.vt-home-benefit-item strong {
+  font-size: 12px;
+}
+
+
+.vt-home-benefit-item span {
+  margin-top: 4px;
+
+  color:
+    rgba(
+      255,
+      255,
+      255,
+      .7
+    );
+
+  font-size: 9px;
+}
+
+
+/* =====================================================
+   EXPLORE
+===================================================== */
+
+.vt-home-explore {
+  padding:
+    100px
+    0
+    90px;
+}
+
+
+.vt-home-section-heading {
+  max-width: 700px;
+
+  margin:
+    0
+    auto
+    42px;
+
+  text-align: center;
+}
+
+
+.vt-home-section-heading > span {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: var(--vt-red);
+
+  font-size: 10px;
+
+  font-weight: 850;
+
+  letter-spacing: .15em;
+}
+
+
+.vt-home-section-heading h2 {
+  margin: 0;
+
+  color: #242424;
+
+  font-size:
+    clamp(
+      31px,
+      4vw,
+      45px
+    );
+
+  line-height: 1.15;
+
+  letter-spacing: -.035em;
+}
+
+
+.vt-home-section-heading p {
+  max-width: 620px;
+
+  margin:
+    13px
+    auto
+    0;
+
+  color: #747474;
+
+  font-size: 13px;
+
+  line-height: 1.75;
+}
+
+
+.vt-home-explore-grid {
+  display: grid;
 
   grid-template-columns:
     repeat(
@@ -3911,747 +2260,424 @@ a {
       )
     );
 
-  gap:
-    19px;
+  gap: 20px;
 }
 
 
-.vt-home-feature {
-  position:
-    relative;
+.vt-home-explore-card {
+  position: relative;
 
-  min-height:
-    255px;
+  min-height: 320px;
 
-  overflow:
-    hidden;
+  display: flex;
+
+  flex-direction: column;
 
   padding:
-    27px;
+    28px;
 
   border:
     1px solid
-    #e5eaf0;
+    #e7e7e7;
 
-  border-radius:
-    20px;
+  border-radius: 18px;
 
-  background:
-    linear-gradient(
-      145deg,
-      #ffffff,
-      #fbfdff
-    );
+  background: white;
 
   box-shadow:
-    0 10px 32px
+    0 10px 30px
     rgba(
-      15,
-      23,
-      42,
+      24,
+      24,
+      24,
       .04
     );
 
   transition:
-    opacity .65s ease,
-    transform .65s ease,
-    border-color .25s ease,
-    box-shadow .25s ease;
+    transform .22s ease,
+    border-color .22s ease,
+    box-shadow .22s ease;
 }
 
 
-.vt-home-feature::before {
-  content: "";
-
-  position:
-    absolute;
-
-  width:
-    160px;
-
-  height:
-    160px;
-
-  right:
-    -100px;
-
-  top:
-    -100px;
-
-  border-radius:
-    50%;
-
-  background:
-    rgba(
-      36,
-      104,
-      242,
-      .045
-    );
-
-  transition:
-    transform .4s ease;
-}
-
-
-.vt-home-feature:hover {
+.vt-home-explore-card:hover {
   transform:
-    translateY(
-      -7px
-    );
+    translateY(-5px);
 
-  border-color:
-    rgba(
-      36,
-      104,
-      242,
-      .14
-    );
+  border-color: #dfb4b6;
 
   box-shadow:
-    0 27px 65px
+    0 20px 45px
     rgba(
-      15,
-      23,
-      42,
-      .095
-    );
-}
-
-
-.vt-home-feature:hover::before {
-  transform:
-    scale(
-      1.55
-    );
-}
-
-
-.vt-feature-top {
-  position:
-    relative;
-
-  z-index:
-    2;
-
-  display:
-    flex;
-
-  align-items:
-    flex-start;
-
-  justify-content:
-    space-between;
-}
-
-
-.vt-feature-icon {
-  width:
-    54px;
-
-  height:
-    54px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  border-radius:
-    14px;
-
-  background:
-    linear-gradient(
-      145deg,
-      #eaf2ff,
-      #fff9ed
-    );
-
-  color:
-    var(--vt-blue);
-
-  box-shadow:
-    0 10px 25px
-    rgba(
-      36,
-      104,
-      242,
+      24,
+      24,
+      24,
       .08
     );
-
-  transition:
-    transform .25s ease;
 }
 
 
-.vt-home-feature:hover
-.vt-feature-icon {
+.vt-home-explore-card.featured {
+  border-color:
+    rgba(
+      215,
+      25,
+      32,
+      .45
+    );
+}
+
+
+.vt-home-explore-badge {
+  position: absolute;
+
+  top: -11px;
+
+  left: 50%;
+
   transform:
-    translateY(
-      -4px
-    )
-    rotate(
-      -4deg
-    );
-}
-
-
-.vt-feature-top > span {
-  color:
-    #e7ebf1;
-
-  font-size:
-    31px;
-
-  font-weight:
-    850;
-}
-
-
-.vt-home-feature h3 {
-  position:
-    relative;
-
-  z-index:
-    2;
-
-  margin:
-    24px 0 9px;
-
-  color:
-    #101828;
-
-  font-size:
-    17px;
-
-  letter-spacing:
-    -.02em;
-}
-
-
-.vt-home-feature p {
-  position:
-    relative;
-
-  z-index:
-    2;
-
-  max-width:
-    310px;
-
-  margin:
-    0;
-
-  color:
-    #667085;
-
-  font-size:
-    10.5px;
-
-  line-height:
-    1.72;
-}
-
-
-.vt-feature-bottom {
-  position:
-    absolute;
-
-  left:
-    27px;
-
-  right:
-    27px;
-
-  bottom:
-    23px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  gap:
-    9px;
-
-  color:
-    #98a2b3;
-}
-
-
-.vt-feature-bottom > span {
-  flex:
-    1;
-
-  height:
-    1px;
-
-  background:
-    #edf0f4;
-}
-
-
-.vt-home-feature:hover
-.vt-feature-bottom {
-  color:
-    var(--vt-blue);
-}
-
-
-/* =====================================================
-   EXPERIENCE
-===================================================== */
-
-.vt-home-experience {
-  padding:
-    0 0 105px;
-
-  background:
-    #ffffff;
-}
-
-
-.vt-home-experience-card {
-  position:
-    relative;
-
-  display:
-    grid;
-
-  grid-template-columns:
-    340px
-    minmax(
-      0,
-      1fr
-    );
-
-  align-items:
-    center;
-
-  gap:
-    55px;
-
-  overflow:
-    hidden;
+    translateX(-50%);
 
   padding:
-    42px;
+    6px
+    15px;
 
   border-radius:
-    24px;
+    999px;
 
-  background:
-    linear-gradient(
-      125deg,
-      #06142e,
-      #0b2b60
-    );
+  background: var(--vt-red);
 
-  color:
-    #ffffff;
+  color: white;
+
+  font-size: 8px;
+
+  font-weight: 850;
+
+  letter-spacing: .08em;
+}
+
+
+.vt-home-explore-icon {
+  width: 57px;
+
+  height: 57px;
+
+  display: grid;
+
+  place-items: center;
+
+  margin-bottom: 22px;
+
+  border-radius: 50%;
+
+  background: var(--vt-red);
+
+  color: white;
 
   box-shadow:
-    0 25px 70px
+    0 9px 22px
     rgba(
-      7,
-      21,
-      47,
-      .16
+      215,
+      25,
+      32,
+      .18
     );
 }
 
 
-.vt-home-experience-card::before {
-  content: "";
+.vt-home-explore-label {
+  color: var(--vt-red);
 
-  position:
-    absolute;
+  font-size: 9px;
 
-  width:
-    350px;
+  font-weight: 850;
 
-  height:
-    350px;
+  letter-spacing: .13em;
+}
 
-  left:
-    -220px;
 
-  top:
-    -220px;
+.vt-home-explore-card h3 {
+  margin:
+    7px
+    0
+    10px;
+
+  color: #292929;
+
+  font-size: 21px;
+}
+
+
+.vt-home-explore-card p {
+  margin: 0;
+
+  color: #757575;
+
+  font-size: 12px;
+
+  line-height: 1.7;
+}
+
+
+.vt-home-explore-card > a {
+  width: 100%;
+
+  min-height: 43px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-top: auto;
+
+  padding:
+    0
+    13px;
 
   border:
     1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .08
-    );
+    #e2babc;
 
-  border-radius:
-    50%;
+  border-radius: 9px;
 
-  box-shadow:
-    0 0 0 65px
-    rgba(
-      255,
-      255,
-      255,
-      .015
-    );
+  background: white;
+
+  color: var(--vt-red);
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  text-decoration: none;
 }
 
 
-.vt-home-section-tag.light {
-  color:
-    var(--vt-gold-light);
-}
+.vt-home-explore-card.featured > a {
+  border-color: var(--vt-red);
 
+  background: var(--vt-red);
 
-.vt-home-experience-copy {
-  position:
-    relative;
-
-  z-index:
-    2;
-}
-
-
-.vt-home-experience-copy
-h2 {
-  margin:
-    0;
-
-  font-size:
-    34px;
-
-  line-height:
-    1.1;
-
-  letter-spacing:
-    -.035em;
-}
-
-
-.vt-home-experience-copy
-h2 span {
-  display:
-    block;
-
-  color:
-    #83b1ff;
-}
-
-
-.vt-home-experience-copy
-p {
-  margin:
-    12px 0 0;
-
-  color:
-    rgba(
-      226,
-      232,
-      240,
-      .62
-    );
-
-  font-size:
-    10.5px;
-
-  line-height:
-    1.72;
-}
-
-
-.vt-home-experience-link {
-  min-height:
-    44px;
-
-  width:
-    fit-content;
-
-  display:
-    inline-flex;
-
-  align-items:
-    center;
-
-  gap:
-    7px;
-
-  margin-top:
-    22px;
-
-  padding:
-    0 14px;
-
-  border-radius:
-    9px;
-
-  background:
-    #ffffff;
-
-  color:
-    #07152f;
-
-  font-size:
-    9px;
-
-  font-weight:
-    800;
-
-  text-decoration:
-    none;
+  color: white;
 }
 
 
 /* =====================================================
-   STEPS
+   WHY
 ===================================================== */
 
-.vt-home-steps {
-  position:
-    relative;
+.vt-home-why {
+  padding:
+    90px
+    0;
 
-  z-index:
-    2;
-
-  display:
-    grid;
-
-  grid-template-columns:
-    1fr
-    42px
-    1fr
-    42px
-    1fr;
-
-  align-items:
-    center;
+  background: #fafafa;
 }
 
 
-.vt-step {
-  min-height:
-    205px;
+.vt-home-why-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(
+      300px,
+      .8fr
+    )
+    minmax(
+      0,
+      1.2fr
+    );
+
+  align-items: center;
+
+  gap: 80px;
+}
+
+
+.vt-home-why-copy > span {
+  color: var(--vt-red);
+
+  font-size: 10px;
+
+  font-weight: 850;
+
+  letter-spacing: .15em;
+}
+
+
+.vt-home-why-copy h2 {
+  margin:
+    9px
+    0
+    16px;
+
+  color: #242424;
+
+  font-size:
+    clamp(
+      34px,
+      4vw,
+      50px
+    );
+
+  line-height: 1.1;
+
+  letter-spacing: -.04em;
+}
+
+
+.vt-home-why-copy h2 strong {
+  color: var(--vt-red);
+
+  font-weight: inherit;
+}
+
+
+.vt-home-why-copy p {
+  max-width: 470px;
+
+  margin: 0;
+
+  color: #747474;
+
+  font-size: 13px;
+
+  line-height: 1.8;
+}
+
+
+.vt-home-why-copy > a {
+  width: fit-content;
+
+  min-height: 45px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 23px;
+
+  padding:
+    0
+    16px;
+
+  border-radius: 9px;
+
+  background: var(--vt-red);
+
+  color: white;
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  text-decoration: none;
+}
+
+
+.vt-home-why-list {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  gap: 13px;
+}
+
+
+.vt-home-why-item {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 13px;
+
+  min-height: 145px;
 
   padding:
     20px;
 
   border:
     1px solid
-    rgba(
-      255,
-      255,
-      255,
-      .10
-    );
+    #e8e8e8;
 
-  border-radius:
-    15px;
+  border-radius: 14px;
 
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .045
-    );
-
-  backdrop-filter:
-    blur(10px);
-
-  transition:
-    transform .25s ease,
-    background .25s ease;
+  background: white;
 }
 
 
-.vt-step:hover {
-  transform:
-    translateY(
-      -5px
-    );
+.vt-home-why-icon {
+  width: 44px;
 
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      .075
-    );
+  height: 44px;
+
+  flex-shrink: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  background: var(--vt-red);
+
+  color: white;
 }
 
 
-.vt-step-number {
-  margin-bottom:
-    17px;
-
-  color:
-    rgba(
-      255,
-      255,
-      255,
-      .22
-    );
-
-  font-size:
-    25px;
-
-  font-weight:
-    850;
+.vt-home-why-item-content {
+  min-width: 0;
 }
 
 
-.vt-step-icon {
-  width:
-    40px;
+.vt-home-why-item-content > div {
+  display: flex;
 
-  height:
-    40px;
+  align-items: center;
 
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  margin-bottom:
-    16px;
-
-  border-radius:
-    10px;
-
-  background:
-    rgba(
-      85,
-      146,
-      255,
-      .16
-    );
-
-  color:
-    #8db8ff;
+  gap: 8px;
 }
 
 
-.vt-step h3 {
+.vt-home-why-item-content span {
+  color: #c4c4c4;
+
+  font-size: 9px;
+
+  font-weight: 850;
+}
+
+
+.vt-home-why-item-content strong {
+  color: #333333;
+
+  font-size: 13px;
+}
+
+
+.vt-home-why-item p {
   margin:
-    0 0 6px;
-
-  color:
-    #ffffff;
-
-  font-size:
-    13px;
-}
-
-
-.vt-step p {
-  margin:
+    8px
+    0
     0;
 
-  color:
-    rgba(
-      203,
-      213,
-      225,
-      .58
-    );
+  color: #7b7b7b;
 
-  font-size:
-    9px;
+  font-size: 11px;
 
-  line-height:
-    1.6;
-}
-
-
-.vt-step-connector {
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-}
-
-
-.vt-step-connector span {
-  position:
-    relative;
-
-  width:
-    30px;
-
-  height:
-    1px;
-
-  background:
-    rgba(
-      216,
-      184,
-      107,
-      .32
-    );
-}
-
-
-.vt-step-connector
-span::after {
-  content: "";
-
-  position:
-    absolute;
-
-  right:
-    -1px;
-
-  top:
-    50%;
-
-  width:
-    5px;
-
-  height:
-    5px;
-
-  transform:
-    translateY(
-      -50%
-    )
-    rotate(
-      45deg
-    );
-
-  border-top:
-    1px solid
-    rgba(
-      216,
-      184,
-      107,
-      .55
-    );
-
-  border-right:
-    1px solid
-    rgba(
-      216,
-      184,
-      107,
-      .55
-    );
+  line-height: 1.65;
 }
 
 
@@ -4661,384 +2687,59 @@ span::after {
 
 .vt-home-cta {
   padding:
-    0 0 95px;
+    85px
+    0
+    95px;
 
-  background:
-    #ffffff;
+  background: white;
 }
 
 
 .vt-home-cta-card {
-  position:
-    relative;
+  position: relative;
 
-  min-height:
-    250px;
+  min-height: 250px;
 
-  display:
-    grid;
+  display: flex;
 
-  grid-template-columns:
-    120px
-    minmax(
-      0,
-      1fr
-    )
-    auto;
+  align-items: center;
 
-  align-items:
-    center;
+  justify-content: space-between;
 
-  gap:
-    32px;
+  gap: 50px;
 
-  overflow:
-    hidden;
+  overflow: hidden;
 
   padding:
-    37px 42px;
+    44px
+    48px;
 
-  border-radius:
-    24px;
+  border-radius: 22px;
 
   background:
     linear-gradient(
       125deg,
-      #07152f,
-      #0c326e 68%,
-      #175bea
+      #ca151c,
+      #e31c23 62%,
+      #b00e14
     );
 
-  color:
-    #ffffff;
+  color: white;
 
   box-shadow:
-    0 27px 70px
+    0 20px 45px
     rgba(
-      7,
-      21,
-      47,
-      .17
-    );
-}
-
-
-.vt-home-cta-grid {
-  position:
-    absolute;
-
-  inset:
-    0;
-
-  opacity:
-    .4;
-
-  background-image:
-    linear-gradient(
-      rgba(
-        255,
-        255,
-        255,
-        .025
-      )
-      1px,
-      transparent
-      1px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(
-        255,
-        255,
-        255,
-        .025
-      )
-      1px,
-      transparent
-      1px
-    );
-
-  background-size:
-    43px 43px;
-}
-
-
-.vt-home-cta-light {
-  position:
-    absolute;
-
-  width:
-    320px;
-
-  height:
-    320px;
-
-  right:
-    -90px;
-
-  top:
-    -180px;
-
-  border-radius:
-    50%;
-
-  background:
-    rgba(
-      96,
-      165,
-      250,
-      .22
-    );
-
-  animation:
-    vtCtaLight
-    6s ease-in-out
-    infinite alternate;
-}
-
-
-@keyframes vtCtaLight {
-
-  to {
-    transform:
-      translateX(
-        -45px
-      )
-      scale(
-        1.18
-      );
-  }
-
-}
-
-
-.vt-home-cta-logo {
-  position:
-    relative;
-
-  z-index:
-    2;
-
-  width:
-    105px;
-
-  height:
-    105px;
-
-  display:
-    flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  padding:
-    10px;
-
-  border-radius:
-    22px;
-
-  background:
-    #ffffff;
-
-  box-shadow:
-    0 18px 40px
-    rgba(
-      0,
-      0,
-      0,
+      176,
+      14,
+      20,
       .18
     );
 }
 
 
-.vt-home-cta-logo img {
-  width:
-    100%;
+.vt-home-cta-decoration {
+  position: absolute;
 
-  height:
-    100%;
-
-  object-fit:
-    contain;
-}
-
-
-.vt-home-cta-copy {
-  position:
-    relative;
-
-  z-index:
-    2;
-}
-
-
-.vt-home-cta-copy
-> span {
-  display:
-    block;
-
-  margin-bottom:
-    7px;
-
-  color:
-    var(--vt-gold-light);
-
-  font-size:
-    7.5px;
-
-  font-weight:
-    850;
-
-  letter-spacing:
-    .18em;
-}
-
-
-.vt-home-cta-copy
-h2 {
-  margin:
-    0;
-
-  font-size:
-    clamp(
-      27px,
-      3vw,
-      37px
-    );
-
-  line-height:
-    1.14;
-
-  letter-spacing:
-    -.035em;
-}
-
-
-.vt-home-cta-copy
-h2 strong {
-  display:
-    block;
-
-  color:
-    #8eb9ff;
-
-  font-weight:
-    inherit;
-}
-
-
-.vt-home-cta-copy p {
-  max-width:
-    550px;
-
-  margin:
-    9px 0 0;
-
-  color:
-    rgba(
-      226,
-      232,
-      240,
-      .59
-    );
-
-  font-size:
-    9.5px;
-
-  line-height:
-    1.65;
-}
-
-
-.vt-home-cta-actions {
-  position:
-    relative;
-
-  z-index:
-    2;
-
-  display:
-    flex;
-
-  flex-direction:
-    column;
-
-  gap:
-    8px;
-}
-
-
-.vt-home-cta-primary,
-.vt-home-cta-secondary {
-  min-width:
-    150px;
-
-  min-height:
-    44px;
-
-  display:
-    inline-flex;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  gap:
-    7px;
-
-  padding:
-    0 15px;
-
-  border-radius:
-    9px;
-
-  font-size:
-    9px;
-
-  font-weight:
-    800;
-
-  text-decoration:
-    none;
-
-  transition:
-    transform .2s ease,
-    background .2s ease;
-}
-
-
-.vt-home-cta-primary {
-  background:
-    #ffffff;
-
-  color:
-    #07152f;
-
-  box-shadow:
-    0 12px 26px
-    rgba(
-      0,
-      0,
-      0,
-      .15
-    );
-}
-
-
-.vt-home-cta-primary:hover {
-  transform:
-    translateY(
-      -2px
-    );
-}
-
-
-.vt-home-cta-secondary {
   border:
     1px solid
     rgba(
@@ -5048,170 +2749,185 @@ h2 strong {
       .13
     );
 
-  background:
+  border-radius: 50%;
+}
+
+
+.vt-home-cta-decoration.one {
+  width: 310px;
+
+  height: 310px;
+
+  right: -100px;
+
+  top: -155px;
+
+  box-shadow:
+    0 0 0 55px
     rgba(
       255,
       255,
       255,
-      .05
+      .025
     );
+}
+
+
+.vt-home-cta-decoration.two {
+  width: 170px;
+
+  height: 170px;
+
+  left: 43%;
+
+  bottom: -130px;
+}
+
+
+.vt-home-cta-content {
+  position: relative;
+
+  z-index: 2;
+
+  max-width: 690px;
+}
+
+
+.vt-home-cta-content > span {
+  display: block;
+
+  margin-bottom: 8px;
 
   color:
-    #ffffff;
-}
-
-
-.vt-home-cta-secondary:hover {
-  background:
     rgba(
       255,
       255,
       255,
-      .09
+      .74
     );
+
+  font-size: 9px;
+
+  font-weight: 850;
+
+  letter-spacing: .16em;
 }
 
 
-/* =====================================================
-   REVEAL
-===================================================== */
+.vt-home-cta-content h2 {
+  margin: 0;
 
-.vt-reveal {
-  opacity:
+  color: white;
+
+  font-size:
+    clamp(
+      28px,
+      3.5vw,
+      41px
+    );
+
+  line-height: 1.15;
+
+  letter-spacing: -.03em;
+}
+
+
+.vt-home-cta-content h2 strong {
+  display: block;
+
+  color: white;
+
+  font-weight: inherit;
+}
+
+
+.vt-home-cta-content p {
+  max-width: 540px;
+
+  margin:
+    12px
+    0
     0;
 
-  transform:
-    translateY(
-      24px
+  color:
+    rgba(
+      255,
+      255,
+      255,
+      .74
     );
+
+  font-size: 12px;
+
+  line-height: 1.7;
 }
 
 
-.vt-reveal.is-visible {
-  opacity:
-    1;
+.vt-home-cta-actions {
+  position: relative;
 
-  transform:
-    translateY(
-      0
+  z-index: 2;
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  gap: 10px;
+}
+
+
+.vt-home-cta-actions a {
+  min-height: 46px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  padding:
+    0
+    17px;
+
+  border-radius: 9px;
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  text-decoration: none;
+}
+
+
+.vt-home-cta-actions a.primary {
+  background: white;
+
+  color: var(--vt-red);
+}
+
+
+.vt-home-cta-actions a.secondary {
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      .45
     );
 
-  transition:
-    opacity .7s ease,
-    transform .7s ease;
+  color: white;
 }
 
 
 /* =====================================================
-   ENTRANCE KEYFRAMES
-===================================================== */
-
-@keyframes vtEnterDown {
-
-  from {
-    opacity:
-      0;
-
-    transform:
-      translateY(
-        -14px
-      );
-  }
-
-  to {
-    opacity:
-      1;
-
-    transform:
-      translateY(
-        0
-      );
-  }
-
-}
-
-
-@keyframes vtEnterUp {
-
-  from {
-    opacity:
-      0;
-
-    transform:
-      translateY(
-        20px
-      );
-  }
-
-  to {
-    opacity:
-      1;
-
-    transform:
-      translateY(
-        0
-      );
-  }
-
-}
-
-
-@keyframes vtSearchEnter {
-
-  from {
-    opacity:
-      0;
-
-    transform:
-      translateY(
-        27px
-      );
-  }
-
-  to {
-    opacity:
-      1;
-
-    transform:
-      translateY(
-        0
-      );
-  }
-
-}
-
-
-@keyframes vtSceneEnter {
-
-  from {
-    opacity:
-      0;
-
-    transform:
-      translateX(
-        25px
-      );
-  }
-
-  to {
-    opacity:
-      1;
-
-    transform:
-      translateX(
-        0
-      );
-  }
-
-}
-
-
-/* =====================================================
-   RESPONSIVE 1080
+   RESPONSIVE
 ===================================================== */
 
 @media (
-  max-width: 1080px
+  max-width: 1050px
 ) {
 
   .vt-home-hero-layout {
@@ -5220,708 +2936,339 @@ h2 strong {
         0,
         1fr
       )
-      390px;
+      380px;
 
-    gap:
-      35px;
+    gap: 45px;
   }
 
 
-  .vt-home-copy h1 {
-    font-size:
-      58px;
-  }
-
-
-  .vt-home-scene {
-    min-height:
-      560px;
-  }
-
-
-  .vt-scene-card-one {
-    left:
-      -10px;
-  }
-
-
-  .vt-scene-card-two {
-    right:
-      -10px;
-  }
-
-
-  .vt-home-experience-card {
+  .vt-home-benefit-grid {
     grid-template-columns:
-      290px
-      1fr;
-
-    gap:
-      35px;
+      repeat(
+        2,
+        minmax(
+          0,
+          1fr
+        )
+      );
   }
 
 
-  .vt-home-steps {
-    grid-template-columns:
-      1fr
-      22px
-      1fr
-      22px
-      1fr;
+  .vt-home-benefit-item:nth-child(2) {
+    border-right: 0;
   }
 
+
+  .vt-home-benefit-item:nth-child(-n + 2) {
+    border-bottom:
+      1px solid
+      rgba(
+        255,
+        255,
+        255,
+        .14
+      );
+  }
 }
 
 
-/* =====================================================
-   RESPONSIVE 880
-===================================================== */
-
 @media (
-  max-width: 880px
+  max-width: 900px
 ) {
 
-  .vt-home-hero {
-    padding-top:
-      58px;
+  .vt-home-search {
+    margin-bottom: 45px;
   }
 
 
   .vt-home-hero-layout {
-    grid-template-columns:
-      1fr;
+    grid-template-columns: 1fr;
 
-    gap:
-      22px;
+    gap: 40px;
   }
 
 
-  .vt-home-copy {
-    text-align:
-      center;
+  .vt-home-hero-copy {
+    text-align: center;
   }
 
 
-  .vt-home-brand-pill,
-  .vt-home-kicker {
-    margin-left:
-      auto;
-
-    margin-right:
-      auto;
+  .vt-home-eyebrow {
+    justify-content: center;
   }
 
 
-  .vt-home-description {
-    margin-left:
-      auto;
+  .vt-home-hero-copy > p {
+    margin-left: auto;
 
-    margin-right:
-      auto;
+    margin-right: auto;
   }
 
 
-  .vt-home-trust-list {
-    justify-content:
-      center;
+  .vt-home-hero-actions,
+  .vt-home-trust {
+    justify-content: center;
   }
 
 
-  .vt-home-search {
-    margin-left:
-      auto;
+  .vt-home-hero-visual {
+    width: 100%;
 
-    margin-right:
-      auto;
-
-    text-align:
-      left;
-  }
-
-
-  .vt-home-scene {
-    width:
-      min(
-        580px,
-        100%
-      );
-
-    min-height:
-      520px;
+    max-width: 620px;
 
     margin:
-      0 auto;
+      0
+      auto;
   }
 
 
-  .vt-home-number-grid {
-    grid-template-columns:
-      repeat(
-        2,
-        1fr
-      );
+  .vt-home-explore-grid {
+    grid-template-columns: 1fr;
+
+    max-width: 650px;
+
+    margin:
+      0
+      auto;
   }
 
 
-  .vt-home-stat:nth-child(2) {
-    border-right:
-      0;
+  .vt-home-explore-card {
+    min-height: 280px;
   }
 
 
-  .vt-home-stat:nth-child(-n + 2) {
-    border-bottom:
-      1px solid
-      #edf0f4;
+  .vt-home-why-layout {
+    grid-template-columns: 1fr;
+
+    gap: 40px;
   }
 
 
-  .vt-home-section-heading {
-    grid-template-columns:
-      1fr;
-
-    gap:
-      17px;
-  }
-
-
-  .vt-home-heading-description {
-    max-width:
-      620px;
-  }
-
-
-  .vt-home-feature-grid {
-    grid-template-columns:
-      1fr;
-  }
-
-
-  .vt-home-feature {
-    min-height:
-      220px;
-  }
-
-
-  .vt-home-experience-card {
-    grid-template-columns:
-      1fr;
-  }
-
-
-  .vt-home-experience-copy {
-    max-width:
-      620px;
+  .vt-home-why-copy {
+    max-width: 650px;
   }
 
 
   .vt-home-cta-card {
-    grid-template-columns:
-      95px
-      1fr;
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 28px;
   }
 
 
   .vt-home-cta-actions {
-    grid-column:
-      1 / -1;
-
-    flex-direction:
-      row;
-
-    justify-content:
-      flex-start;
-
-    margin-left:
-      127px;
+    flex-wrap: wrap;
   }
-
 }
 
 
-/* =====================================================
-   RESPONSIVE 650
-===================================================== */
-
 @media (
-  max-width: 650px
+  max-width: 680px
 ) {
 
   .vt-home-container {
     width:
       calc(
-        100%
-        -
-        28px
+        100% - 28px
       );
   }
 
 
   .vt-home-hero {
-    padding:
-      46px 0 38px;
+    padding-top: 18px;
   }
 
 
-  .vt-home-brand-status {
-    display:
-      none;
+  .vt-home-search-top {
+    align-items: stretch;
+
+    flex-direction: column;
   }
 
 
-  .vt-home-copy h1 {
-    font-size:
-      42px;
+  .vt-home-search-tabs {
+    width: 100%;
   }
 
 
-  .vt-home-description {
-    font-size:
-      12px;
+  .vt-home-search-tabs button {
+    flex: 1;
   }
 
 
-  .vt-home-trust-list {
-    gap:
-      9px 13px;
+  .vt-home-search-row {
+    grid-template-columns: 1fr;
   }
 
 
-  .vt-home-search-head {
-    align-items:
-      flex-start;
-
-    flex-direction:
-      column;
+  .vt-home-search-button {
+    min-height: 52px;
   }
 
 
-  .vt-home-tabs {
-    width:
-      100%;
+  .vt-home-search-bottom {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 7px;
   }
 
 
-  .vt-home-tabs button {
-    flex:
-      1;
+  .vt-home-hero-copy h1 {
+    font-size: 43px;
   }
 
 
-  .vt-home-search-main {
-    grid-template-columns:
-      1fr;
+  .vt-home-hero-visual {
+    min-height: 430px;
   }
 
 
-  .vt-home-search-submit {
-    min-height:
-      52px;
+  .vt-home-floating-card.first {
+    left: 0;
   }
 
 
-  .vt-home-search-footer {
-    align-items:
-      flex-start;
-
-    flex-direction:
-      column;
+  .vt-home-floating-card.second {
+    right: 0;
   }
 
 
-  .vt-home-scene {
-    min-height:
-      430px;
+  .vt-home-benefit-grid {
+    grid-template-columns: 1fr;
   }
 
 
-  .vt-scene-orbit.orbit-a {
-    width:
-      350px;
+  .vt-home-benefit-item {
+    border-right: 0;
 
-    height:
-      350px;
-  }
-
-
-  .vt-scene-orbit.orbit-b {
-    width:
-      300px;
-
-    height:
-      300px;
-  }
-
-
-  .vt-building-world {
-    width:
-      340px;
-
-    height:
-      300px;
-
-    transform:
-      translateX(
-        -50%
-      )
-      scale(
-        .82
+    border-bottom:
+      1px solid
+      rgba(
+        255,
+        255,
+        255,
+        .14
       );
   }
 
 
-  .vt-scene-logo-ring {
-    width:
-      140px;
-
-    height:
-      140px;
+  .vt-home-benefit-item:last-child {
+    border-bottom: 0;
   }
 
 
-  .vt-scene-logo {
-    width:
-      100px;
-
-    height:
-      100px;
-  }
-
-
-  .vt-scene-card {
-    min-width:
-      auto;
-  }
-
-
-  .vt-scene-card-one {
-    left:
-      0;
-  }
-
-
-  .vt-scene-card-two {
-    right:
-      0;
-  }
-
-
-  .vt-scene-card span {
-    display:
-      none;
-  }
-
-
-  .vt-scene-badge,
-  .vt-home-scroll-hint {
-    display:
-      none;
-  }
-
-
-  .vt-home-number-grid {
-    grid-template-columns:
-      1fr;
-  }
-
-
-  .vt-home-stat {
-    border-right:
-      0;
-
-    border-bottom:
-      1px solid
-      #edf0f4;
-  }
-
-
-  .vt-home-stat:last-child {
-    border-bottom:
-      0;
-  }
-
-
-  .vt-home-stat:nth-child(2) {
-    border-bottom:
-      1px solid
-      #edf0f4;
-  }
-
-
-  .vt-home-experience-card {
-    padding:
-      30px 22px;
-  }
-
-
-  .vt-home-steps {
-    grid-template-columns:
-      1fr;
-  }
-
-
-  .vt-step-connector {
-    height:
-      30px;
-  }
-
-
-  .vt-step-connector span {
-    width:
-      1px;
-
-    height:
-      22px;
-  }
-
-
-  .vt-step-connector
-  span::after {
-    right:
-      50%;
-
-    top:
-      auto;
-
-    bottom:
-      -1px;
-
-    transform:
-      translateX(
-        50%
-      )
-      rotate(
-        135deg
-      );
+  .vt-home-why-list {
+    grid-template-columns: 1fr;
   }
 
 
   .vt-home-cta-card {
-    grid-template-columns:
-      1fr;
-
     padding:
-      30px 23px;
+      32px
+      25px;
+  }
+}
 
-    text-align:
-      center;
+
+@media (
+  max-width: 480px
+) {
+
+  .vt-home-search {
+    padding: 13px;
   }
 
 
-  .vt-home-cta-logo {
-    margin:
-      0 auto;
+  .vt-home-hero-copy h1 {
+    font-size: 37px;
+  }
+
+
+  .vt-home-hero-actions {
+    flex-direction: column;
+  }
+
+
+  .vt-home-primary-button,
+  .vt-home-secondary-button {
+    width: 100%;
+  }
+
+
+  .vt-home-trust {
+    align-items: center;
+
+    flex-direction: column;
+
+    gap: 9px;
+  }
+
+
+  .vt-home-hero-visual {
+    min-height: 390px;
+  }
+
+
+  .vt-home-visual-card {
+    width: 275px;
+
+    min-height: 325px;
+  }
+
+
+  .vt-home-floating-card {
+    min-width: 150px;
+
+    padding:
+      10px;
+  }
+
+
+  .vt-home-floating-card.first {
+    top: 60px;
+
+    left: -5px;
+  }
+
+
+  .vt-home-floating-card.second {
+    right: -5px;
+
+    bottom: 45px;
+  }
+
+
+  .vt-home-explore,
+  .vt-home-why {
+    padding:
+      70px
+      0;
+  }
+
+
+  .vt-home-cta {
+    padding:
+      65px
+      0
+      75px;
   }
 
 
   .vt-home-cta-actions {
-    grid-column:
-      auto;
+    width: 100%;
 
-    width:
-      100%;
-
-    margin-left:
-      0;
-
-    flex-direction:
-      column;
+    flex-direction: column;
   }
 
 
-  .vt-home-cta-primary,
-  .vt-home-cta-secondary {
-    width:
-      100%;
+  .vt-home-cta-actions a {
+    width: 100%;
   }
-
-}
-
-
-/* =====================================================
-   RESPONSIVE 460
-===================================================== */
-
-@media (
-  max-width: 460px
-) {
-
-  .vt-home-brand-pill {
-    max-width:
-      100%;
-  }
-
-
-  .vt-home-copy h1 {
-    font-size:
-      37px;
-  }
-
-
-  .vt-home-kicker {
-    font-size:
-      7px;
-  }
-
-
-  .vt-home-search {
-    padding:
-      12px;
-
-    border-radius:
-      16px;
-  }
-
-
-  .vt-home-search-field {
-    min-height:
-      55px;
-  }
-
-
-  .vt-home-search-icon {
-    width:
-      34px;
-
-    height:
-      34px;
-  }
-
-
-  .vt-home-scene {
-    min-height:
-      370px;
-  }
-
-
-  .vt-scene-orbit.orbit-a {
-    width:
-      305px;
-
-    height:
-      305px;
-  }
-
-
-  .vt-scene-orbit.orbit-b {
-    width:
-      260px;
-
-    height:
-      260px;
-  }
-
-
-  .vt-building-world {
-    transform:
-      translateX(
-        -50%
-      )
-      scale(
-        .70
-      );
-  }
-
-
-  .vt-scene-logo-ring {
-    width:
-      123px;
-
-    height:
-      123px;
-  }
-
-
-  .vt-scene-logo {
-    width:
-      87px;
-
-    height:
-      87px;
-  }
-
-
-  .vt-scene-brand > span {
-    font-size:
-      12px;
-  }
-
-
-  .vt-scene-card {
-    padding:
-      8px;
-  }
-
-
-  .vt-scene-card-one {
-    top:
-      105px;
-  }
-
-
-  .vt-scene-card-two {
-    bottom:
-      83px;
-  }
-
-
-  .vt-scene-card-icon {
-    width:
-      32px;
-
-    height:
-      32px;
-  }
-
-
-  .vt-home-section-heading
-  h2 {
-    font-size:
-      33px;
-  }
-
-
-  .vt-home-feature {
-    min-height:
-      235px;
-  }
-
-}
-
-
-/* =====================================================
-   REDUCED MOTION
-===================================================== */
-
-@media (
-  prefers-reduced-motion: reduce
-) {
-
-  .vt-home-page *,
-  .vt-home-page *::before,
-  .vt-home-page *::after {
-    scroll-behavior:
-      auto !important;
-
-    animation-duration:
-      .001ms !important;
-
-    animation-iteration-count:
-      1 !important;
-
-    transition-duration:
-      .001ms !important;
-  }
-
-
-  .vt-reveal {
-    opacity:
-      1;
-
-    transform:
-      none;
-  }
-
 }
 
 `;

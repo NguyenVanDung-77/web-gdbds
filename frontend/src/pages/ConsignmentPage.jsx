@@ -1,3389 +1,1867 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+
+import { useEffect, useState } from "react";
 
 import {
+  Link,
   Navigate,
 } from "react-router-dom";
 
 import {
+  ArrowRight,
   BadgeCheck,
-  BedDouble,
   Building2,
   CheckCircle2,
-  Handshake,
-  ImagePlus,
+  ClipboardCheck,
+  Headphones,
   LoaderCircle,
   MapPin,
+  Phone,
   Send,
-  UploadCloud,
+  ShieldCheck,
   UserRound,
-  X,
+  Wallet,
 } from "lucide-react";
 
 import http from "../api/http";
+import { consignmentApi } from "../api/consignmentApi";
+import { useAuth } from "../context/AuthContext";
 
-import {
-  consignmentApi,
-} from "../api/consignmentApi";
+// =====================================================
+// FORM MAC DINH
+// =====================================================
 
-import {
-  useAuth,
-} from "../context/AuthContext";
+const initialForm = {
+  fullName: "",
+  phone: "",
+  propertySelection: "",
+  expectedPrice: "",
+  address: "",
+  description: "",
+};
 
-import "./ConsignmentPage.css";
+// =====================================================
+// DINH DANG GIA
+// =====================================================
 
+const formatPrice = (value) => {
+  const digits = String(value || "").replace(/\D/g, "");
 
-const MAX_IMAGES = 20;
+  return digits.replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    "."
+  );
+};
 
-const MAX_IMAGE_SIZE =
-  10 * 1024 * 1024;
+// =====================================================
+// LAY THONG BAO LOI API
+// =====================================================
 
-const ALLOWED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
+const getErrorMessage = (error) => {
+  const data = error?.response?.data;
 
+  if (
+    typeof data === "string" &&
+    data.trim()
+  ) {
+    return data;
+  }
 
-const DIRECTION_OPTIONS = [
-  {
-    value: "NORTH",
-    label: "Bắc",
-  },
-  {
-    value: "NORTHEAST",
-    label: "Đông Bắc",
-  },
-  {
-    value: "EAST",
-    label: "Đông",
-  },
-  {
-    value: "SOUTHEAST",
-    label: "Đông Nam",
-  },
-  {
-    value: "SOUTH",
-    label: "Nam",
-  },
-  {
-    value: "SOUTHWEST",
-    label: "Tây Nam",
-  },
-  {
-    value: "WEST",
-    label: "Tây",
-  },
-  {
-    value: "NORTHWEST",
-    label: "Tây Bắc",
-  },
-];
+  if (
+    typeof data?.message === "string" &&
+    data.message.trim()
+  ) {
+    return data.message;
+  }
 
+  if (
+    typeof data?.error === "string" &&
+    data.error.trim()
+  ) {
+    return data.error;
+  }
 
-const FURNITURE_OPTIONS = [
-  {
-    value: "NONE",
-    label: "Không nội thất",
-  },
-  {
-    value: "BASIC",
-    label: "Nội thất cơ bản",
-  },
-  {
-    value: "FULL",
-    label: "Full nội thất",
-  },
-];
+  return "Không thể gửi yêu cầu ký gửi. Vui lòng thử lại.";
+};
 
-
-const LEGAL_OPTIONS = [
-  {
-    value: "PINK_BOOK",
-    label: "Sổ hồng",
-  },
-  {
-    value: "SALE_CONTRACT",
-    label: "Hợp đồng mua bán",
-  },
-  {
-    value: "WAITING_BOOK",
-    label: "Đang chờ sổ",
-  },
-  {
-    value: "OTHER",
-    label: "Khác",
-  },
-];
-
-
-const PROPERTY_STATUS_OPTIONS = [
-  {
-    value: "AVAILABLE",
-    label: "Đang có sẵn",
-  },
-  {
-    value: "RESERVED",
-    label: "Đã giữ chỗ",
-  },
-  {
-    value: "SOLD",
-    label: "Đã bán",
-  },
-  {
-    value: "RENTED",
-    label: "Đã cho thuê",
-  },
-  {
-    value: "HIDDEN",
-    label: "Tạm ẩn",
-  },
-];
-
-
-const createInitialForm =
-  () => ({
-
-    fullName: "",
-
-    phone: "",
-
-    email: "",
-
-    title: "",
-
-    transactionType: "SALE",
-
-    propertyTypeId: "",
-
-    projectId: "",
-
-    address: "",
-
-    latitude: "",
-
-    longitude: "",
-
-    expectedPrice: "",
-
-    priceNegotiable: "",
-
-    area: "",
-
-    bedrooms: "",
-
-    bathrooms: "",
-
-    floor: "",
-
-    direction: "",
-
-    balconyDirection: "",
-
-    furnitureStatus: "",
-
-    legalStatus: "",
-
-    propertyStatus: "",
-
-    propertyView: "",
-
-    description: "",
-
-    amenityIds: [],
-  });
-
+// =====================================================
+// COMPONENT
+// =====================================================
 
 export default function ConsignmentPage() {
-
   const {
     user,
     isAuthenticated,
     loading: authLoading,
-  } =
-    useAuth();
+  } = useAuth();
 
+  const [form, setForm] = useState(initialForm);
 
-  const fileInputRef =
-    useRef(null);
-
-  const imagesRef =
-    useRef([]);
-
-
-  const [
-    form,
-    setForm,
-  ] =
-    useState(
-      createInitialForm
-    );
-
-
-  const [
-    images,
-    setImages,
-  ] =
+  const [propertyTypes, setPropertyTypes] =
     useState([]);
 
-
-  const [
-    propertyTypes,
-    setPropertyTypes,
-  ] =
-    useState([]);
-
-
-  const [
-    projects,
-    setProjects,
-  ] =
-    useState([]);
-
-
-  const [
-    amenities,
-    setAmenities,
-  ] =
-    useState([]);
-
-
-  const [
-    loadingOptions,
-    setLoadingOptions,
-  ] =
+  const [loadingTypes, setLoadingTypes] =
     useState(true);
 
-
-  const [
-    dragActive,
-    setDragActive,
-  ] =
-    useState(false);
-
-
-  const [
-    submitting,
-    setSubmitting,
-  ] =
-    useState(false);
-
-
-  const [
-    error,
-    setError,
-  ] =
+  const [typesError, setTypesError] =
     useState("");
 
+  const [submitting, setSubmitting] =
+    useState(false);
 
-  const [
-    success,
-    setSuccess,
-  ] =
+  const [error, setError] =
+    useState("");
+
+  const [success, setSuccess] =
     useState(null);
 
-
-  // =====================================================
-  // GIỮ REF DANH SÁCH ẢNH
-  // =====================================================
-
-  useEffect(() => {
-
-    imagesRef.current =
-      images;
-
-  }, [images]);
-
-
-  // =====================================================
-  // GIẢI PHÓNG PREVIEW URL KHI RỜI TRANG
-  // =====================================================
+  // ===================================================
+  // DIEN SAN THONG TIN TAI KHOAN
+  // ===================================================
 
   useEffect(() => {
-
-    return () => {
-
-      imagesRef.current
-        .forEach(
-          (item) => {
-
-            URL.revokeObjectURL(
-              item.preview
-            );
-          }
-        );
-    };
-
-  }, []);
-
-
-  // =====================================================
-  // ĐIỀN THÔNG TIN USER
-  // =====================================================
-
-  useEffect(() => {
-
     if (!user) {
-
       return;
     }
 
-
-    setForm(
-      (current) => ({
-
-        ...current,
-
-        fullName:
-          current.fullName
-          ||
-          user.fullName
-          ||
-          user.name
-          ||
-          "",
-
-        phone:
-          current.phone
-          ||
-          user.phone
-          ||
-          "",
-
-        email:
-          user.email
-          ||
-          current.email
-          ||
-          "",
-      })
-    );
-
+    setForm((prev) => ({
+      ...prev,
+      fullName:
+        prev.fullName || user.fullName || "",
+      phone:
+        prev.phone || user.phone || "",
+    }));
   }, [user]);
 
-
-  // =====================================================
-  // LOAD LOẠI BĐS + DỰ ÁN + TIỆN ÍCH
-  // =====================================================
+  // ===================================================
+  // TAI LOAI BAT DONG SAN
+  // ===================================================
 
   useEffect(() => {
+    if (authLoading || !isAuthenticated) {
+      setLoadingTypes(false);
+      return;
+    }
 
-    const loadOptions =
-      async () => {
+    let cancelled = false;
 
-        try {
+    const loadPropertyTypes = async () => {
+      try {
+        setLoadingTypes(true);
+        setTypesError("");
 
-          setLoadingOptions(
-            true
-          );
+        const response = await http.get(
+          "/property-types"
+        );
 
+        const data = response.data;
 
-          const [
-            propertyTypeResponse,
-            projectResponse,
-            amenityResponse,
-          ] =
-            await Promise.all([
+        const items = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.content)
+            ? data.content
+            : Array.isArray(data?.data)
+              ? data.data
+              : [];
 
-              http.get(
-                "/property-types"
-              ),
+        const activeTypes = items.filter(
+          (item) =>
+            item?.id != null &&
+            (!item.status ||
+              item.status === "ACTIVE")
+        );
 
-              http.get(
-                "/projects"
-              ),
+        if (!cancelled) {
+          setPropertyTypes(activeTypes);
 
-              http.get(
-                "/amenities"
-              ),
-            ]);
+          if (activeTypes.length === 0) {
+            setTypesError(
+              "Chưa có loại bất động sản khả dụng."
+            );
+          }
+        }
+      } catch (err) {
+        console.error(
+          "Load property types failed:",
+          err
+        );
 
-
-          setPropertyTypes(
-            normalizeList(
-              propertyTypeResponse.data
-            )
-          );
-
-
-          setProjects(
-            normalizeList(
-              projectResponse.data
-            )
-          );
-
-
-          setAmenities(
-            normalizeList(
-              amenityResponse.data
-            )
-              .filter(
-                (item) =>
-                  !item?.status
-                  ||
-                  item.status === "ACTIVE"
-              )
-          );
-
-
-      } catch (loadError) {
-
-          console.error(
-            "Không tải được dữ liệu form ký gửi:",
-            loadError
-          );
-
-
-          setError(
-            "Không tải được loại bất động sản, dự án hoặc tiện ích. Vui lòng tải lại trang."
-          );
-
-
-        } finally {
-
-          setLoadingOptions(
-            false
+        if (!cancelled) {
+          setTypesError(
+            "Không tải được danh sách loại bất động sản. Vui lòng tải lại trang."
           );
         }
-      };
+      } finally {
+        if (!cancelled) {
+          setLoadingTypes(false);
+        }
+      }
+    };
 
+    loadPropertyTypes();
 
-    loadOptions();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, isAuthenticated]);
 
-  }, []);
+  // ===================================================
+  // CAP NHAT FORM
+  // ===================================================
 
+  const updateField = (field, value) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
 
-  // =====================================================
-  // AUTH
-  // =====================================================
+    if (error) {
+      setError("");
+    }
+
+    if (success) {
+      setSuccess(null);
+    }
+  };
+
+  // ===================================================
+  // GUI KY GUI
+  // ===================================================
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (submitting) {
+      return;
+    }
+
+    setError("");
+    setSuccess(null);
+
+    const fullName = form.fullName.trim();
+    const phone = form.phone.trim();
+    const address = form.address.trim();
+    const description = form.description.trim();
+
+    const price = form.expectedPrice.replace(
+      /\D/g,
+      ""
+    );
+
+    // KIEM TRA HO TEN
+    if (!fullName) {
+      setError("Vui lòng nhập họ và tên.");
+      return;
+    }
+
+    // KIEM TRA SO DIEN THOAI
+    if (!/^[0-9+()\s-]{8,20}$/.test(phone)) {
+      setError(
+        "Số điện thoại không hợp lệ (từ 8 đến 20 ký tự)."
+      );
+      return;
+    }
+
+    // KIEM TRA LOAI BDS
+    if (!form.propertySelection) {
+      setError(
+        "Vui lòng chọn loại bất động sản."
+      );
+      return;
+    }
+
+    // KIEM TRA GIA
+    if (!/^[1-9][0-9]*$/.test(price)) {
+      setError(
+        "Vui lòng nhập giá mong muốn lớn hơn 0."
+      );
+      return;
+    }
+
+    if (price.length > 16) {
+      setError(
+        "Giá mong muốn vượt quá giới hạn cho phép."
+      );
+      return;
+    }
+
+    // KIEM TRA DIA CHI
+    if (!address) {
+      setError(
+        "Vui lòng nhập địa chỉ bất động sản."
+      );
+      return;
+    }
+
+    const [
+      transactionType,
+      propertyTypeValue,
+    ] = form.propertySelection.split(":");
+
+    const propertyTypeId = Number(
+      propertyTypeValue
+    );
+
+    if (
+      !["SALE", "RENT"].includes(
+        transactionType
+      ) ||
+      !Number.isInteger(propertyTypeId) ||
+      propertyTypeId <= 0
+    ) {
+      setError(
+        "Loại bất động sản không hợp lệ."
+      );
+      return;
+    }
+
+    // =================================================
+    // PAYLOAD GIU NGUYEN BACKEND HIEN TAI
+    // =================================================
+
+    const payload = {
+      fullName,
+      phone,
+      transactionType,
+      propertyTypeId,
+      expectedPrice: price,
+      address,
+      description: description || null,
+    };
+
+    try {
+      setSubmitting(true);
+
+      const response =
+        await consignmentApi.create(
+          payload,
+          []
+        );
+
+      setSuccess({
+        id: response.data?.id || null,
+      });
+
+      // GIU THONG TIN KHACH
+      setForm({
+        fullName,
+        phone,
+        propertySelection: "",
+        expectedPrice: "",
+        address: "",
+        description: "",
+      });
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    } catch (err) {
+      console.error(
+        "Consignment submit failed:",
+        err
+      );
+
+      setError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // ===================================================
+  // KIEM TRA AUTH
+  // ===================================================
 
   if (authLoading) {
-
     return (
+      <div className="cg-page">
+        <style>{styles}</style>
 
-      <div className="page-loader-inline">
+        <div className="cg-loading">
+          <LoaderCircle
+            className="cg-spin"
+            size={22}
+          />
 
-        <div className="spinner" />
-
-        <p>
           Đang kiểm tra tài khoản...
-        </p>
-
+        </div>
       </div>
     );
   }
 
-
   if (!isAuthenticated) {
-
     return (
-
       <Navigate
         to="/login"
         replace
+        state={{
+          from: {
+            pathname: "/consignment",
+          },
+          message:
+            "Vui lòng đăng nhập để sử dụng chức năng ký gửi.",
+        }}
       />
     );
   }
 
-
-  // =====================================================
-  // FORM CHANGE
-  // =====================================================
-
-  const handleChange =
-    (event) => {
-
-      const {
-        name,
-        value,
-      } =
-        event.target;
-
-
-      setForm(
-        (current) => ({
-
-          ...current,
-
-          [name]: value,
-        })
-      );
-
-
-      if (error) {
-
-        setError("");
-      }
-    };
-
-
-  // =====================================================
-  // AMENITY CHANGE
-  // =====================================================
-
-  const handleAmenityChange =
-    (amenityId) => {
-
-      const id =
-        String(
-          amenityId
-        );
-
-
-      setForm(
-        (current) => {
-
-          const selected =
-            current.amenityIds
-              .includes(
-                id
-              );
-
-
-          return {
-
-            ...current,
-
-            amenityIds:
-              selected
-                ? current.amenityIds
-                    .filter(
-                      (item) =>
-                        item !== id
-                    )
-                : [
-                    ...current.amenityIds,
-                    id,
-                  ],
-          };
-        }
-      );
-
-
-      if (error) {
-
-        setError("");
-      }
-    };
-
-
-  // =====================================================
-  // ADD IMAGES
-  // =====================================================
-
-  const addImages =
-    (fileList) => {
-
-      const incoming =
-        Array.from(
-          fileList || []
-        );
-
-
-      if (
-        incoming.length === 0
-      ) {
-
-        return;
-      }
-
-
-      const remaining =
-        MAX_IMAGES
-        -
-        images.length;
-
-
-      if (remaining <= 0) {
-
-        setError(
-          "Bạn chỉ được tải tối đa 20 ảnh."
-        );
-
-        return;
-      }
-
-
-      const accepted = [];
-
-      const rejected = [];
-
-
-      for (
-        const file
-        of incoming
-      ) {
-
-        if (
-          !ALLOWED_TYPES
-            .includes(
-              file.type
-            )
-        ) {
-
-          rejected.push(
-            `${file.name}: chỉ hỗ trợ JPG, PNG hoặc WEBP`
-          );
-
-          continue;
-        }
-
-
-        if (
-          file.size
-          >
-          MAX_IMAGE_SIZE
-        ) {
-
-          rejected.push(
-            `${file.name}: ảnh vượt quá 10MB`
-          );
-
-          continue;
-        }
-
-
-        const duplicated =
-          images.some(
-            (item) =>
-              item.file.name
-                === file.name
-              &&
-              item.file.size
-                === file.size
-              &&
-              item.file.lastModified
-                === file.lastModified
-          )
-          ||
-          accepted.some(
-            (item) =>
-              item.file.name
-                === file.name
-              &&
-              item.file.size
-                === file.size
-              &&
-              item.file.lastModified
-                === file.lastModified
-          );
-
-
-        if (duplicated) {
-
-          continue;
-        }
-
-
-        if (
-          accepted.length
-          >= remaining
-        ) {
-
-          rejected.push(
-            "Đã đạt giới hạn tối đa 20 ảnh."
-          );
-
-          break;
-        }
-
-
-        accepted.push({
-
-          id:
-            `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`,
-
-          file,
-
-          preview:
-            URL.createObjectURL(
-              file
-            ),
-        });
-      }
-
-
-      if (
-        accepted.length > 0
-      ) {
-
-        setImages(
-          (current) => [
-            ...current,
-            ...accepted,
-          ]
-        );
-
-        setSuccess(null);
-      }
-
-
-      if (
-        rejected.length > 0
-      ) {
-
-        setError(
-          rejected.join(" • ")
-        );
-
-      } else {
-
-        setError("");
-      }
-
-
-      if (
-        fileInputRef.current
-      ) {
-
-        fileInputRef.current.value =
-          "";
-      }
-    };
-
-
-  // =====================================================
-  // REMOVE IMAGE
-  // =====================================================
-
-  const removeImage =
-    (id) => {
-
-      setImages(
-        (current) => {
-
-          const target =
-            current.find(
-              (item) =>
-                item.id === id
-            );
-
-
-          if (target) {
-
-            URL.revokeObjectURL(
-              target.preview
-            );
-          }
-
-
-          return current.filter(
-            (item) =>
-              item.id !== id
-          );
-        }
-      );
-    };
-
-
-  // =====================================================
-  // DRAG / DROP
-  // =====================================================
-
-  const handleDragEnter =
-    (event) => {
-
-      event.preventDefault();
-
-      event.stopPropagation();
-
-      setDragActive(
-        true
-      );
-    };
-
-
-  const handleDragOver =
-    (event) => {
-
-      event.preventDefault();
-
-      event.stopPropagation();
-
-      setDragActive(
-        true
-      );
-    };
-
-
-  const handleDragLeave =
-    (event) => {
-
-      event.preventDefault();
-
-      event.stopPropagation();
-
-      setDragActive(
-        false
-      );
-    };
-
-
-  const handleDrop =
-    (event) => {
-
-      event.preventDefault();
-
-      event.stopPropagation();
-
-      setDragActive(
-        false
-      );
-
-
-      addImages(
-        event.dataTransfer.files
-      );
-    };
-
-
-  // =====================================================
-  // SUBMIT
-  // =====================================================
-
-  const handleSubmit =
-    async (event) => {
-
-      event.preventDefault();
-
-
-      setError("");
-
-      setSuccess(null);
-
-
-      // ===============================================
-      // THÔNG TIN NGƯỜI GỬI
-      // ===============================================
-
-      if (
-        !form.fullName.trim()
-      ) {
-
-        setError(
-          "Vui lòng nhập họ và tên."
-        );
-
-        return;
-      }
-
-
-      if (
-        !form.phone.trim()
-      ) {
-
-        setError(
-          "Vui lòng nhập số điện thoại."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // TIÊU ĐỀ
-      // ===============================================
-
-      if (
-        !form.title.trim()
-      ) {
-
-        setError(
-          "Vui lòng nhập tiêu đề bất động sản."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // LOẠI BĐS
-      // ===============================================
-
-      if (
-        !form.propertyTypeId
-      ) {
-
-        setError(
-          "Vui lòng chọn loại bất động sản."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // ĐỊA CHỈ
-      // ===============================================
-
-      if (
-        !form.address.trim()
-      ) {
-
-        setError(
-          "Vui lòng nhập địa chỉ bất động sản."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // TỌA ĐỘ
-      // ===============================================
-
-      if (
-        form.latitude === ""
-        ||
-        form.longitude === ""
-        ||
-        form.latitude == null
-        ||
-        form.longitude == null
-      ) {
-
-        setError(
-          "Vui lòng nhập vĩ độ và kinh độ của bất động sản."
-        );
-
-        return;
-      }
-
-
-      const latitude =
-        Number(
-          form.latitude
-        );
-
-
-      const longitude =
-        Number(
-          form.longitude
-        );
-
-
-      if (
-        !Number.isFinite(
-          latitude
-        )
-        ||
-        latitude < -90
-        ||
-        latitude > 90
-      ) {
-
-        setError(
-          "Vĩ độ không hợp lệ. Vĩ độ phải nằm trong khoảng từ -90 đến 90."
-        );
-
-        return;
-      }
-
-
-      if (
-        !Number.isFinite(
-          longitude
-        )
-        ||
-        longitude < -180
-        ||
-        longitude > 180
-      ) {
-
-        setError(
-          "Kinh độ không hợp lệ. Kinh độ phải nằm trong khoảng từ -180 đến 180."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // GIÁ
-      // ===============================================
-
-      const expectedPrice =
-        Number(
-          form.expectedPrice
-        );
-
-
-      if (
-        form.expectedPrice === ""
-        ||
-        !Number.isFinite(
-          expectedPrice
-        )
-        ||
-        expectedPrice <= 0
-      ) {
-
-        setError(
-          "Vui lòng nhập giá bất động sản lớn hơn 0."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // THƯƠNG LƯỢNG
-      // ===============================================
-
-      if (
-        form.priceNegotiable === ""
-      ) {
-
-        setError(
-          "Vui lòng chọn khả năng thương lượng giá."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // DIỆN TÍCH
-      // ===============================================
-
-      const area =
-        Number(
-          form.area
-        );
-
-
-      if (
-        form.area === ""
-        ||
-        !Number.isFinite(
-          area
-        )
-        ||
-        area <= 0
-      ) {
-
-        setError(
-          "Vui lòng nhập diện tích lớn hơn 0."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // PHÒNG NGỦ
-      // ===============================================
-
-      if (
-        !isNonNegativeInteger(
-          form.bedrooms
-        )
-      ) {
-
-        setError(
-          "Vui lòng nhập số phòng ngủ hợp lệ."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // PHÒNG TẮM
-      // ===============================================
-
-      if (
-        !isNonNegativeInteger(
-          form.bathrooms
-        )
-      ) {
-
-        setError(
-          "Vui lòng nhập số phòng tắm hợp lệ."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // TẦNG
-      // ===============================================
-
-      if (
-        !isNonNegativeInteger(
-          form.floor
-        )
-      ) {
-
-        setError(
-          "Vui lòng nhập tầng của bất động sản."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // HƯỚNG
-      // ===============================================
-
-      if (
-        !form.direction
-      ) {
-
-        setError(
-          "Vui lòng chọn hướng bất động sản."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // HƯỚNG BAN CÔNG
-      // ===============================================
-
-      if (
-        !form.balconyDirection
-      ) {
-
-        setError(
-          "Vui lòng chọn hướng ban công."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // NỘI THẤT
-      // ===============================================
-
-      if (
-        !form.furnitureStatus
-      ) {
-
-        setError(
-          "Vui lòng chọn tình trạng nội thất."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // PHÁP LÝ
-      // ===============================================
-
-      if (
-        !form.legalStatus
-      ) {
-
-        setError(
-          "Vui lòng chọn tình trạng pháp lý."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // TRẠNG THÁI BĐS
-      // ===============================================
-
-      if (
-        !form.propertyStatus
-      ) {
-
-        setError(
-          "Vui lòng chọn trạng thái bất động sản."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // VIEW
-      // ===============================================
-
-      if (
-        !form.propertyView.trim()
-      ) {
-
-        setError(
-          "Vui lòng nhập view của bất động sản."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // MÔ TẢ
-      // ===============================================
-
-      if (
-        !form.description.trim()
-      ) {
-
-        setError(
-          "Vui lòng nhập mô tả bất động sản."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // TIỆN ÍCH
-      // ===============================================
-
-      if (
-        form.amenityIds.length === 0
-      ) {
-
-        setError(
-          "Vui lòng chọn ít nhất 1 tiện ích."
-        );
-
-        return;
-      }
-
-
-      // ===============================================
-      // ẢNH
-      // ===============================================
-
-      if (
-        images.length === 0
-      ) {
-
-        setError(
-          "Vui lòng thêm ít nhất 1 ảnh bất động sản."
-        );
-
-        return;
-      }
-
-
-      try {
-
-        setSubmitting(
-          true
-        );
-
-
-        // =============================================
-        // JSON KHỚP ConsignmentCreateRequest
-        // =============================================
-
-        const payload = {
-
-          fullName:
-            form.fullName.trim(),
-
-          phone:
-            form.phone.trim(),
-
-          email:
-            emptyToNull(
-              form.email
-            ),
-
-          title:
-            form.title.trim(),
-
-          transactionType:
-            form.transactionType,
-
-          propertyTypeId:
-            Number(
-              form.propertyTypeId
-            ),
-
-          projectId:
-            numberOrNull(
-              form.projectId
-            ),
-
-          address:
-            form.address.trim(),
-
-          latitude,
-
-          longitude,
-
-          expectedPrice,
-
-          priceNegotiable:
-            form.priceNegotiable
-            === "true",
-
-          area,
-
-          bedrooms:
-            Number(
-              form.bedrooms
-            ),
-
-          bathrooms:
-            Number(
-              form.bathrooms
-            ),
-
-          floor:
-            Number(
-              form.floor
-            ),
-
-          direction:
-            form.direction,
-
-          balconyDirection:
-            form.balconyDirection,
-
-          furnitureStatus:
-            form.furnitureStatus,
-
-          legalStatus:
-            form.legalStatus,
-
-          propertyStatus:
-            form.propertyStatus,
-
-          propertyView:
-            form.propertyView.trim(),
-
-          description:
-            form.description.trim(),
-
-          amenityIds:
-            form.amenityIds
-              .map(
-                (id) =>
-                  Number(id)
-              ),
-        };
-
-
-        const response =
-          await consignmentApi
-            .create(
-              payload,
-              images.map(
-                (item) =>
-                  item.file
-              )
-            );
-
-
-        setSuccess(
-          response.data
-        );
-
-
-        // =============================================
-        // XÓA PREVIEW
-        // =============================================
-
-        images.forEach(
-          (item) => {
-
-            URL.revokeObjectURL(
-              item.preview
-            );
-          }
-        );
-
-
-        setImages([]);
-
-
-        // =============================================
-        // RESET FORM
-        // =================================================
-
-        setForm({
-
-          ...createInitialForm(),
-
-          fullName:
-            user?.fullName
-            ||
-            user?.name
-            ||
-            form.fullName,
-
-          phone:
-            user?.phone
-            ||
-            form.phone,
-
-          email:
-            user?.email
-            ||
-            form.email,
-
-          transactionType:
-            "SALE",
-        });
-
-
-        window.scrollTo({
-          top: 0,
-          behavior: "smooth",
-        });
-
-
-      } catch (submitError) {
-
-        console.error(
-          "Lỗi gửi ký gửi:",
-          submitError
-        );
-
-
-        setError(
-          getErrorMessage(
-            submitError
-          )
-        );
-
-
-      } finally {
-
-        setSubmitting(
-          false
-        );
-      }
-    };
-
-
-  // =====================================================
-  // RENDER
-  // =====================================================
+  // ===================================================
+  // GIAO DIEN
+  // ===================================================
 
   return (
+    <div className="cg-page">
+      <style>{styles}</style>
 
-    <main className="consignment-page">
+      <div className="cg-container">
 
-      {/* ===============================================
-          HERO
-      =============================================== */}
+        {/* =========================================
+            HERO
+        ========================================= */}
 
-      <section className="consignment-hero">
+        <section className="cg-hero">
+          <div className="cg-hero-content">
 
-        <div className="consignment-container">
+            <div className="cg-eyebrow">
+              <Building2 size={15} />
 
-          <span className="consignment-eyebrow">
-            KÝ GỬI BẤT ĐỘNG SẢN
-          </span>
-
-
-          <h1>
-            Ký gửi bất động sản
-          </h1>
-
-
-          <p>
-            Gửi đầy đủ thông tin, vị trí và hình ảnh
-            bất động sản để đội ngũ GDBDS tiếp nhận,
-            xác minh và đăng tin chính xác.
-          </p>
-
-        </div>
-
-      </section>
-
-
-      <div className="consignment-container">
-
-        {/* =============================================
-            SUCCESS
-        ============================================= */}
-
-        {success && (
-
-          <div
-            className="consignment-success"
-            style={{
-              marginTop: "28px",
-            }}
-          >
-
-            <CheckCircle2
-              size={24}
-            />
-
-
-            <div>
-
-              <strong>
-                Gửi hồ sơ ký gửi thành công
-              </strong>
-
-
-              <div>
-
-                Mã hồ sơ:
-                {" "}
-
-                <strong>
-                  #{success.id}
-                </strong>
-
-                . Hồ sơ đã được chuyển tới
-                đội ngũ Agent của GDBDS.
-
-              </div>
-
+              DỊCH VỤ KÝ GỬI BẤT ĐỘNG SẢN
             </div>
 
-          </div>
-        )}
-
-
-        {/* =============================================
-            PROCESS
-        ============================================= */}
-
-        <section className="consignment-process">
-
-          <ProcessCard
-            icon={
-              <Send size={23} />
-            }
-            title="Đăng ký ký gửi"
-            description="Cung cấp đầy đủ thông tin, vị trí và hình ảnh thực tế của bất động sản."
-          />
-
-
-          <ProcessCard
-            icon={
-              <BadgeCheck size={23} />
-            }
-            title="Xác minh thông tin"
-            description="Agent GDBDS tiếp nhận, liên hệ và xác minh hồ sơ."
-          />
-
-
-          <ProcessCard
-            icon={
-              <Handshake size={23} />
-            }
-            title="Đăng bất động sản"
-            description="Hồ sơ đạt yêu cầu được chuyển thành bất động sản đầy đủ trên website."
-          />
-
-        </section>
-
-
-        {/* =============================================
-            FORM
-        ============================================= */}
-
-        <section className="consignment-form-card">
-
-          <div className="consignment-form-header">
-
-            <h2>
-              Form ký gửi
-            </h2>
-
+            <h1>
+              Ký gửi bất động sản
+            </h1>
 
             <p>
-              Các trường có dấu * là bắt buộc.
-              Vui lòng cung cấp đầy đủ thông tin để
-              bất động sản sau khi xác minh không bị
-              thiếu dữ liệu.
+              Bạn muốn bán hoặc cho thuê bất động sản?
+              Chỉ cần cung cấp một vài thông tin cơ bản,
+              đội ngũ tư vấn sẽ tiếp nhận và liên hệ hỗ trợ.
             </p>
 
-          </div>
-
-
-          {error && (
-
-            <div className="consignment-error">
-              {error}
-            </div>
-          )}
-
-
-          <form
-            onSubmit={
-              handleSubmit
-            }
-          >
-
-            {/* =========================================
-                USER
-            ========================================= */}
-
-            <FormSectionTitle
-              icon={
-                <UserRound size={21} />
-              }
-              title="Thông tin người ký gửi"
-            />
-
-
-            <div className="consignment-grid">
-
-              <Field
-                label="Họ và tên"
-                required
-              >
-
-                <input
-                  className="consignment-input"
-                  type="text"
-                  name="fullName"
-                  maxLength={150}
-                  value={
-                    form.fullName
-                  }
-                  onChange={
-                    handleChange
-                  }
-                  placeholder="Nguyễn Văn A"
-                  required
-                />
-
-              </Field>
-
-
-              <Field
-                label="Số điện thoại"
-                required
-              >
-
-                <input
-                  className="consignment-input"
-                  type="tel"
-                  name="phone"
-                  value={
-                    form.phone
-                  }
-                  onChange={
-                    handleChange
-                  }
-                  placeholder="0901234567"
-                  required
-                />
-
-              </Field>
-
-
-              <Field
-                label="Email tài khoản"
-              >
-
-                <input
-                  className="consignment-input"
-                  type="email"
-                  name="email"
-                  value={
-                    form.email
-                  }
-                  onChange={
-                    handleChange
-                  }
-                  readOnly={
-                    Boolean(
-                      user?.email
-                    )
-                  }
-                  placeholder="email@gmail.com"
-                />
-
-
-                <small className="consignment-help">
-                  Email được lấy từ tài khoản đang đăng nhập.
-                </small>
-
-              </Field>
-
-            </div>
-
-
-            {/* =========================================
-                PROPERTY
-            ========================================= */}
-
-            <div className="consignment-form-section">
-
-              <FormSectionTitle
-                icon={
-                  <Building2 size={21} />
-                }
-                title="Thông tin bất động sản"
-              />
-
-
-              <div className="consignment-grid">
-
-                {/* =====================================
-                    TITLE
-                ====================================== */}
-
-                <Field
-                  label="Tiêu đề bất động sản"
-                  required
-                  full
-                >
-
-                  <input
-                    className="consignment-input"
-                    type="text"
-                    name="title"
-                    maxLength={255}
-                    value={
-                      form.title
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    placeholder="Ví dụ: Căn hộ 2PN full nội thất view biển"
-                    required
-                  />
-
-                </Field>
-
-
-                {/* =====================================
-                    TRANSACTION
-                ====================================== */}
-
-                <Field
-                  label="Nhu cầu"
-                  required
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="transactionType"
-                    value={
-                      form.transactionType
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    required
-                  >
-
-                    <option value="SALE">
-                      Bán
-                    </option>
-
-                    <option value="RENT">
-                      Cho thuê
-                    </option>
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    PROPERTY TYPE
-                ====================================== */}
-
-                <Field
-                  label="Loại bất động sản"
-                  required
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="propertyTypeId"
-                    value={
-                      form.propertyTypeId
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    disabled={
-                      loadingOptions
-                    }
-                    required
-                  >
-
-                    <option value="">
-                      -- Chọn loại BĐS --
-                    </option>
-
-
-                    {propertyTypes.map(
-                      (item) => (
-
-                        <option
-                          key={
-                            item.id
-                          }
-                          value={
-                            item.id
-                          }
-                        >
-
-                          {item.name}
-
-                        </option>
-                      )
-                    )}
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    PROJECT
-                ====================================== */}
-
-                <Field
-                  label="Dự án (không bắt buộc)"
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="projectId"
-                    value={
-                      form.projectId
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    disabled={
-                      loadingOptions
-                    }
-                  >
-
-                    <option value="">
-                      -- Không thuộc dự án --
-                    </option>
-
-
-                    {projects.map(
-                      (item) => (
-
-                        <option
-                          key={
-                            item.id
-                          }
-                          value={
-                            item.id
-                          }
-                        >
-
-                          {item.name}
-
-                        </option>
-                      )
-                    )}
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    ADDRESS
-                ====================================== */}
-
-                <Field
-                  label="Địa chỉ bất động sản"
-                  required
-                  full
-                >
-
-                  <input
-                    className="consignment-input"
-                    type="text"
-                    name="address"
-                    maxLength={500}
-                    value={
-                      form.address
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    placeholder="Ví dụ: 76 Trần Hưng Đạo, Quy Nhơn"
-                    required
-                  />
-
-                </Field>
-
-
-                {/* =====================================
-                    GOOGLE MAPS
-                ====================================== */}
-
-                <div
-                  className="consignment-field full"
-                  style={{
-                    gridColumn: "1 / -1",
-                  }}
-                >
-
-                  <span className="consignment-label">
-
-                    Vị trí bất động sản
-
-                    <span className="consignment-required">
-                      {" "}*
-                    </span>
-
-                  </span>
-
-
-                  <div
-                    style={{
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "14px",
-                      padding: "18px",
-                      background: "#f8fafc",
-                    }}
-                  >
-
-                    <a
-                      href={
-                        form.address.trim()
-                          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                              form.address.trim()
-                            )}`
-                          : "https://www.google.com/maps"
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "8px",
-                        minHeight: "44px",
-                        padding: "0 18px",
-                        background: "#2563eb",
-                        color: "#ffffff",
-                        borderRadius: "10px",
-                        fontSize: "14px",
-                        fontWeight: "700",
-                        textDecoration: "none",
-                      }}
-                    >
-
-                      <MapPin size={18} />
-
-                      Mở Google Maps
-
-                    </a>
-
-
-                    <div
-                      style={{
-                        marginTop: "14px",
-                        marginBottom: "18px",
-                        color: "#64748b",
-                        fontSize: "14px",
-                        lineHeight: "1.8",
-                      }}
-                    >
-
-                      <strong>
-                        Cách lấy tọa độ:
-                      </strong>
-
-                      <br />
-
-                      1. Nhấn "Mở Google Maps".
-
-                      <br />
-
-                      2. Tìm đúng vị trí bất động sản.
-
-                      <br />
-
-                      3. Nhấp chuột phải vào vị trí chính xác.
-
-                      <br />
-
-                      4. Google Maps sẽ hiện tọa độ dạng
-                      {" "}
-
-                      <strong>
-                        13.782345, 109.219456
-                      </strong>
-
-                      .
-
-                      <br />
-
-                      5. Số thứ nhất là Vĩ độ, số thứ hai là Kinh độ.
-
-                    </div>
-
-
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns:
-                          "repeat(auto-fit, minmax(220px, 1fr))",
-                        gap: "14px",
-                      }}
-                    >
-
-                      <div>
-
-                        <div
-                          className="consignment-label"
-                          style={{
-                            marginBottom: "7px",
-                          }}
-                        >
-
-                          Vĩ độ (Latitude)
-
-                          <span className="consignment-required">
-                            {" "}*
-                          </span>
-
-                        </div>
-
-
-                        <input
-                          className="consignment-input"
-                          type="number"
-                          name="latitude"
-                          min="-90"
-                          max="90"
-                          step="any"
-                          value={
-                            form.latitude
-                          }
-                          onChange={
-                            handleChange
-                          }
-                          placeholder="Ví dụ: 13.782345"
-                          required
-                        />
-
-                      </div>
-
-
-                      <div>
-
-                        <div
-                          className="consignment-label"
-                          style={{
-                            marginBottom: "7px",
-                          }}
-                        >
-
-                          Kinh độ (Longitude)
-
-                          <span className="consignment-required">
-                            {" "}*
-                          </span>
-
-                        </div>
-
-
-                        <input
-                          className="consignment-input"
-                          type="number"
-                          name="longitude"
-                          min="-180"
-                          max="180"
-                          step="any"
-                          value={
-                            form.longitude
-                          }
-                          onChange={
-                            handleChange
-                          }
-                          placeholder="Ví dụ: 109.219456"
-                          required
-                        />
-
-                      </div>
-
-                    </div>
-
-
-                    {
-                      form.latitude !== ""
-                      &&
-                      form.longitude !== ""
-                      && (
-
-                        <a
-                          href={
-                            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                              `${form.latitude},${form.longitude}`
-                            )}`
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "7px",
-                            marginTop: "16px",
-                            color: "#2563eb",
-                            fontSize: "14px",
-                            fontWeight: "700",
-                            textDecoration: "none",
-                          }}
-                        >
-
-                          <MapPin size={17} />
-
-                          Kiểm tra vị trí vừa nhập trên Google Maps
-
-                        </a>
-                      )
-                    }
-
-                  </div>
-
-                </div>
-
-
-                {/* =====================================
-                    PRICE
-                ====================================== */}
-
-                <Field
-                  label="Giá bất động sản (VND)"
-                  required
-                >
-
-                  <input
-                    className="consignment-input"
-                    type="number"
-                    name="expectedPrice"
-                    min="0.01"
-                    step="1000000"
-                    value={
-                      form.expectedPrice
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    placeholder="Ví dụ: 2500000000"
-                    required
-                  />
-
-                </Field>
-
-
-                {/* =====================================
-                    NEGOTIABLE
-                ====================================== */}
-
-                <Field
-                  label="Khả năng thương lượng"
-                  required
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="priceNegotiable"
-                    value={
-                      form.priceNegotiable
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    required
-                  >
-
-                    <option value="">
-                      -- Chọn khả năng thương lượng --
-                    </option>
-
-                    <option value="true">
-                      Có thương lượng
-                    </option>
-
-                    <option value="false">
-                      Không thương lượng
-                    </option>
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    AREA
-                ====================================== */}
-
-                <Field
-                  label="Diện tích (m²)"
-                  required
-                >
-
-                  <input
-                    className="consignment-input"
-                    type="number"
-                    name="area"
-                    min="0.01"
-                    step="0.01"
-                    value={
-                      form.area
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    placeholder="Ví dụ: 85"
-                    required
-                  />
-
-                </Field>
-
-
-                {/* =====================================
-                    BEDROOMS
-                ====================================== */}
-
-                <Field
-                  label="Số phòng ngủ"
-                  required
-                >
-
-                  <div
-                    style={{
-                      position: "relative",
-                    }}
-                  >
-
-                    <BedDouble
-                      size={18}
-                      style={{
-                        position: "absolute",
-                        top: "15px",
-                        left: "13px",
-                        color: "#94a3b8",
-                      }}
-                    />
-
-
-                    <input
-                      className="consignment-input"
-                      style={{
-                        paddingLeft: "42px",
-                      }}
-                      type="number"
-                      name="bedrooms"
-                      min="0"
-                      step="1"
-                      value={
-                        form.bedrooms
-                      }
-                      onChange={
-                        handleChange
-                      }
-                      placeholder="Ví dụ: 2"
-                      required
-                    />
-
-                  </div>
-
-                </Field>
-
-
-                {/* =====================================
-                    BATHROOMS
-                ====================================== */}
-
-                <Field
-                  label="Số phòng tắm"
-                  required
-                >
-
-                  <input
-                    className="consignment-input"
-                    type="number"
-                    name="bathrooms"
-                    min="0"
-                    step="1"
-                    value={
-                      form.bathrooms
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    placeholder="Ví dụ: 2"
-                    required
-                  />
-
-                </Field>
-
-
-                {/* =====================================
-                    FLOOR
-                ====================================== */}
-
-                <Field
-                  label="Tầng"
-                  required
-                >
-
-                  <input
-                    className="consignment-input"
-                    type="number"
-                    name="floor"
-                    min="0"
-                    step="1"
-                    value={
-                      form.floor
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    placeholder="Ví dụ: 15"
-                    required
-                  />
-
-                </Field>
-
-
-                {/* =====================================
-                    DIRECTION
-                ====================================== */}
-
-                <Field
-                  label="Hướng"
-                  required
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="direction"
-                    value={
-                      form.direction
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    required
-                  >
-
-                    <option value="">
-                      -- Chọn hướng --
-                    </option>
-
-
-                    {DIRECTION_OPTIONS.map(
-                      (option) => (
-
-                        <option
-                          key={
-                            option.value
-                          }
-                          value={
-                            option.value
-                          }
-                        >
-
-                          {option.label}
-
-                        </option>
-                      )
-                    )}
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    BALCONY DIRECTION
-                ====================================== */}
-
-                <Field
-                  label="Hướng ban công"
-                  required
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="balconyDirection"
-                    value={
-                      form.balconyDirection
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    required
-                  >
-
-                    <option value="">
-                      -- Chọn hướng ban công --
-                    </option>
-
-
-                    {DIRECTION_OPTIONS.map(
-                      (option) => (
-
-                        <option
-                          key={
-                            option.value
-                          }
-                          value={
-                            option.value
-                          }
-                        >
-
-                          {option.label}
-
-                        </option>
-                      )
-                    )}
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    FURNITURE
-                ====================================== */}
-
-                <Field
-                  label="Nội thất"
-                  required
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="furnitureStatus"
-                    value={
-                      form.furnitureStatus
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    required
-                  >
-
-                    <option value="">
-                      -- Chọn tình trạng nội thất --
-                    </option>
-
-
-                    {FURNITURE_OPTIONS.map(
-                      (option) => (
-
-                        <option
-                          key={
-                            option.value
-                          }
-                          value={
-                            option.value
-                          }
-                        >
-
-                          {option.label}
-
-                        </option>
-                      )
-                    )}
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    LEGAL
-                ====================================== */}
-
-                <Field
-                  label="Pháp lý"
-                  required
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="legalStatus"
-                    value={
-                      form.legalStatus
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    required
-                  >
-
-                    <option value="">
-                      -- Chọn tình trạng pháp lý --
-                    </option>
-
-
-                    {LEGAL_OPTIONS.map(
-                      (option) => (
-
-                        <option
-                          key={
-                            option.value
-                          }
-                          value={
-                            option.value
-                          }
-                        >
-
-                          {option.label}
-
-                        </option>
-                      )
-                    )}
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    PROPERTY STATUS
-                ====================================== */}
-
-                <Field
-                  label="Trạng thái bất động sản"
-                  required
-                >
-
-                  <select
-                    className="consignment-select"
-                    name="propertyStatus"
-                    value={
-                      form.propertyStatus
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    required
-                  >
-
-                    <option value="">
-                      -- Chọn trạng thái --
-                    </option>
-
-
-                    {PROPERTY_STATUS_OPTIONS.map(
-                      (option) => (
-
-                        <option
-                          key={
-                            option.value
-                          }
-                          value={
-                            option.value
-                          }
-                        >
-
-                          {option.label}
-
-                        </option>
-                      )
-                    )}
-
-                  </select>
-
-                </Field>
-
-
-                {/* =====================================
-                    PROPERTY VIEW
-                ====================================== */}
-
-                <Field
-                  label="View"
-                  required
-                  full
-                >
-
-                  <input
-                    className="consignment-input"
-                    type="text"
-                    name="propertyView"
-                    maxLength={150}
-                    value={
-                      form.propertyView
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    placeholder="Ví dụ: Biển, thành phố, hồ bơi, công viên..."
-                    required
-                  />
-
-                </Field>
-
-
-                {/* =====================================
-                    DESCRIPTION
-                ====================================== */}
-
-                <Field
-                  label="Mô tả chi tiết"
-                  required
-                  full
-                >
-
-                  <textarea
-                    className="consignment-textarea"
-                    name="description"
-                    maxLength={3000}
-                    value={
-                      form.description
-                    }
-                    onChange={
-                      handleChange
-                    }
-                    placeholder="Mô tả tình trạng bất động sản, đường vào, vị trí, ưu điểm, nội thất, pháp lý và các thông tin quan trọng khác..."
-                    required
-                  />
-
-
-                  <small className="consignment-help">
-                    {form.description.length}/3000 ký tự
-                  </small>
-
-                </Field>
-
-
-                {/* =====================================
-                    AMENITIES
-                ====================================== */}
-
-                <div
-                  className="consignment-field full"
-                  style={{
-                    gridColumn: "1 / -1",
-                  }}
-                >
-
-                  <span className="consignment-label">
-
-                    Tiện ích
-
-                    <span className="consignment-required">
-                      {" "}*
-                    </span>
-
-                  </span>
-
-
-                  <div
-                    style={{
-                      marginTop: "8px",
-                      padding: "18px",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "14px",
-                      background: "#f8fafc",
-                    }}
-                  >
-
-                    {loadingOptions && (
-
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          color: "#64748b",
-                        }}
-                      >
-
-                        <LoaderCircle
-                          size={18}
-                          className="consignment-spin"
-                        />
-
-                        Đang tải tiện ích...
-
-                      </div>
-                    )}
-
-
-                    {
-                      !loadingOptions
-                      &&
-                      amenities.length === 0
-                      && (
-
-                        <div
-                          style={{
-                            color: "#64748b",
-                            fontSize: "14px",
-                          }}
-                        >
-
-                          Hiện chưa có tiện ích nào trong hệ thống.
-
-                        </div>
-                      )
-                    }
-
-
-                    {
-                      !loadingOptions
-                      &&
-                      amenities.length > 0
-                      && (
-
-                        <div
-                          style={{
-                            display: "grid",
-                            gridTemplateColumns:
-                              "repeat(auto-fit, minmax(190px, 1fr))",
-                            gap: "10px",
-                          }}
-                        >
-
-                          {amenities.map(
-                            (amenity) => {
-
-                              const amenityId =
-                                String(
-                                  amenity.id
-                                );
-
-
-                              const checked =
-                                form.amenityIds
-                                  .includes(
-                                    amenityId
-                                  );
-
-
-                              return (
-
-                                <label
-                                  key={
-                                    amenity.id
-                                  }
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "10px",
-                                    minHeight: "46px",
-                                    padding: "10px 12px",
-                                    border:
-                                      checked
-                                        ? "1px solid #2563eb"
-                                        : "1px solid #e2e8f0",
-                                    borderRadius: "10px",
-                                    background:
-                                      checked
-                                        ? "#eff6ff"
-                                        : "#ffffff",
-                                    cursor: "pointer",
-                                    color: "#334155",
-                                    fontSize: "14px",
-                                    fontWeight: checked
-                                      ? "700"
-                                      : "600",
-                                  }}
-                                >
-
-                                  <input
-                                    type="checkbox"
-                                    checked={
-                                      checked
-                                    }
-                                    onChange={
-                                      () =>
-                                        handleAmenityChange(
-                                          amenity.id
-                                        )
-                                    }
-                                  />
-
-
-                                  <span>
-                                    {amenity.name}
-                                  </span>
-
-                                </label>
-                              );
-                            }
-                          )}
-
-                        </div>
-                      )
-                    }
-
-
-                    <small
-                      className="consignment-help"
-                      style={{
-                        display: "block",
-                        marginTop: "12px",
-                      }}
-                    >
-
-                      Chọn ít nhất 1 tiện ích phù hợp với bất động sản.
-
-                    </small>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-            {/* =========================================
-                IMAGES
-            ========================================= */}
-
-            <div className="consignment-form-section">
-
-              <FormSectionTitle
-                icon={
-                  <ImagePlus size={22} />
-                }
-                title="Hình ảnh bất động sản"
-              />
-
-
-              <div
-                className={
-                  `consignment-dropzone ${
-                    dragActive
-                      ? "drag-active"
-                      : ""
-                  }`
-                }
-                onClick={
-                  () =>
-                    fileInputRef
-                      .current
-                      ?.click()
-                }
-                onDragEnter={
-                  handleDragEnter
-                }
-                onDragOver={
-                  handleDragOver
-                }
-                onDragLeave={
-                  handleDragLeave
-                }
-                onDrop={
-                  handleDrop
-                }
-              >
-
-                <input
-                  ref={
-                    fileInputRef
-                  }
-                  className="consignment-hidden-file-input"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  multiple
-                  onChange={
-                    (event) =>
-                      addImages(
-                        event.target.files
-                      )
-                  }
-                />
-
-
-                <div className="consignment-dropzone-icon">
-
-                  <UploadCloud
-                    size={30}
-                  />
-
-                </div>
-
-
-                <strong>
-                  Kéo và thả ảnh vào đây
-                </strong>
-
-
-                <p>
-                  hoặc chọn nhiều ảnh từ máy tính
-                </p>
-
-
-                <button
-                  className="consignment-select-image-button"
-                  type="button"
-                  onClick={
-                    (event) => {
-
-                      event.stopPropagation();
-
-                      fileInputRef
-                        .current
-                        ?.click();
-                    }
-                  }
-                >
-
-                  Chọn ảnh từ máy
-
-                </button>
-
-
-                <small>
-
-                  JPG, PNG hoặc WEBP • mỗi ảnh tối đa 10MB
-
-                  <br />
-
-                  Tối đa 20 ảnh cho một hồ sơ
-
-                </small>
-
-              </div>
-
-
-              {/* =======================================
-                  PREVIEW
-              ======================================= */}
-
-              {images.length > 0 && (
-
-                <>
-
-                  <div className="consignment-image-header">
-
-                    <strong>
-                      Ảnh đã chọn
-                    </strong>
-
-
-                    <span className="consignment-image-count">
-                      {images.length}/{MAX_IMAGES} ảnh
-                    </span>
-
-                  </div>
-
-
-                  <div className="consignment-image-grid">
-
-                    {images.map(
-                      (
-                        item,
-                        index
-                      ) => (
-
-                        <div
-                          className="consignment-preview"
-                          key={
-                            item.id
-                          }
-                        >
-
-                          <img
-                            src={
-                              item.preview
-                            }
-                            alt={
-                              `Ảnh ký gửi ${index + 1}`
-                            }
-                          />
-
-
-                          <span className="consignment-preview-index">
-                            Ảnh {index + 1}
-                          </span>
-
-
-                          <button
-                            className="consignment-remove-image"
-                            type="button"
-                            title="Xóa ảnh"
-                            onClick={
-                              () =>
-                                removeImage(
-                                  item.id
-                                )
-                            }
-                          >
-
-                            <X
-                              size={17}
-                            />
-
-                          </button>
-
-                        </div>
-                      )
-                    )}
-
-                  </div>
-
-                </>
-              )}
-
-            </div>
-
-
-            {/* =========================================
-                ACCOUNT
-            ========================================= */}
-
-            <div className="consignment-account-note">
-
-              Hồ sơ đang được gửi bởi tài khoản:
-
-              {" "}
-
-              <strong>
-                {user?.email || "Tài khoản hiện tại"}
-              </strong>
-
-              .
-
-              {" "}
-
-              Sau khi gửi thành công, hệ thống sẽ
-              thông báo cho các Agent đang hoạt động.
-
-            </div>
-
-
-            {/* =========================================
-                SUBMIT
-            ========================================= */}
-
-            <button
-              className="consignment-submit"
-              type="submit"
-              disabled={
-                submitting
-                ||
-                loadingOptions
-              }
+            {/* NUT CHON NHAN VIEN TU VAN */}
+
+            <Link
+              to="/consultants"
+              className="cg-hero-consult"
             >
+              <Headphones size={19} />
 
-              {submitting
-                ? (
-                  <>
+              <span>
+                Chọn nhân viên tư vấn
+              </span>
 
-                    <LoaderCircle
-                      className="consignment-spin"
-                      size={21}
-                    />
+              <ArrowRight size={18} />
+            </Link>
 
-                    Đang tải ảnh và gửi hồ sơ...
-
-                  </>
-                )
-                : (
-                  <>
-
-                    <Send
-                      size={20}
-                    />
-
-                    Gửi hồ sơ ký gửi
-
-                  </>
-                )
-              }
-
-            </button>
-
-          </form>
-
+          </div>
         </section>
 
-      </div>
+        {/* =========================================
+            NOI DUNG
+        ========================================= */}
 
-    </main>
+        <div className="cg-layout">
+
+          {/* =======================================
+              FORM KY GUI
+          ======================================= */}
+
+          <main className="cg-card cg-form-card">
+
+            <div className="cg-section-title">
+              <div className="cg-title-icon">
+                <ClipboardCheck size={24} />
+              </div>
+
+              <div>
+                <h2>
+                  Thông tin ký gửi
+                </h2>
+
+                <p>
+                  Điền thông tin bên dưới
+                  để gửi yêu cầu.
+                </p>
+              </div>
+            </div>
+
+            {/* =====================================
+                THONG BAO THANH CONG
+            ===================================== */}
+
+            {success && (
+              <div
+                className="cg-alert cg-alert-success"
+                role="status"
+              >
+                <CheckCircle2 size={21} />
+
+                <div>
+                  <strong>
+                    Gửi ký gửi thành công!
+                  </strong>
+
+                  Yêu cầu của bạn đã được ghi nhận.
+                  Đội ngũ Agent có thể xem hồ sơ
+                  trên hệ thống và sẽ liên hệ
+                  để tư vấn.
+
+                  {success.id && (
+                    <div>
+                      Mã yêu cầu:{" "}
+                      <strong>
+                        #{success.id}
+                      </strong>
+                    </div>
+                  )}
+
+                  <div className="cg-success-consult">
+                    <Link to="/consultants">
+                      <Headphones size={16} />
+                      Liên hệ nhân viên tư vấn
+                      <ArrowRight size={16} />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* =====================================
+                THONG BAO LOI
+            ===================================== */}
+
+            {(error || typesError) && (
+              <div
+                className="cg-alert cg-alert-error"
+                role="alert"
+              >
+                <span>
+                  {error || typesError}
+                </span>
+              </div>
+            )}
+
+            {/* =====================================
+                FORM
+            ===================================== */}
+
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+            >
+
+              {/* 1 + 2 */}
+
+              <div className="cg-grid">
+
+                {/* HO VA TEN */}
+
+                <div className="cg-field">
+                  <label htmlFor="cg-fullname">
+                    1. Họ và tên
+                    <span className="cg-required">
+                      *
+                    </span>
+                  </label>
+
+                  <div className="cg-input-wrap">
+                    <UserRound
+                      size={18}
+                      className="cg-input-icon"
+                    />
+
+                    <input
+                      id="cg-fullname"
+                      className="cg-input cg-with-icon"
+                      type="text"
+                      placeholder="Nhập họ và tên của bạn"
+                      maxLength={150}
+                      autoComplete="name"
+                      required
+                      value={form.fullName}
+                      onChange={(e) =>
+                        updateField(
+                          "fullName",
+                          e.target.value
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* PHONE */}
+
+                <div className="cg-field">
+                  <label htmlFor="cg-phone">
+                    2. Số điện thoại
+                    <span className="cg-required">
+                      *
+                    </span>
+                  </label>
+
+                  <div className="cg-input-wrap">
+                    <Phone
+                      size={18}
+                      className="cg-input-icon"
+                    />
+
+                    <input
+                      id="cg-phone"
+                      className="cg-input cg-with-icon"
+                      type="tel"
+                      placeholder="Ví dụ: 0912345678"
+                      maxLength={20}
+                      autoComplete="tel"
+                      required
+                      value={form.phone}
+                      onChange={(e) =>
+                        updateField(
+                          "phone",
+                          e.target.value
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+              </div>
+
+              {/* 3 + 4 */}
+
+              <div className="cg-grid">
+
+                {/* LOAI BDS */}
+
+                <div className="cg-field">
+                  <label htmlFor="cg-property-type">
+                    3. Loại bất động sản
+                    <span className="cg-required">
+                      *
+                    </span>
+                  </label>
+
+                  <div className="cg-input-wrap">
+                    <Building2
+                      size={18}
+                      className="cg-input-icon"
+                    />
+
+                    <select
+                      id="cg-property-type"
+                      className="cg-select cg-with-icon"
+                      value={form.propertySelection}
+                      required
+                      disabled={
+                        loadingTypes ||
+                        !!typesError
+                      }
+                      onChange={(e) =>
+                        updateField(
+                          "propertySelection",
+                          e.target.value
+                        )
+                      }
+                    >
+                      <option value="">
+                        {loadingTypes
+                          ? "Đang tải danh sách..."
+                          : "Chọn loại bất động sản"}
+                      </option>
+
+                      <optgroup label="Ký gửi bán">
+                        {propertyTypes.map(
+                          (item) => (
+                            <option
+                              key={`SALE-${item.id}`}
+                              value={`SALE:${item.id}`}
+                            >
+                              Bán {item.name}
+                            </option>
+                          )
+                        )}
+                      </optgroup>
+
+                      <optgroup label="Ký gửi cho thuê">
+                        {propertyTypes.map(
+                          (item) => (
+                            <option
+                              key={`RENT-${item.id}`}
+                              value={`RENT:${item.id}`}
+                            >
+                              Cho thuê {item.name}
+                            </option>
+                          )
+                        )}
+                      </optgroup>
+                    </select>
+                  </div>
+
+                  <small className="cg-hint">
+                    Chọn loại BĐS và nhu cầu
+                    bán hoặc cho thuê.
+                  </small>
+                </div>
+
+                {/* GIA MONG MUON */}
+
+                <div className="cg-field">
+                  <label htmlFor="cg-price">
+                    4. Giá mong muốn
+                    <span className="cg-required">
+                      *
+                    </span>
+                  </label>
+
+                  <div className="cg-input-wrap">
+                    <Wallet
+                      size={18}
+                      className="cg-input-icon"
+                    />
+
+                    <input
+                      id="cg-price"
+                      className="cg-input cg-with-icon"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="Ví dụ: 2.500.000.000"
+                      required
+                      value={formatPrice(
+                        form.expectedPrice
+                      )}
+                      onChange={(e) =>
+                        updateField(
+                          "expectedPrice",
+                          e.target.value.replace(
+                            /\D/g,
+                            ""
+                          )
+                        )
+                      }
+                    />
+                  </div>
+
+                  <small className="cg-hint">
+                    Đơn vị: VNĐ. Giá sẽ tự động
+                    phân cách hàng nghìn.
+                  </small>
+                </div>
+
+              </div>
+
+              {/* 5. DIA CHI */}
+
+              <div className="cg-field">
+                <label htmlFor="cg-address">
+                  5. Địa chỉ bất động sản
+                  <span className="cg-required">
+                    *
+                  </span>
+                </label>
+
+                <div className="cg-input-wrap">
+                  <MapPin
+                    size={18}
+                    className="cg-input-icon"
+                  />
+
+                  <input
+                    id="cg-address"
+                    className="cg-input cg-with-icon"
+                    type="text"
+                    placeholder="Ví dụ: 123 Nguyễn Tất Thành, Quy Nhơn, Gia Lai"
+                    maxLength={500}
+                    required
+                    value={form.address}
+                    onChange={(e) =>
+                      updateField(
+                        "address",
+                        e.target.value
+                      )
+                    }
+                  />
+                </div>
+
+                <small className="cg-hint">
+                  Chỉ cần nhập địa chỉ bằng văn bản,
+                  không yêu cầu chọn vị trí trên bản đồ.
+                </small>
+              </div>
+
+              {/* 6. MO TA THEM */}
+
+              <div className="cg-field">
+                <label htmlFor="cg-description">
+                  6. Mô tả thêm (không bắt buộc)
+                </label>
+
+                <textarea
+                  id="cg-description"
+                  className="cg-textarea"
+                  placeholder="Bạn có thể ghi thêm thông tin về bất động sản hoặc yêu cầu tư vấn..."
+                  maxLength={3000}
+                  value={form.description}
+                  onChange={(e) =>
+                    updateField(
+                      "description",
+                      e.target.value
+                    )
+                  }
+                />
+
+                <small className="cg-hint">
+                  {form.description.length}/3000 ký tự
+                </small>
+              </div>
+
+              {/* THONG BAO BAO MAT */}
+
+              <div className="cg-note">
+                <ShieldCheck size={19} />
+
+                <span>
+                  Thông tin liên hệ của bạn sẽ được
+                  sử dụng để tiếp nhận và tư vấn ký
+                  gửi bất động sản. Vui lòng kiểm tra
+                  lại trước khi xác nhận.
+                </span>
+              </div>
+
+              {/* SUBMIT */}
+
+              <button
+                type="submit"
+                className="cg-submit"
+                disabled={
+                  submitting ||
+                  loadingTypes ||
+                  !!typesError
+                }
+              >
+                {submitting ? (
+                  <>
+                    <LoaderCircle
+                      size={19}
+                      className="cg-spin"
+                    />
+
+                    Đang gửi yêu cầu...
+                  </>
+                ) : (
+                  <>
+                    <Send size={19} />
+
+                    Xác nhận ký gửi
+
+                    <ArrowRight size={18} />
+                  </>
+                )}
+              </button>
+
+            </form>
+
+          </main>
+
+          {/* =======================================
+              SIDEBAR
+          ======================================= */}
+
+          <aside className="cg-side">
+
+            {/* =====================================
+                CHON NHAN VIEN TU VAN
+                PHAN MOI
+            ===================================== */}
+
+            <div className="cg-card cg-consult-card">
+
+              <div className="cg-consult-icon">
+                <Headphones size={25} />
+              </div>
+
+              <span className="cg-consult-eyebrow">
+                HỖ TRỢ KÝ GỬI
+              </span>
+
+              <h3>
+                Bạn cần chuyên viên tư vấn?
+              </h3>
+
+              <p>
+                Chọn nhân viên để được hỗ trợ trực tiếp
+                qua Hotline hoặc Zalo trước và sau
+                khi ký gửi bất động sản.
+              </p>
+
+              <Link
+                to="/consultants"
+                className="cg-consult-link"
+              >
+                <span>
+                  Chọn nhân viên tư vấn
+                </span>
+
+                <ArrowRight size={18} />
+              </Link>
+
+              <div className="cg-consult-hotline">
+                <Phone size={15} />
+
+                <span>
+                  Hotline: 0931 589 777
+                </span>
+              </div>
+
+            </div>
+
+            {/* =====================================
+                QUY TRINH KY GUI
+            ===================================== */}
+
+            <div className="cg-card cg-side-card">
+              <h3>
+                Quy trình ký gửi
+              </h3>
+
+              <div className="cg-step">
+                <div className="cg-step-number">
+                  01
+                </div>
+
+                <div>
+                  <strong>
+                    Điền thông tin
+                  </strong>
+
+                  <p>
+                    Cung cấp thông tin cơ bản
+                    của bất động sản.
+                  </p>
+                </div>
+              </div>
+
+              <div className="cg-step">
+                <div className="cg-step-number">
+                  02
+                </div>
+
+                <div>
+                  <strong>
+                    Tiếp nhận hồ sơ
+                  </strong>
+
+                  <p>
+                    Yêu cầu được ghi nhận trong
+                    hệ thống quản lý của Agent.
+                  </p>
+                </div>
+              </div>
+
+              <div className="cg-step">
+                <div className="cg-step-number">
+                  03
+                </div>
+
+                <div>
+                  <strong>
+                    Liên hệ tư vấn
+                  </strong>
+
+                  <p>
+                    Agent xem thông tin và
+                    liên hệ với bạn để trao đổi
+                    chi tiết.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* =====================================
+                VI SAO NEN KY GUI
+            ===================================== */}
+
+            <div className="cg-card cg-side-card">
+              <h3>
+                Vì sao nên ký gửi?
+              </h3>
+
+              <div className="cg-benefit">
+                <BadgeCheck size={20} />
+
+                <div>
+                  <strong>
+                    Thủ tục đơn giản
+                  </strong>
+
+                  <p>
+                    Chỉ cần cung cấp 6 thông tin
+                    cơ bản, không cần tải ảnh
+                    hay nhập tọa độ.
+                  </p>
+                </div>
+              </div>
+
+              <div className="cg-benefit">
+                <Headphones size={20} />
+
+                <div>
+                  <strong>
+                    Hỗ trợ tư vấn
+                  </strong>
+
+                  <p>
+                    Đội ngũ Agent tiếp nhận thông tin
+                    và hỗ trợ những bước tiếp theo.
+                  </p>
+                </div>
+              </div>
+
+              <div className="cg-benefit">
+                <ShieldCheck size={20} />
+
+                <div>
+                  <strong>
+                    Quản lý tập trung
+                  </strong>
+
+                  <p>
+                    Hồ sơ được lưu trên hệ thống
+                    để thuận tiện cho việc
+                    theo dõi và xử lý.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </aside>
+        </div>
+      </div>
+    </div>
   );
 }
 
+// =====================================================
+// STYLES
+// =====================================================
+
+const styles = `
+
+.cg-page {
+  --cg-red: #b91c32;
+  --cg-dark: #181c2a;
+  --cg-muted: #697386;
+
+  min-height: 100vh;
+  padding: 48px 20px 90px;
+
+  background: #f8f9fc;
+  color: var(--cg-dark);
+
+  font-family: inherit;
+}
+
+.cg-page * {
+  box-sizing: border-box;
+}
 
 /* =====================================================
-   PROCESS CARD
+   CONTAINER
 ===================================================== */
 
-function ProcessCard({
-  icon,
-  title,
-  description,
-}) {
-
-  return (
-
-    <article className="consignment-process-card">
-
-      <div className="consignment-process-icon">
-        {icon}
-      </div>
-
-
-      <h3>
-        {title}
-      </h3>
-
-
-      <p>
-        {description}
-      </p>
-
-    </article>
-  );
+.cg-container {
+  max-width: 1140px;
+  margin: 0 auto;
 }
 
+/* =====================================================
+   HERO
+===================================================== */
+
+.cg-hero {
+  position: relative;
+  overflow: hidden;
+
+  padding: 48px 52px;
+
+  border-radius: 26px;
+
+  background:
+    linear-gradient(
+      120deg,
+      #93152a,
+      #cf2940
+    );
+
+  color: white;
+
+  box-shadow:
+    0 16px 36px rgba(145,21,42,.14);
+}
+
+.cg-hero::after {
+  content: "";
+
+  position: absolute;
+
+  width: 340px;
+  height: 340px;
+
+  right: -90px;
+  top: -155px;
+
+  border-radius: 50%;
+
+  border:
+    55px solid rgba(255,255,255,.08);
+
+  pointer-events: none;
+}
+
+.cg-hero-content {
+  position: relative;
+  z-index: 1;
+
+  max-width: 690px;
+}
+
+.cg-eyebrow {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 8px;
+  padding: 8px 13px;
+
+  border:
+    1px solid rgba(255,255,255,.28);
+
+  border-radius: 30px;
+
+  background: rgba(255,255,255,.10);
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .6px;
+}
+
+.cg-hero h1 {
+  margin: 22px 0 13px;
+
+  color: white;
+
+  font-size:
+    clamp(30px,4vw,44px);
+
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.8px;
+}
+
+.cg-hero p {
+  margin: 0;
+
+  max-width: 540px;
+
+  color: rgba(255,255,255,.88);
+
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* =====================================================
+   HERO CONSULT BUTTON - NEW
+===================================================== */
+
+.cg-hero-consult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  min-height: 50px;
+  margin-top: 25px;
+  padding: 12px 20px;
+
+  border:
+    1px solid rgba(255,255,255,.86);
+
+  border-radius: 12px;
+
+  background: #ffffff;
+  color: #a71930;
+
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+
+  box-shadow:
+    0 8px 24px rgba(73,3,18,.12);
+
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    background .2s ease;
+}
+
+.cg-hero-consult:hover {
+  transform: translateY(-2px);
+
+  background: #fff5f7;
+  color: #93152a;
+
+  box-shadow:
+    0 13px 28px rgba(73,3,18,.20);
+}
+
+/* =====================================================
+   LAYOUT
+===================================================== */
+
+.cg-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0,1fr) 310px;
+
+  gap: 25px;
+  align-items: start;
+
+  margin-top: 28px;
+}
+
+/* =====================================================
+   CARD
+===================================================== */
+
+.cg-card {
+  background: #fff;
+
+  border: 1px solid #edf0f4;
+  border-radius: 22px;
+
+  box-shadow:
+    0 8px 35px rgba(17,24,39,.035);
+}
+
+.cg-form-card {
+  padding: 34px 38px 38px;
+}
 
 /* =====================================================
    SECTION TITLE
 ===================================================== */
 
-function FormSectionTitle({
-  icon,
-  title,
-}) {
+.cg-section-title {
+  display: flex;
+  align-items: center;
 
-  return (
-
-    <div className="consignment-section-title">
-
-      {icon}
-
-
-      <h3>
-        {title}
-      </h3>
-
-    </div>
-  );
+  gap: 13px;
+  margin-bottom: 28px;
 }
 
+.cg-title-icon {
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 14px;
+
+  background: #fff0f2;
+  color: var(--cg-red);
+}
+
+.cg-section-title h2 {
+  margin: 0 0 5px;
+
+  font-size: 22px;
+  font-weight: 800;
+
+  color: var(--cg-dark);
+}
+
+.cg-section-title p {
+  margin: 0;
+
+  color: var(--cg-muted);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
 
 /* =====================================================
-   FIELD
+   FORM GRID
 ===================================================== */
 
-function Field({
-  label,
-  required = false,
-  full = false,
-  children,
-}) {
+.cg-grid {
+  display: grid;
 
-  return (
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
 
-    <label
-      className={
-        `consignment-field ${
-          full
-            ? "full"
-            : ""
-        }`
-      }
-    >
-
-      <span className="consignment-label">
-
-        {label}
-
-
-        {required && (
-
-          <span className="consignment-required">
-            {" "}*
-          </span>
-        )}
-
-      </span>
-
-
-      {children}
-
-    </label>
-  );
+  gap: 22px;
 }
 
+.cg-field {
+  min-width: 0;
+  margin-bottom: 22px;
+}
+
+.cg-field label {
+  display: block;
+
+  margin-bottom: 9px;
+
+  color: #283044;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cg-required {
+  margin-left: 3px;
+  color: #dc2626;
+}
 
 /* =====================================================
-   HELPERS
+   INPUT
 ===================================================== */
 
-function normalizeList(data) {
-
-  if (
-    Array.isArray(data)
-  ) {
-
-    return data;
-  }
-
-
-  if (
-    Array.isArray(
-      data?.content
-    )
-  ) {
-
-    return data.content;
-  }
-
-
-  if (
-    Array.isArray(
-      data?.items
-    )
-  ) {
-
-    return data.items;
-  }
-
-
-  return [];
+.cg-input-wrap {
+  position: relative;
 }
 
+.cg-input-icon {
+  position: absolute;
 
-function emptyToNull(value) {
+  top: 15px;
+  left: 15px;
 
-  if (
-    value == null
-    ||
-    String(value)
-      .trim()
-      === ""
-  ) {
-
-    return null;
-  }
-
-
-  return String(value)
-    .trim();
+  color: #98a2b3;
+  pointer-events: none;
 }
 
+.cg-input,
+.cg-select,
+.cg-textarea {
+  display: block;
 
-function numberOrNull(value) {
+  width: 100%;
+  min-width: 0;
+  min-height: 49px;
 
-  if (
-    value === ""
-    ||
-    value == null
-  ) {
+  padding: 12px 15px;
 
-    return null;
-  }
+  border: 1px solid #dfe3ea;
+  border-radius: 11px;
 
+  background: #fff;
+  color: #202638;
 
-  const number =
-    Number(
-      value
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+
+  outline: none;
+
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease;
+}
+
+.cg-with-icon {
+  padding-left: 43px;
+}
+
+.cg-input::placeholder,
+.cg-textarea::placeholder {
+  color: #a0a8b5;
+}
+
+.cg-input:focus,
+.cg-select:focus,
+.cg-textarea:focus {
+  border-color: #cf344c;
+
+  box-shadow:
+    0 0 0 4px rgba(185,28,50,.08);
+}
+
+.cg-input:disabled,
+.cg-select:disabled {
+  background: #f6f7f9;
+  cursor: not-allowed;
+}
+
+.cg-textarea {
+  min-height: 124px;
+  resize: vertical;
+}
+
+.cg-hint {
+  display: block;
+  margin-top: 7px;
+
+  color: #8992a2;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   NOTE
+===================================================== */
+
+.cg-note {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 11px;
+  margin: 5px 0 23px;
+
+  padding: 14px 15px;
+
+  border: 1px solid #f5dee2;
+  border-radius: 11px;
+
+  background: #fff8f9;
+
+  color: #81505a;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.cg-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+
+  color: var(--cg-red);
+}
+
+/* =====================================================
+   SUBMIT
+===================================================== */
+
+.cg-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  width: 100%;
+  min-height: 54px;
+
+  border: 0;
+  border-radius: 12px;
+
+  background: var(--cg-red);
+  color: white;
+
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    background .2s ease,
+    transform .2s ease;
+}
+
+.cg-submit:hover:not(:disabled) {
+  background: #951327;
+  transform: translateY(-1px);
+}
+
+.cg-submit:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   ALERT
+===================================================== */
+
+.cg-alert {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 11px;
+
+  padding: 15px;
+  margin-bottom: 23px;
+
+  border-radius: 11px;
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.cg-alert-error {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+
+  color: #9f1239;
+}
+
+.cg-alert-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+
+  color: #065f46;
+}
+
+.cg-alert svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cg-alert strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+/* =====================================================
+   SUCCESS CONSULT BUTTON - NEW
+===================================================== */
+
+.cg-success-consult {
+  margin-top: 12px;
+}
+
+.cg-success-consult a {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+  padding: 8px 10px;
+
+  border: 1px solid #b7dfc9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #17683d;
+
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.cg-success-consult a:hover {
+  background: #dff8eb;
+}
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+.cg-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cg-side-card {
+  padding: 27px 24px;
+}
+
+.cg-side-card h3 {
+  margin: 0 0 21px;
+
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* =====================================================
+   CONSULT CARD - NEW
+===================================================== */
+
+.cg-consult-card {
+  padding: 25px 22px;
+
+  border-color: #f4d0d6;
+
+  background:
+    linear-gradient(
+      155deg,
+      #ffffff,
+      #fff6f7
     );
-
-
-  return Number.isFinite(
-    number
-  )
-    ? number
-    : null;
 }
 
+.cg-consult-icon {
+  width: 48px;
+  height: 48px;
 
-function isNonNegativeInteger(value) {
+  display: grid;
+  place-items: center;
 
-  if (
-    value === ""
-    ||
-    value == null
-  ) {
+  margin-bottom: 13px;
 
-    return false;
-  }
+  border-radius: 13px;
 
-
-  const number =
-    Number(
-      value
-    );
-
-
-  return (
-    Number.isInteger(
-      number
-    )
-    &&
-    number >= 0
-  );
+  background: #ffe4e8;
+  color: var(--cg-red);
 }
 
+.cg-consult-eyebrow {
+  color: var(--cg-red);
 
-function getErrorMessage(error) {
+  font-size: 10px;
+  font-weight: 850;
 
-  const data =
-    error?.response?.data;
-
-
-  if (
-    typeof data?.message
-    === "string"
-  ) {
-
-    return data.message;
-  }
-
-
-  if (
-    typeof data?.error
-    === "string"
-  ) {
-
-    return data.error;
-  }
-
-
-  if (
-    data?.errors
-    &&
-    typeof data.errors
-      === "object"
-  ) {
-
-    const firstError =
-      Object.values(
-        data.errors
-      )[0];
-
-
-    if (firstError) {
-
-      return String(
-        firstError
-      );
-    }
-  }
-
-
-  if (
-    error?.response?.status
-    === 401
-  ) {
-
-    return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
-  }
-
-
-  return (
-    error?.message
-    ||
-    "Không thể gửi hồ sơ ký gửi."
-  );
+  letter-spacing: .12em;
 }
+
+.cg-consult-card h3 {
+  margin: 8px 0 9px;
+
+  color: #292633;
+
+  font-size: 18px;
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+.cg-consult-card p {
+  margin: 0;
+
+  color: #697386;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.cg-consult-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 46px;
+
+  margin-top: 20px;
+  padding: 10px;
+
+  border-radius: 10px;
+
+  background: var(--cg-red);
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  text-align: center;
+  text-decoration: none;
+
+  transition:
+    transform .2s ease,
+    background .2s ease;
+}
+
+.cg-consult-link:hover {
+  background: #951327;
+  color: #fff;
+
+  transform: translateY(-1px);
+}
+
+.cg-consult-hotline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  margin-top: 14px;
+
+  color: #96515d;
+
+  font-size: 12px;
+  font-weight: 750;
+}
+
+/* =====================================================
+   QUY TRINH
+===================================================== */
+
+.cg-step {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 13px;
+  padding-bottom: 23px;
+}
+
+.cg-step:last-child {
+  padding-bottom: 0;
+}
+
+.cg-step-number {
+  width: 34px;
+  height: 34px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 10px;
+
+  background: #fff0f2;
+  color: var(--cg-red);
+
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cg-step strong {
+  display: block;
+
+  margin: 1px 0 5px;
+
+  font-size: 13px;
+}
+
+.cg-step p {
+  margin: 0;
+
+  color: var(--cg-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =====================================================
+   BENEFITS
+===================================================== */
+
+.cg-benefit {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 13px;
+  padding: 17px 0;
+
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.cg-benefit:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cg-benefit svg {
+  flex-shrink: 0;
+  color: var(--cg-red);
+}
+
+.cg-benefit strong {
+  display: block;
+
+  margin-bottom: 4px;
+
+  font-size: 13px;
+}
+
+.cg-benefit p {
+  margin: 0;
+
+  color: var(--cg-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =====================================================
+   LOADING
+===================================================== */
+
+.cg-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+  min-height: 280px;
+
+  color: #64748b;
+  font-size: 14px;
+}
+
+.cg-spin {
+  animation: cg-spin 1s linear infinite;
+}
+
+@keyframes cg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 900px) {
+  .cg-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cg-side {
+    display: grid;
+
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+  }
+
+  .cg-consult-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .cg-page {
+    padding: 18px 12px 50px;
+  }
+
+  .cg-hero {
+    padding: 32px 24px;
+    border-radius: 18px;
+  }
+
+  .cg-hero-consult {
+    width: 100%;
+    padding: 12px;
+
+    font-size: 13px;
+  }
+
+  .cg-form-card {
+    padding: 26px 20px;
+  }
+
+  .cg-grid,
+  .cg-side {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .cg-section-title h2 {
+    font-size: 19px;
+  }
+
+  .cg-side {
+    display: flex;
+    gap: 16px;
+  }
+
+  .cg-consult-card {
+    padding: 24px 20px;
+  }
+}
+
+`;

@@ -1,22 +1,27 @@
 /* =========================================================
    AGENT CONSIGNMENT PAGE
-   GDBDS - Agent Workspace
+   GDBDS - RED / WHITE AGENT WORKSPACE
 ========================================================= */
 
 .agent-consignment-page {
-  --ac-blue: #2563eb;
-  --ac-blue-dark: #1d4ed8;
-  --ac-blue-light: #eff6ff;
+  --ac-red: #d71920;
+  --ac-red-dark: #b10e15;
+  --ac-red-deep: #941017;
 
-  --ac-navy: #0f172a;
-  --ac-text: #334155;
-  --ac-muted: #64748b;
-  --ac-light: #94a3b8;
+  --ac-red-soft: #fff1f2;
+  --ac-red-softer: #fff8f8;
+  --ac-red-light: #ffe6e8;
 
-  --ac-border: #e2e8f0;
-  --ac-border-soft: #edf2f7;
+  --ac-dark: #252525;
+  --ac-text: #515151;
+  --ac-muted: #858585;
+  --ac-light: #a3a3a3;
 
-  --ac-bg: #f6f8fc;
+  --ac-border: #e8e8e8;
+  --ac-border-soft: #f0f0f0;
+  --ac-red-border: #efcfd2;
+
+  --ac-bg: #fafafa;
   --ac-card: #ffffff;
 
   width: 100%;
@@ -24,9 +29,9 @@
   display: flex;
   flex-direction: column;
 
-  gap: 24px;
+  gap: 22px;
 
-  color: var(--ac-navy);
+  color: var(--ac-dark);
 }
 
 
@@ -37,36 +42,38 @@
 .agent-consignment-heading {
   position: relative;
 
+  isolation: isolate;
+
   overflow: hidden;
 
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
 
   gap: 28px;
 
-  padding: 29px 30px;
+  padding: 30px 32px;
 
   border:
     1px solid
-    #dce6f3;
+    #ead9da;
 
-  border-radius: 20px;
+  border-radius: 18px;
 
   background:
     linear-gradient(
       135deg,
       #ffffff 0%,
-      #f7faff 55%,
-      #eef5ff 100%
+      #ffffff 66%,
+      #fff6f6 100%
     );
 
   box-shadow:
-    0 12px 35px
+    0 10px 32px
     rgba(
-      15,
-      23,
-      42,
+      79,
+      24,
+      27,
       0.055
     );
 }
@@ -77,21 +84,24 @@
 
   position: absolute;
 
-  width: 240px;
-  height: 240px;
+  z-index: -1;
 
-  top: -150px;
-  right: 110px;
+  width: 300px;
+  height: 300px;
+
+  top: -145px;
+  right: -95px;
+
+  border:
+    46px solid
+    rgba(
+      215,
+      25,
+      32,
+      0.032
+    );
 
   border-radius: 50%;
-
-  background:
-    rgba(
-      37,
-      99,
-      235,
-      0.07
-    );
 
   pointer-events: none;
 }
@@ -102,23 +112,24 @@
 
   position: absolute;
 
-  width: 120px;
-  height: 120px;
+  left: 0;
+  top: 24px;
+  bottom: 24px;
 
-  right: -45px;
-  bottom: -70px;
+  width: 4px;
 
-  border-radius: 50%;
+  border-radius:
+    0
+    999px
+    999px
+    0;
 
   background:
-    rgba(
-      37,
-      99,
-      235,
-      0.06
+    linear-gradient(
+      180deg,
+      var(--ac-red),
+      var(--ac-red-dark)
     );
-
-  pointer-events: none;
 }
 
 
@@ -126,6 +137,8 @@
   position: relative;
 
   z-index: 2;
+
+  min-width: 0;
 }
 
 
@@ -133,54 +146,67 @@
   display: inline-flex;
   align-items: center;
 
+  min-height: 27px;
+
   margin-bottom: 9px;
 
-  padding: 5px 9px;
+  padding:
+    0
+    10px;
 
   border:
-    1px solid #dbeafe;
+    1px solid
+    var(--ac-red-border);
 
   border-radius: 999px;
 
-  background: #eff6ff;
+  background:
+    var(--ac-red-soft);
 
-  color: var(--ac-blue);
+  color:
+    var(--ac-red);
 
-  font-size: 10px;
-  font-weight: 850;
+  font-size: 9px;
+  font-weight: 900;
 
-  letter-spacing: 0.13em;
+  letter-spacing: 0.14em;
 }
 
 
 .agent-consignment-heading h1 {
-  margin: 0 0 9px;
+  margin:
+    0
+    0
+    9px;
 
-  color: var(--ac-navy);
+  color:
+    var(--ac-dark);
 
   font-size:
     clamp(
-      26px,
+      27px,
       3vw,
-      34px
+      32px
     );
 
-  line-height: 1.15;
+  font-weight: 900;
 
-  letter-spacing: -0.035em;
+  line-height: 1.18;
+
+  letter-spacing: -0.032em;
 }
 
 
 .agent-consignment-heading p {
-  max-width: 720px;
+  max-width: 730px;
 
   margin: 0;
 
-  color: var(--ac-muted);
+  color: #777777;
 
-  font-size: 13px;
+  font-size: 12px;
 
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 
@@ -193,41 +219,45 @@
 
   z-index: 2;
 
-  min-height: 43px;
+  min-height: 45px;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
-  gap: 8px;
+  gap: 7px;
 
   flex-shrink: 0;
 
-  padding: 0 16px;
+  padding:
+    0
+    15px;
 
   border:
-    1px solid #d7e1ee;
+    1px solid
+    #e4c7c9;
 
-  border-radius: 11px;
+  border-radius: 10px;
 
   background: #ffffff;
 
-  color: #475569;
+  color:
+    var(--ac-red);
 
   font-family: inherit;
 
-  font-size: 12px;
-  font-weight: 750;
+  font-size: 10.5px;
+  font-weight: 850;
 
   cursor: pointer;
 
   box-shadow:
     0 5px 15px
     rgba(
-      15,
-      23,
-      42,
-      0.05
+      70,
+      30,
+      32,
+      0.045
     );
 
   transition:
@@ -240,27 +270,30 @@
 
 
 .agent-consignment-refresh:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform:
+    translateY(-1px);
 
-  border-color: #bfdbfe;
+  border-color:
+    var(--ac-red);
 
-  background: #f8fbff;
+  background:
+    var(--ac-red);
 
-  color: var(--ac-blue);
+  color: #ffffff;
 
   box-shadow:
-    0 8px 18px
+    0 9px 20px
     rgba(
-      37,
-      99,
-      235,
-      0.09
+      215,
+      25,
+      32,
+      0.16
     );
 }
 
 
 .agent-consignment-refresh:disabled {
-  opacity: 0.58;
+  opacity: 0.5;
 
   cursor: not-allowed;
 }
@@ -276,10 +309,13 @@
   grid-template-columns:
     repeat(
       4,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
-  gap: 15px;
+  gap: 12px;
 }
 
 
@@ -288,50 +324,52 @@
 
   overflow: hidden;
 
-  min-height: 108px;
+  min-height: 105px;
 
   display: flex;
   align-items: center;
 
-  gap: 15px;
+  gap: 14px;
 
-  padding: 20px;
+  padding: 18px 19px;
 
   border:
     1px solid
     var(--ac-border);
 
-  border-radius: 17px;
+  border-radius: 14px;
 
   background: #ffffff;
 
   box-shadow:
-    0 7px 22px
+    0 5px 18px
     rgba(
-      15,
-      23,
-      42,
-      0.045
+      45,
+      28,
+      29,
+      0.035
     );
 
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    border-color 0.18s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 
-.agent-consignment-stat:hover {
-  transform: translateY(-2px);
+.agent-consignment-stat::before {
+  content: "";
 
-  box-shadow:
-    0 12px 28px
-    rgba(
-      15,
-      23,
-      42,
-      0.075
-    );
+  position: absolute;
+
+  left: 0;
+  top: 0;
+  bottom: 0;
+
+  width: 3px;
+
+  background:
+    var(--ac-red);
 }
 
 
@@ -340,43 +378,51 @@
 
   position: absolute;
 
-  width: 85px;
-  height: 85px;
+  width: 88px;
+  height: 88px;
 
-  top: -42px;
-  right: -30px;
+  top: -43px;
+  right: -35px;
 
   border-radius: 50%;
 
-  opacity: 0.55;
+  background:
+    rgba(
+      215,
+      25,
+      32,
+      0.04
+    );
 
   pointer-events: none;
 }
 
 
-.agent-consignment-stat.new::after {
-  background: #dbeafe;
-}
+.agent-consignment-stat:hover {
+  transform:
+    translateY(-2px);
 
+  border-color:
+    #e8c5c8;
 
-.agent-consignment-stat.contacted::after {
-  background: #fef3c7;
-}
-
-
-.agent-consignment-stat.success::after {
-  background: #dcfce7;
-}
-
-
-.agent-consignment-stat.rejected::after {
-  background: #fee2e2;
+  box-shadow:
+    0 11px 27px
+    rgba(
+      78,
+      26,
+      29,
+      0.075
+    );
 }
 
 
 .agent-consignment-stat-icon {
-  width: 48px;
-  height: 48px;
+  position: relative;
+
+  z-index: 1;
+
+  width: 47px;
+  height: 47px;
 
   display: flex;
   align-items: center;
@@ -384,67 +430,94 @@
 
   flex-shrink: 0;
 
-  border-radius: 13px;
+  border:
+    1px solid
+    #efd0d2;
+
+  border-radius: 12px;
+
+  background:
+    var(--ac-red-soft);
+
+  color:
+    var(--ac-red);
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+
+.agent-consignment-stat:hover
+.agent-consignment-stat-icon {
+  transform:
+    translateY(-1px);
+
+  background:
+    var(--ac-red);
+
+  color: #ffffff;
 }
 
 
 .agent-consignment-stat-icon svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
+}
+
+
+.agent-consignment-stat > div:last-child {
+  position: relative;
+
+  z-index: 1;
 }
 
 
 .agent-consignment-stat strong {
   display: block;
 
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 
-  color: var(--ac-navy);
+  color:
+    var(--ac-dark);
 
   font-size: 27px;
-  font-weight: 850;
+  font-weight: 900;
 
   line-height: 1;
 }
 
 
 .agent-consignment-stat span {
-  color: var(--ac-muted);
+  color: #858585;
 
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 10px;
+  font-weight: 750;
 }
 
+
+/*
+   Tất cả thống kê dùng chung hệ đỏ - trắng.
+   Các class nghiệp vụ vẫn được giữ nguyên để không ảnh hưởng JSX.
+*/
 
 .agent-consignment-stat.new
-.agent-consignment-stat-icon {
-  background: #eff6ff;
-
-  color: #2563eb;
-}
-
-
+.agent-consignment-stat-icon,
 .agent-consignment-stat.contacted
-.agent-consignment-stat-icon {
-  background: #fffbeb;
-
-  color: #d97706;
-}
-
-
+.agent-consignment-stat-icon,
 .agent-consignment-stat.success
-.agent-consignment-stat-icon {
-  background: #f0fdf4;
-
-  color: #16a34a;
-}
-
-
+.agent-consignment-stat-icon,
 .agent-consignment-stat.rejected
 .agent-consignment-stat-icon {
-  background: #fef2f2;
+  border-color:
+    #efd0d2;
 
-  color: #dc2626;
+  background:
+    var(--ac-red-soft);
+
+  color:
+    var(--ac-red);
 }
 
 
@@ -471,12 +544,12 @@
   background: #ffffff;
 
   box-shadow:
-    0 5px 18px
+    0 4px 16px
     rgba(
-      15,
-      23,
-      42,
-      0.035
+      30,
+      30,
+      30,
+      0.025
     );
 
   scrollbar-width: none;
@@ -489,24 +562,28 @@
 
 
 .agent-consignment-tabs button {
+  position: relative;
+
   min-height: 37px;
 
   flex-shrink: 0;
 
-  padding: 0 14px;
+  padding:
+    0
+    14px;
 
   border: 0;
 
-  border-radius: 9px;
+  border-radius: 8px;
 
   background: transparent;
 
-  color: #64748b;
+  color: #747474;
 
   font-family: inherit;
 
-  font-size: 11px;
-  font-weight: 750;
+  font-size: 10px;
+  font-weight: 800;
 
   cursor: pointer;
 
@@ -519,9 +596,11 @@
 
 
 .agent-consignment-tabs button:hover {
-  background: #f8fafc;
+  background:
+    var(--ac-red-softer);
 
-  color: var(--ac-blue);
+  color:
+    var(--ac-red);
 }
 
 
@@ -529,8 +608,8 @@
   background:
     linear-gradient(
       135deg,
-      #2563eb,
-      #1d4ed8
+      #e2232b,
+      var(--ac-red)
     );
 
   color: #ffffff;
@@ -538,10 +617,10 @@
   box-shadow:
     0 6px 14px
     rgba(
-      37,
-      99,
-      235,
-      0.2
+      215,
+      25,
+      32,
+      0.18
     );
 }
 
@@ -551,18 +630,22 @@
 ========================================================= */
 
 .agent-consignment-error {
-  padding: 14px 16px;
+  padding:
+    13px
+    15px;
 
   border:
-    1px solid #fecaca;
+    1px solid
+    #f3c1c5;
 
-  border-radius: 12px;
+  border-radius: 10px;
 
-  background: #fff7f7;
+  background: #fff5f5;
 
-  color: #991b1b;
+  color: #b42318;
 
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 650;
 
   line-height: 1.6;
 }
@@ -573,7 +656,7 @@
 ========================================================= */
 
 .agent-consignment-loading {
-  min-height: 320px;
+  min-height: 300px;
 
   display: flex;
   flex-direction: column;
@@ -586,22 +669,28 @@
     1px solid
     var(--ac-border);
 
-  border-radius: 18px;
+  border-radius: 16px;
 
   background: #ffffff;
 
-  color: var(--ac-muted);
+  color: #898989;
 
-  font-size: 12px;
+  font-size: 11px;
 
   box-shadow:
     0 8px 26px
     rgba(
-      15,
-      23,
-      42,
+      45,
+      28,
+      29,
       0.04
     );
+}
+
+
+.agent-consignment-loading svg {
+  color:
+    var(--ac-red);
 }
 
 
@@ -615,9 +704,11 @@
 
 
 @keyframes agent-consignment-spin {
-
   to {
-    transform: rotate(360deg);
+    transform:
+      rotate(
+        360deg
+      );
   }
 }
 
@@ -627,7 +718,7 @@
 ========================================================= */
 
 .agent-empty-queue {
-  min-height: 330px;
+  min-height: 320px;
 
   display: flex;
   flex-direction: column;
@@ -637,15 +728,16 @@
   padding: 36px;
 
   border:
-    1px dashed #d3deec;
+    1px dashed
+    #e6c8ca;
 
-  border-radius: 19px;
+  border-radius: 17px;
 
   background:
     linear-gradient(
       180deg,
       #ffffff,
-      #f9fbfe
+      #fffafa
     );
 
   text-align: center;
@@ -653,43 +745,49 @@
 
 
 .agent-empty-queue-icon {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  margin-bottom: 17px;
+  margin-bottom: 16px;
 
-  border-radius: 20px;
+  border:
+    1px solid
+    #efcfd2;
+
+  border-radius: 17px;
 
   background:
-    linear-gradient(
-      135deg,
-      #eff6ff,
-      #dbeafe
-    );
+    var(--ac-red-soft);
 
-  color: var(--ac-blue);
+  color:
+    var(--ac-red);
 
   box-shadow:
-    0 9px 22px
+    0 8px 20px
     rgba(
-      37,
-      99,
-      235,
-      0.1
+      215,
+      25,
+      32,
+      0.08
     );
 }
 
 
 .agent-empty-queue h2 {
-  margin: 0 0 7px;
+  margin:
+    0
+    0
+    7px;
 
-  color: var(--ac-navy);
+  color:
+    var(--ac-dark);
 
-  font-size: 19px;
+  font-size: 18px;
+  font-weight: 900;
 }
 
 
@@ -698,9 +796,9 @@
 
   margin: 0;
 
-  color: var(--ac-muted);
+  color: #858585;
 
-  font-size: 12px;
+  font-size: 11px;
 
   line-height: 1.7;
 }
@@ -713,7 +811,7 @@
 .agent-consignment-list {
   display: grid;
 
-  gap: 16px;
+  gap: 14px;
 }
 
 
@@ -730,17 +828,17 @@
     1px solid
     var(--ac-border);
 
-  border-radius: 18px;
+  border-radius: 16px;
 
   background: #ffffff;
 
   box-shadow:
     0 7px 24px
     rgba(
-      15,
-      23,
-      42,
-      0.045
+      40,
+      27,
+      28,
+      0.04
     );
 
   transition:
@@ -750,19 +848,51 @@
 }
 
 
-.agent-consignment-card:hover {
-  transform: translateY(-2px);
+.agent-consignment-card::after {
+  content: "";
 
-  border-color: #d4e2f5;
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  height: 3px;
+
+  background:
+    var(--ac-red);
+
+  transform:
+    scaleX(0);
+
+  transform-origin: left;
+
+  transition:
+    transform 0.22s ease;
+}
+
+
+.agent-consignment-card:hover {
+  transform:
+    translateY(-2px);
+
+  border-color:
+    #e7c3c6;
 
   box-shadow:
     0 15px 38px
     rgba(
-      15,
-      23,
-      42,
-      0.085
+      81,
+      25,
+      29,
+      0.08
     );
+}
+
+
+.agent-consignment-card:hover::after {
+  transform:
+    scaleX(1);
 }
 
 
@@ -770,7 +900,11 @@
   display: grid;
 
   grid-template-columns:
-    255px minmax(0, 1fr);
+    255px
+    minmax(
+      0,
+      1fr
+    );
 
   min-height: 238px;
 }
@@ -790,8 +924,8 @@
   background:
     linear-gradient(
       135deg,
-      #eef2f7,
-      #e2e8f0
+      #f4eeee,
+      #eee5e6
     );
 }
 
@@ -809,12 +943,12 @@
     linear-gradient(
       to top,
       rgba(
-        15,
-        23,
-        42,
-        0.25
+        32,
+        18,
+        19,
+        0.33
       ),
-      transparent 50%
+      transparent 52%
     );
 }
 
@@ -836,7 +970,10 @@
 
 .agent-consignment-card:hover
 .agent-consignment-cover img {
-  transform: scale(1.025);
+  transform:
+    scale(
+      1.035
+    );
 }
 
 
@@ -853,9 +990,16 @@
 
   gap: 9px;
 
-  color: #94a3b8;
+  background:
+    linear-gradient(
+      135deg,
+      #fffafa,
+      #f8eeee
+    );
 
-  font-size: 11px;
+  color: #ae898c;
+
+  font-size: 10px;
 }
 
 
@@ -867,7 +1011,9 @@
   right: 11px;
   bottom: 11px;
 
-  padding: 6px 9px;
+  padding:
+    5px
+    9px;
 
   border:
     1px solid
@@ -875,25 +1021,28 @@
       255,
       255,
       255,
-      0.18
+      0.22
     );
 
-  border-radius: 8px;
+  border-radius: 999px;
 
   background:
     rgba(
-      15,
-      23,
-      42,
-      0.72
+      35,
+      20,
+      21,
+      0.75
     );
 
   color: #ffffff;
 
-  font-size: 10px;
-  font-weight: 750;
+  font-size: 9px;
+  font-weight: 800;
 
-  backdrop-filter: blur(7px);
+  backdrop-filter:
+    blur(
+      7px
+    );
 }
 
 
@@ -907,7 +1056,10 @@
   display: flex;
   flex-direction: column;
 
-  padding: 21px 23px 19px;
+  padding:
+    21px
+    23px
+    19px;
 }
 
 
@@ -929,19 +1081,28 @@
 
 .agent-consignment-code {
   display: inline-flex;
+  align-items: center;
+
+  min-height: 23px;
 
   margin-bottom: 7px;
 
-  padding: 4px 7px;
+  padding:
+    0
+    7px;
+
+  border:
+    1px solid
+    #eeeeee;
 
   border-radius: 6px;
 
-  background: #f1f5f9;
+  background: #fafafa;
 
-  color: #64748b;
+  color: #858585;
 
-  font-size: 9px;
-  font-weight: 800;
+  font-size: 8.5px;
+  font-weight: 850;
 
   letter-spacing: 0.055em;
 }
@@ -952,10 +1113,11 @@
 
   overflow: hidden;
 
-  color: var(--ac-navy);
+  color:
+    var(--ac-dark);
 
-  font-size: 19px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 900;
 
   line-height: 1.35;
 
@@ -979,64 +1141,80 @@
 
   min-height: 28px;
 
-  padding: 0 9px;
+  padding:
+    0
+    9px;
 
   flex-shrink: 0;
 
   border:
-    1px solid transparent;
+    1px solid
+    transparent;
 
   border-radius: 999px;
 
-  font-size: 9.5px;
-  font-weight: 800;
+  font-size: 9px;
+  font-weight: 850;
 
   white-space: nowrap;
 }
 
 
+/*
+   Màu chủ đạo vẫn là đỏ - trắng.
+   Một số trạng thái dùng màu phụ rất nhẹ để Agent
+   phân biệt nhanh luồng xử lý nghiệp vụ.
+*/
+
 .agent-consignment-status.NEW {
-  border-color: #bfdbfe;
+  border-color:
+    #efc4c7;
 
-  background: #eff6ff;
+  background:
+    var(--ac-red-soft);
 
-  color: #1d4ed8;
+  color:
+    var(--ac-red);
 }
 
 
 .agent-consignment-status.CONTACTED {
-  border-color: #fde68a;
+  border-color:
+    #f0d7b0;
 
-  background: #fffbeb;
+  background: #fffaf2;
 
-  color: #a16207;
+  color: #9a6419;
 }
 
 
 .agent-consignment-status.VERIFIED {
-  border-color: #ddd6fe;
+  border-color:
+    #ddd6e9;
 
-  background: #f5f3ff;
+  background: #faf8fc;
 
-  color: #6d28d9;
+  color: #685a78;
 }
 
 
 .agent-consignment-status.CONVERTED {
-  border-color: #bbf7d0;
+  border-color:
+    #cfe5d9;
 
-  background: #f0fdf4;
+  background: #f5fbf8;
 
-  color: #15803d;
+  color: #36725b;
 }
 
 
 .agent-consignment-status.REJECTED {
-  border-color: #fecaca;
+  border-color:
+    #efc4c7;
 
-  background: #fef2f2;
+  background: #fff3f4;
 
-  color: #b91c1c;
+  color: #bd1720;
 }
 
 
@@ -1050,10 +1228,15 @@
   grid-template-columns:
     repeat(
       2,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
-  gap: 8px 20px;
+  gap:
+    8px
+    20px;
 }
 
 
@@ -1065,9 +1248,9 @@
 
   gap: 8px;
 
-  color: #64748b;
+  color: #6f6f6f;
 
-  font-size: 11.5px;
+  font-size: 10.5px;
 
   line-height: 1.4;
 }
@@ -1079,7 +1262,8 @@
 
   flex-shrink: 0;
 
-  color: #94a3b8;
+  color:
+    var(--ac-red);
 }
 
 
@@ -1100,7 +1284,7 @@
   display: flex;
   flex-wrap: wrap;
 
-  gap: 7px;
+  gap: 6px;
 
   margin-top: 15px;
 }
@@ -1112,37 +1296,44 @@
 
   min-height: 29px;
 
-  padding: 0 9px;
+  padding:
+    0
+    9px;
 
   border:
-    1px solid #e8edf4;
+    1px solid
+    #e8e8e8;
 
-  border-radius: 8px;
+  border-radius: 7px;
 
-  background: #f8fafc;
+  background: #fafafa;
 
-  color: #475569;
+  color: #646464;
 
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 9.5px;
+  font-weight: 750;
 }
 
 
 .agent-consignment-spec:first-child {
-  border-color: #dbeafe;
+  border-color:
+    #efc4c7;
 
-  background: #eff6ff;
+  background:
+    var(--ac-red-soft);
 
-  color: #2563eb;
+  color:
+    var(--ac-red);
 }
 
 
 .agent-consignment-spec:nth-child(2) {
-  border-color: #d1fae5;
+  border-color:
+    #ead7d8;
 
-  background: #f0fdf4;
+  background: #fffafa;
 
-  color: #15803d;
+  color: #7f5558;
 }
 
 
@@ -1171,10 +1362,10 @@
   display: inline-flex;
   align-items: center;
 
-  color: #94a3b8;
+  color: #a0a0a0;
 
-  font-size: 9.5px;
-  font-weight: 600;
+  font-size: 9px;
+  font-weight: 650;
 }
 
 
@@ -1187,30 +1378,35 @@
 
   gap: 7px;
 
-  padding: 0 14px;
+  padding:
+    0
+    14px;
 
-  border: 0;
+  border:
+    1px solid
+    var(--ac-red);
 
-  border-radius: 9px;
+  border-radius: 8px;
 
-  background: #0f172a;
+  background:
+    var(--ac-red);
 
   color: #ffffff;
 
   font-family: inherit;
 
-  font-size: 10.5px;
-  font-weight: 750;
+  font-size: 9.5px;
+  font-weight: 850;
 
   cursor: pointer;
 
   box-shadow:
     0 6px 15px
     rgba(
-      15,
-      23,
-      42,
-      0.13
+      215,
+      25,
+      32,
+      0.14
     );
 
   transition:
@@ -1221,17 +1417,19 @@
 
 
 .agent-consignment-view-button:hover {
-  transform: translateY(-1px);
+  transform:
+    translateY(-1px);
 
-  background: var(--ac-blue);
+  background:
+    var(--ac-red-dark);
 
   box-shadow:
-    0 8px 18px
+    0 9px 20px
     rgba(
-      37,
-      99,
-      235,
-      0.2
+      215,
+      25,
+      32,
+      0.21
     );
 }
 
@@ -1255,14 +1453,16 @@
 
   background:
     rgba(
-      2,
-      6,
-      23,
-      0.66
+      30,
+      18,
+      19,
+      0.64
     );
 
   backdrop-filter:
-    blur(6px);
+    blur(
+      6px
+    );
 }
 
 
@@ -1273,7 +1473,7 @@
 .agent-consignment-modal {
   width:
     min(
-      1080px,
+      1100px,
       100%
     );
 
@@ -1294,12 +1494,12 @@
       255,
       255,
       255,
-      0.25
+      0.4
     );
 
-  border-radius: 22px;
+  border-radius: 18px;
 
-  background: #f8fafc;
+  background: #fafafa;
 
   box-shadow:
     0 32px 100px
@@ -1307,13 +1507,14 @@
       0,
       0,
       0,
-      0.34
+      0.32
     );
 
   scrollbar-width: thin;
 
   scrollbar-color:
-    #cbd5e1 transparent;
+    #d0d0d0
+    transparent;
 }
 
 
@@ -1330,7 +1531,7 @@
 .agent-consignment-modal::-webkit-scrollbar-thumb {
   border-radius: 999px;
 
-  background: #cbd5e1;
+  background: #d0d0d0;
 }
 
 
@@ -1351,22 +1552,47 @@
 
   gap: 18px;
 
-  padding: 18px 23px;
+  padding:
+    19px
+    23px;
 
   border-bottom:
     1px solid
-    #e2e8f0;
+    #eadcdd;
 
   background:
     rgba(
       255,
       255,
       255,
-      0.96
+      0.97
     );
 
   backdrop-filter:
-    blur(15px);
+    blur(
+      15px
+    );
+}
+
+
+.agent-consignment-modal-header::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 0;
+  right: 0;
+
+  height: 3px;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--ac-red-dark),
+      var(--ac-red),
+      #ef5057
+    );
 }
 
 
@@ -1378,14 +1604,15 @@
 .agent-consignment-modal-header span {
   display: block;
 
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 
-  color: var(--ac-blue);
+  color:
+    var(--ac-red);
 
-  font-size: 9px;
-  font-weight: 850;
+  font-size: 8.5px;
+  font-weight: 900;
 
-  letter-spacing: 0.11em;
+  letter-spacing: 0.12em;
 }
 
 
@@ -1394,9 +1621,11 @@
 
   overflow: hidden;
 
-  color: var(--ac-navy);
+  color:
+    var(--ac-dark);
 
-  font-size: 21px;
+  font-size: 20px;
+  font-weight: 900;
 
   letter-spacing: -0.02em;
 
@@ -1420,13 +1649,13 @@
 
   border:
     1px solid
-    #e2e8f0;
+    #e5e5e5;
 
-  border-radius: 10px;
+  border-radius: 9px;
 
   background: #ffffff;
 
-  color: #64748b;
+  color: #777777;
 
   cursor: pointer;
 
@@ -1439,13 +1668,19 @@
 
 
 .agent-consignment-modal-close:hover {
-  transform: rotate(3deg);
+  transform:
+    rotate(
+      3deg
+    );
 
-  border-color: #fecaca;
+  border-color:
+    #efc4c7;
 
-  background: #fff7f7;
+  background:
+    var(--ac-red-soft);
 
-  color: #dc2626;
+  color:
+    var(--ac-red);
 }
 
 
@@ -1455,14 +1690,16 @@
 
 .agent-consignment-detail-gallery {
   padding:
-    22px 22px 0;
+    20px
+    20px
+    0;
 }
 
 
 .agent-consignment-detail-main-image {
   width: 100%;
 
-  height: 460px;
+  height: 455px;
 
   display: block;
 
@@ -1470,19 +1707,19 @@
 
   border:
     1px solid
-    #e2e8f0;
+    #e3d5d6;
 
-  border-radius: 17px;
+  border-radius: 15px;
 
-  background: #e2e8f0;
+  background: #eee7e7;
 
   box-shadow:
     0 10px 30px
     rgba(
-      15,
-      23,
-      42,
-      0.08
+      59,
+      27,
+      29,
+      0.075
     );
 }
 
@@ -1493,12 +1730,15 @@
   grid-template-columns:
     repeat(
       6,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
-  gap: 9px;
+  gap: 8px;
 
-  margin-top: 10px;
+  margin-top: 9px;
 }
 
 
@@ -1507,16 +1747,18 @@
 
   overflow: hidden;
 
-  aspect-ratio: 4 / 3;
+  aspect-ratio:
+    4 / 3;
 
   padding: 0;
 
   border:
-    2px solid transparent;
+    2px solid
+    transparent;
 
-  border-radius: 10px;
+  border-radius: 9px;
 
-  background: #e2e8f0;
+  background: #eee7e7;
 
   cursor: pointer;
 
@@ -1525,29 +1767,32 @@
   transition:
     border-color 0.18s ease,
     opacity 0.18s ease,
-    transform 0.18s ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 
 .agent-consignment-thumbnail:hover {
   opacity: 1;
 
-  transform: translateY(-1px);
+  transform:
+    translateY(-1px);
 }
 
 
 .agent-consignment-thumbnail.active {
-  border-color: var(--ac-blue);
+  border-color:
+    var(--ac-red);
 
   opacity: 1;
 
   box-shadow:
     0 0 0 2px
     rgba(
-      37,
-      99,
-      235,
-      0.1
+      215,
+      25,
+      32,
+      0.09
     );
 }
 
@@ -1568,7 +1813,9 @@
 
 .agent-consignment-detail-content {
   padding:
-    22px 22px 28px;
+    20px
+    20px
+    27px;
 }
 
 
@@ -1583,25 +1830,27 @@
 ========================================================= */
 
 .agent-consignment-detail-section {
-  margin-top: 18px;
+  position: relative;
 
-  padding: 22px;
+  margin-top: 16px;
+
+  padding: 20px;
 
   border:
     1px solid
     var(--ac-border);
 
-  border-radius: 16px;
+  border-radius: 14px;
 
   background: #ffffff;
 
   box-shadow:
-    0 6px 20px
+    0 5px 18px
     rgba(
-      15,
-      23,
-      42,
-      0.035
+      47,
+      28,
+      29,
+      0.032
     );
 }
 
@@ -1610,14 +1859,17 @@
   position: relative;
 
   margin:
-    0 0 17px;
+    0
+    0
+    16px;
 
   padding-left: 12px;
 
-  color: var(--ac-navy);
+  color:
+    var(--ac-dark);
 
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 900;
 
   letter-spacing: -0.01em;
 }
@@ -1631,12 +1883,13 @@
   left: 0;
   top: 1px;
 
-  width: 4px;
+  width: 3px;
   height: 18px;
 
   border-radius: 999px;
 
-  background: var(--ac-blue);
+  background:
+    var(--ac-red);
 }
 
 
@@ -1650,36 +1903,52 @@
   grid-template-columns:
     repeat(
       2,
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
     );
 
-  gap: 10px;
+  gap: 9px;
 }
 
 
 .agent-consignment-detail-item {
   min-width: 0;
 
-  padding: 12px 13px;
+  padding:
+    12px
+    13px;
 
   border:
     1px solid
-    #e8edf4;
+    #e9e9e9;
 
-  border-radius: 11px;
+  border-radius: 10px;
 
-  background: #f8fafc;
+  background: #fafafa;
 
   transition:
     border-color 0.18s ease,
-    background 0.18s ease;
+    background 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 
 .agent-consignment-detail-item:hover {
-  border-color: #dbe6f4;
+  border-color:
+    #ebc8cb;
 
-  background: #fbfdff;
+  background: #fffafa;
+
+  box-shadow:
+    0 4px 13px
+    rgba(
+      73,
+      31,
+      33,
+      0.035
+    );
 }
 
 
@@ -1688,10 +1957,10 @@
 
   margin-bottom: 5px;
 
-  color: #94a3b8;
+  color: #999999;
 
-  font-size: 8.5px;
-  font-weight: 800;
+  font-size: 8px;
+  font-weight: 850;
 
   text-transform: uppercase;
 
@@ -1704,9 +1973,9 @@
 
   overflow-wrap: anywhere;
 
-  color: #334155;
+  color: #454545;
 
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 750;
 
   line-height: 1.55;
@@ -1720,19 +1989,21 @@
 .agent-consignment-description {
   margin: 0;
 
-  padding: 15px 16px;
+  padding:
+    14px
+    15px;
 
   border:
     1px solid
-    #e8edf4;
+    #e9e9e9;
 
-  border-radius: 11px;
+  border-radius: 10px;
 
-  background: #f8fafc;
+  background: #fafafa;
 
-  color: #475569;
+  color: #5b5b5b;
 
-  font-size: 12px;
+  font-size: 11px;
 
   line-height: 1.8;
 
@@ -1742,12 +2013,11 @@
 
 /* =========================================================
    AMENITY OVERRIDES
-   JSX hiện tại đang dùng inline-style
 ========================================================= */
 
 .agent-consignment-detail-section
 div[style*="flex-wrap"] {
-  gap: 8px !important;
+  gap: 7px !important;
 }
 
 
@@ -1755,7 +2025,7 @@ div[style*="flex-wrap"] {
 div[style*="border-radius: 999px"],
 .agent-consignment-detail-section
 div[style*="borderRadius: \"999px\""] {
-  font-size: 11px !important;
+  font-size: 10px !important;
 }
 
 
@@ -1766,7 +2036,11 @@ div[style*="borderRadius: \"999px\""] {
 .agent-consignment-detail-section iframe {
   width: 100%;
 
-  border-radius: 13px;
+  border-radius: 11px;
+
+  border:
+    1px solid
+    #e9d7d8;
 }
 
 
@@ -1778,35 +2052,39 @@ div[style*="borderRadius: \"999px\""] {
   display: flex;
   flex-wrap: wrap;
 
-  gap: 9px;
+  gap: 8px;
 
-  margin-top: 19px;
+  margin-top: 18px;
 
-  padding-top: 18px;
+  padding-top: 17px;
 
   border-top:
     1px solid
-    #edf2f7;
+    #eeeeee;
 }
 
 
 .agent-consignment-action {
-  min-height: 42px;
+  min-height: 41px;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
-  padding: 0 16px;
+  padding:
+    0
+    15px;
 
-  border: 0;
+  border:
+    1px solid
+    transparent;
 
-  border-radius: 9px;
+  border-radius: 8px;
 
   font-family: inherit;
 
-  font-size: 11px;
-  font-weight: 780;
+  font-size: 10px;
+  font-weight: 850;
 
   cursor: pointer;
 
@@ -1814,12 +2092,14 @@ div[style*="borderRadius: \"999px\""] {
     transform 0.16s ease,
     opacity 0.16s ease,
     background 0.16s ease,
+    border-color 0.16s ease,
     box-shadow 0.16s ease;
 }
 
 
 .agent-consignment-action:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform:
+    translateY(-1px);
 }
 
 
@@ -1830,12 +2110,17 @@ div[style*="borderRadius: \"999px\""] {
 }
 
 
+/* Tiếp nhận hồ sơ */
+
 .agent-consignment-action.primary {
+  border-color:
+    var(--ac-red);
+
   background:
     linear-gradient(
       135deg,
-      #2563eb,
-      #1d4ed8
+      #e2232b,
+      var(--ac-red)
     );
 
   color: #ffffff;
@@ -1843,51 +2128,60 @@ div[style*="borderRadius: \"999px\""] {
   box-shadow:
     0 7px 16px
     rgba(
-      37,
-      99,
-      235,
-      0.19
-    );
-}
-
-
-.agent-consignment-action.primary:hover:not(:disabled) {
-  background: #1d4ed8;
-}
-
-
-.agent-consignment-action.success {
-  background:
-    linear-gradient(
-      135deg,
-      #22c55e,
-      #16a34a
-    );
-
-  color: #ffffff;
-
-  box-shadow:
-    0 7px 16px
-    rgba(
-      22,
-      163,
-      74,
+      215,
+      25,
+      32,
       0.17
     );
 }
 
 
-.agent-consignment-action.success:hover:not(:disabled) {
-  background: #15803d;
+.agent-consignment-action.primary:hover:not(:disabled) {
+  background:
+    var(--ac-red-dark);
 }
 
 
+/* Đã xác minh */
+
+.agent-consignment-action.success {
+  border-color:
+    var(--ac-red);
+
+  background:
+    #ffffff;
+
+  color:
+    var(--ac-red);
+
+  box-shadow:
+    0 5px 14px
+    rgba(
+      215,
+      25,
+      32,
+      0.07
+    );
+}
+
+
+.agent-consignment-action.success:hover:not(:disabled) {
+  background:
+    var(--ac-red-soft);
+}
+
+
+/* Đăng BĐS */
+
 .agent-consignment-action.publish {
+  border-color:
+    var(--ac-red);
+
   background:
     linear-gradient(
       135deg,
-      #8b5cf6,
-      #7c3aed
+      var(--ac-red),
+      var(--ac-red-dark)
     );
 
   color: #ffffff;
@@ -1895,32 +2189,38 @@ div[style*="borderRadius: \"999px\""] {
   box-shadow:
     0 7px 16px
     rgba(
-      124,
-      58,
-      237,
-      0.19
+      215,
+      25,
+      32,
+      0.18
     );
 }
 
 
 .agent-consignment-action.publish:hover:not(:disabled) {
-  background: #6d28d9;
+  background:
+    var(--ac-red-dark);
 }
 
 
+/* Không phù hợp */
+
 .agent-consignment-action.danger {
-  border:
-    1px solid
-    #fecaca;
+  border-color:
+    #edc4c7;
 
   background: #fff7f7;
 
-  color: #dc2626;
+  color: #c3161f;
 }
 
 
 .agent-consignment-action.danger:hover:not(:disabled) {
-  background: #fee2e2;
+  border-color:
+    var(--ac-red);
+
+  background:
+    var(--ac-red-soft);
 }
 
 
@@ -1929,21 +2229,23 @@ div[style*="borderRadius: \"999px\""] {
 ========================================================= */
 
 .agent-consignment-action-error {
-  margin-top: 16px;
+  margin-top: 15px;
 
-  padding: 12px 14px;
+  padding:
+    12px
+    14px;
 
   border:
     1px solid
-    #fecaca;
+    #f0bfc3;
 
-  border-radius: 10px;
+  border-radius: 9px;
 
-  background: #fff7f7;
+  background: #fff5f5;
 
-  color: #991b1b;
+  color: #a91920;
 
-  font-size: 11px;
+  font-size: 10px;
 
   line-height: 1.6;
 }
@@ -1954,28 +2256,61 @@ div[style*="borderRadius: \"999px\""] {
 ========================================================= */
 
 .agent-consignment-verified-note {
-  margin-top: 18px;
+  position: relative;
 
-  padding: 13px 14px;
+  margin-top: 17px;
+
+  padding:
+    13px
+    14px
+    13px
+    40px;
 
   border:
     1px solid
-    #ddd6fe;
+    #efcfd2;
 
   border-radius: 10px;
 
   background:
     linear-gradient(
       135deg,
-      #faf8ff,
-      #f5f3ff
+      #fffafa,
+      var(--ac-red-soft)
     );
 
-  color: #6d28d9;
+  color: #75474a;
 
-  font-size: 11px;
+  font-size: 10.5px;
 
   line-height: 1.7;
+}
+
+
+.agent-consignment-verified-note::before {
+  content: "✓";
+
+  position: absolute;
+
+  left: 13px;
+  top: 13px;
+
+  width: 19px;
+  height: 19px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background:
+    var(--ac-red);
+
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 900;
 }
 
 
@@ -1986,15 +2321,17 @@ div[style*="borderRadius: \"999px\""] {
 .agent-consignment-finished {
   position: relative;
 
-  margin-top: 18px;
+  margin-top: 17px;
 
   padding:
-    14px 15px
-    14px 42px;
+    13px
+    14px
+    13px
+    41px;
 
-  border-radius: 11px;
+  border-radius: 10px;
 
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
 
   line-height: 1.65;
@@ -2006,8 +2343,8 @@ div[style*="borderRadius: \"999px\""] {
 
   position: absolute;
 
-  top: 13px;
-  left: 14px;
+  top: 12px;
+  left: 13px;
 
   width: 20px;
   height: 20px;
@@ -2026,38 +2363,41 @@ div[style*="borderRadius: \"999px\""] {
 .agent-consignment-finished.success {
   border:
     1px solid
-    #bbf7d0;
+    #dfd4d5;
 
-  background: #f0fdf4;
+  background: #faf8f8;
 
-  color: #166534;
+  color: #625354;
 }
 
 
 .agent-consignment-finished.success::before {
-  background: #dcfce7;
+  background:
+    var(--ac-red-soft);
 
-  color: #15803d;
+  color:
+    var(--ac-red);
 }
 
 
 .agent-consignment-finished.rejected {
   border:
     1px solid
-    #fecaca;
+    #efc4c7;
 
-  background: #fef2f2;
+  background: #fff5f5;
 
-  color: #991b1b;
+  color: #9c242b;
 }
 
 
 .agent-consignment-finished.rejected::before {
   content: "×";
 
-  background: #fee2e2;
+  background:
+    var(--ac-red);
 
-  color: #dc2626;
+  color: #ffffff;
 }
 
 
@@ -2073,7 +2413,10 @@ div[style*="borderRadius: \"999px\""] {
     grid-template-columns:
       repeat(
         2,
-        minmax(0, 1fr)
+        minmax(
+          0,
+          1fr
+        )
       );
   }
 
@@ -2092,7 +2435,10 @@ div[style*="borderRadius: \"999px\""] {
     grid-template-columns:
       repeat(
         5,
-        minmax(0, 1fr)
+        minmax(
+          0,
+          1fr
+        )
       );
   }
 }
@@ -2111,7 +2457,7 @@ div[style*="borderRadius: \"999px\""] {
 
     flex-direction: column;
 
-    padding: 23px;
+    padding: 24px;
   }
 
 
@@ -2150,7 +2496,10 @@ div[style*="borderRadius: \"999px\""] {
     grid-template-columns:
       repeat(
         4,
-        minmax(0, 1fr)
+        minmax(
+          0,
+          1fr
+        )
       );
   }
 
@@ -2168,7 +2517,7 @@ div[style*="borderRadius: \"999px\""] {
         20px
       );
 
-    border-radius: 17px;
+    border-radius: 15px;
   }
 }
 
@@ -2187,9 +2536,17 @@ div[style*="borderRadius: \"999px\""] {
 
 
   .agent-consignment-heading {
-    padding: 20px 17px;
+    padding:
+      21px
+      18px;
 
-    border-radius: 16px;
+    border-radius: 15px;
+  }
+
+
+  .agent-consignment-heading::after {
+    top: 18px;
+    bottom: 18px;
   }
 
 
@@ -2199,26 +2556,32 @@ div[style*="borderRadius: \"999px\""] {
 
 
   .agent-consignment-heading p {
-    font-size: 11.5px;
+    font-size: 11px;
+  }
+
+
+  .agent-consignment-refresh {
+    width: 100%;
   }
 
 
   .agent-consignment-stats {
     grid-template-columns:
-      1fr 1fr;
+      1fr
+      1fr;
 
     gap: 9px;
   }
 
 
   .agent-consignment-stat {
-    min-height: 94px;
+    min-height: 92px;
 
     gap: 10px;
 
     padding: 14px;
 
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
 
@@ -2226,7 +2589,13 @@ div[style*="borderRadius: \"999px\""] {
     width: 39px;
     height: 39px;
 
-    border-radius: 10px;
+    border-radius: 9px;
+  }
+
+
+  .agent-consignment-stat-icon svg {
+    width: 18px;
+    height: 18px;
   }
 
 
@@ -2236,26 +2605,28 @@ div[style*="borderRadius: \"999px\""] {
 
 
   .agent-consignment-stat span {
-    font-size: 9.5px;
+    font-size: 9px;
   }
 
 
   .agent-consignment-tabs {
-    border-radius: 11px;
+    border-radius: 10px;
   }
 
 
   .agent-consignment-tabs button {
     min-height: 35px;
 
-    padding: 0 12px;
+    padding:
+      0
+      12px;
 
-    font-size: 10px;
+    font-size: 9.5px;
   }
 
 
   .agent-consignment-card {
-    border-radius: 15px;
+    border-radius: 14px;
   }
 
 
@@ -2277,7 +2648,7 @@ div[style*="borderRadius: \"999px\""] {
 
 
   .agent-consignment-title {
-    font-size: 18px;
+    font-size: 17px;
 
     white-space: normal;
   }
@@ -2305,27 +2676,33 @@ div[style*="borderRadius: \"999px\""] {
 
   .agent-consignment-detail-gallery {
     padding:
-      14px 14px 0;
+      14px
+      14px
+      0;
   }
 
 
   .agent-consignment-detail-main-image {
     height: 270px;
 
-    border-radius: 13px;
+    border-radius: 12px;
   }
 
 
   .agent-consignment-detail-content {
     padding:
-      15px 14px 20px;
+      15px
+      14px
+      20px;
   }
 
 
   .agent-consignment-detail-section {
-    padding: 17px 14px;
+    padding:
+      17px
+      14px;
 
-    border-radius: 13px;
+    border-radius: 12px;
   }
 
 
@@ -2339,7 +2716,10 @@ div[style*="borderRadius: \"999px\""] {
     grid-template-columns:
       repeat(
         3,
-        minmax(0, 1fr)
+        minmax(
+          0,
+          1fr
+        )
       );
   }
 
@@ -2351,6 +2731,18 @@ div[style*="borderRadius: \"999px\""] {
 
   .agent-consignment-action {
     width: 100%;
+  }
+
+
+  .agent-consignment-modal-header {
+    padding:
+      17px
+      15px;
+  }
+
+
+  .agent-consignment-modal-header h2 {
+    font-size: 17px;
   }
 }
 
@@ -2370,7 +2762,7 @@ div[style*="borderRadius: \"999px\""] {
 
 
   .agent-consignment-stat {
-    min-height: 82px;
+    min-height: 80px;
   }
 
 
@@ -2383,7 +2775,10 @@ div[style*="borderRadius: \"999px\""] {
     grid-template-columns:
       repeat(
         2,
-        minmax(0, 1fr)
+        minmax(
+          0,
+          1fr
+        )
       );
   }
 }

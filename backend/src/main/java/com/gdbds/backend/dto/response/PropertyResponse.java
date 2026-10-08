@@ -7,7 +7,9 @@ import java.util.List;
 import com.gdbds.backend.enums.Direction;
 import com.gdbds.backend.enums.FurnitureStatus;
 import com.gdbds.backend.enums.LegalStatus;
+import com.gdbds.backend.enums.PropertyOccupancyStatus;
 import com.gdbds.backend.enums.PropertyStatus;
+import com.gdbds.backend.enums.SaleTransferType;
 import com.gdbds.backend.enums.TransactionType;
 
 
@@ -57,6 +59,9 @@ public record PropertyResponse(
 
         // =================================================
         // LOẠI GIAO DỊCH
+        //
+        // SALE
+        // RENT
         // =================================================
 
         TransactionType transactionType,
@@ -120,13 +125,169 @@ public record PropertyResponse(
 
         // =================================================
         // NỘI THẤT
+        //
+        // NONE
+        // BASIC
+        // FULL
         // =================================================
 
         FurnitureStatus furnitureStatus,
 
 
         // =================================================
+        // MÔ TẢ NỘI THẤT
+        //
+        // Agent nhập text chi tiết.
+        //
+        // Dùng cho cả:
+        // SALE
+        // RENT
+        // =================================================
+
+        String interiorDescription,
+
+
+        // =================================================
+        // TIỆN ÍCH TRONG TÒA NHÀ
+        //
+        // Agent nhập text tự do.
+        //
+        // Ví dụ:
+        // Hồ bơi
+        // Phòng gym
+        // Bảo vệ 24/7
+        // =================================================
+
+        String buildingAmenitiesText,
+
+
+        // =================================================
+        // TIỆN ÍCH NGOẠI KHU
+        //
+        // Agent nhập text tự do.
+        //
+        // Ví dụ:
+        // Siêu thị
+        // Trường học
+        // Công viên
+        // =================================================
+
+        String externalAmenitiesText,
+
+
+        // =================================================
+        // THÔNG TIN CHO THUÊ
+        //
+        // Chỉ sử dụng khi:
+        // transactionType = RENT
+        // =================================================
+
+
+        // =================================================
+        // SỐ THÁNG CỌC
+        //
+        // 1 -> Cọc 1 tháng
+        // 2 -> Cọc 2 tháng
+        // 3 -> Cọc 3 tháng
+        // =================================================
+
+        Integer depositMonths,
+
+
+        // =================================================
+        // CHU KỲ THANH TOÁN
+        //
+        // Đơn vị: tháng.
+        //
+        // 1 -> 1 tháng/lần
+        // 2 -> 2 tháng/lần
+        // 6 -> 6 tháng/lần
+        // =================================================
+
+        Integer paymentCycleMonths,
+
+
+        // =================================================
+        // CHI PHÍ HÀNG THÁNG / CHI PHÍ PHÁT SINH
+        //
+        // Agent nhập text tự do.
+        //
+        // Ví dụ:
+        //
+        // Phí quản lý: 15.000đ/m²/tháng
+        // Điện: 4.000đ/kWh
+        // Nước: theo giá nhà nước
+        // Wi-Fi: 200.000đ/tháng
+        // Giữ xe: 150.000đ/tháng
+        // =================================================
+
+        String monthlyCostsText,
+
+
+        // =================================================
+        // THÔNG TIN MUA BÁN / SANG NHƯỢNG
+        //
+        // Chỉ sử dụng khi:
+        // transactionType = SALE
+        // =================================================
+
+
+        // =================================================
+        // HÌNH THỨC MUA BÁN / SANG NHƯỢNG
+        //
+        // BOOK_TRANSFER
+        // -> Sang sổ
+        //
+        // SALE_CONTRACT_TRANSFER
+        // -> Sang HĐMB
+        // =================================================
+
+        SaleTransferType saleTransferType,
+
+
+        // =================================================
+        // PHÍ SANG NHƯỢNG
+        //
+        // Agent nhập text tự do.
+        //
+        // Ví dụ:
+        //
+        // Bên mua: Lệ phí trước bạ.
+        // Bên bán: Thuế thu nhập cá nhân.
+        // Phí công chứng: Hai bên thỏa thuận.
+        // =================================================
+
+        String transferFeeDescription,
+
+
+        // =================================================
+        // TÌNH TRẠNG SỬ DỤNG CĂN
+        //
+        // VACANT
+        // -> Đang để trống
+        //
+        // LONG_TERM_CONTRACT
+        // -> HĐ dài hạn
+        //
+        // BUSINESS
+        // -> Kinh doanh
+        //
+        // OCCUPIED
+        // -> Đang ở
+        // =================================================
+
+        PropertyOccupancyStatus occupancyStatus,
+
+
+        // =================================================
         // PHÁP LÝ
+        //
+        // Giữ nguyên field cũ.
+        //
+        // PINK_BOOK
+        // SALE_CONTRACT
+        // WAITING_BOOK
+        // OTHER
         // =================================================
 
         LegalStatus legalStatus,
@@ -134,6 +295,14 @@ public record PropertyResponse(
 
         // =================================================
         // TRẠNG THÁI
+        //
+        // Đây là trạng thái hệ thống của BĐS.
+        //
+        // AVAILABLE
+        // RESERVED
+        // SOLD
+        // RENTED
+        // HIDDEN
         // =================================================
 
         PropertyStatus status,
@@ -161,7 +330,9 @@ public record PropertyResponse(
 
 
         // =================================================
-        // TIỆN ÍCH
+        // TIỆN ÍCH CŨ
+        //
+        // Giữ nguyên hệ thống amenities hiện tại.
         // =================================================
 
         List<AmenityResponse> amenities,

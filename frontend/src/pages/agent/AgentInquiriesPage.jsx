@@ -32,8 +32,7 @@ import {
   Link,
 } from "react-router-dom";
 
-import http
-  from "../../api/http";
+import http from "../../api/http";
 
 import {
   useAuth,
@@ -41,36 +40,30 @@ import {
 
 
 /* =========================================================
-   FILTER CONFIG
+   FILTERS
 ========================================================= */
 
 const FILTERS = [
-
   {
     key: "",
     label: "Tất cả",
   },
-
   {
     key: "NEW",
     label: "Chờ tiếp nhận",
   },
-
   {
     key: "CONTACTED",
     label: "Đang tư vấn",
   },
-
   {
     key: "APPOINTMENT",
     label: "Đã hẹn",
   },
-
   {
     key: "CLOSED",
     label: "Hoàn tất",
   },
-
   {
     key: "CANCELLED",
     label: "Đã hủy",
@@ -79,7 +72,7 @@ const FILTERS = [
 
 
 /* =========================================================
-   MAIN PAGE
+   PAGE
 ========================================================= */
 
 export default function AgentInquiriesPage() {
@@ -160,9 +153,9 @@ export default function AgentInquiriesPage() {
     useState("");
 
 
-  // =====================================================
-  // LOAD DATA
-  // =====================================================
+  /* =====================================================
+     LOAD
+  ===================================================== */
 
   const loadInquiries =
     async () => {
@@ -220,16 +213,19 @@ export default function AgentInquiriesPage() {
     };
 
 
-  useEffect(() => {
+  useEffect(
+    () => {
 
-    loadInquiries();
+      loadInquiries();
 
-  }, []);
+    },
+    []
+  );
 
 
-  // =====================================================
-  // STATS
-  // =====================================================
+  /* =====================================================
+     STATS
+  ===================================================== */
 
   const stats =
     useMemo(
@@ -267,6 +263,7 @@ export default function AgentInquiriesPage() {
             inquiries,
             "CANCELLED"
           ),
+
       }),
       [
         inquiries,
@@ -274,9 +271,9 @@ export default function AgentInquiriesPage() {
     );
 
 
-  // =====================================================
-  // FILTER + SEARCH
-  // =====================================================
+  /* =====================================================
+     FILTER + SEARCH
+  ===================================================== */
 
   const filteredInquiries =
     useMemo(
@@ -288,54 +285,57 @@ export default function AgentInquiriesPage() {
             .toLowerCase();
 
 
-        return inquiries
-          .filter(
-            (item) => {
+        return inquiries.filter(
+          (
+            item
+          ) => {
 
-              if (
-                activeFilter
-                &&
-                item.status !== activeFilter
-              ) {
+            if (
+              activeFilter
+              &&
+              item.status
+              !==
+              activeFilter
+            ) {
 
-                return false;
-              }
-
-
-              if (
-                !keyword
-              ) {
-
-                return true;
-              }
-
-
-              const searchable =
-                [
-                  item.id,
-                  item.fullName,
-                  item.phone,
-                  item.email,
-                  item.propertyCode,
-                  item.propertyTitle,
-                  item.propertyAddress,
-                  item.assignedAgentName,
-                ]
-                  .filter(
-                    Boolean
-                  )
-                  .join(
-                    " "
-                  )
-                  .toLowerCase();
-
-
-              return searchable
-                .includes(
-                  keyword
-                );
+              return false;
             }
-          );
+
+
+            if (
+              !keyword
+            ) {
+
+              return true;
+            }
+
+
+            const searchable =
+              [
+                item.id,
+                item.fullName,
+                item.phone,
+                item.email,
+                item.propertyCode,
+                item.propertyTitle,
+                item.propertyAddress,
+                item.assignedAgentName,
+              ]
+                .filter(
+                  Boolean
+                )
+                .join(
+                  " "
+                )
+                .toLowerCase();
+
+
+            return searchable
+              .includes(
+                keyword
+              );
+          }
+        );
       },
       [
         inquiries,
@@ -345,12 +345,14 @@ export default function AgentInquiriesPage() {
     );
 
 
-  // =====================================================
-  // OPEN DETAIL
-  // =====================================================
+  /* =====================================================
+     OPEN DETAIL
+  ===================================================== */
 
   const openDetail =
-    async (item) => {
+    async (
+      item
+    ) => {
 
       try {
 
@@ -406,9 +408,9 @@ export default function AgentInquiriesPage() {
     };
 
 
-  // =====================================================
-  // CLOSE DETAIL
-  // =====================================================
+  /* =====================================================
+     CLOSE DETAIL
+  ===================================================== */
 
   const closeDetail =
     () => {
@@ -437,18 +439,26 @@ export default function AgentInquiriesPage() {
     };
 
 
-  // =====================================================
-  // UPDATE LOCAL
-  // =====================================================
+  /* =====================================================
+     UPDATE LOCAL
+  ===================================================== */
 
   const updateLocalInquiry =
-    (updated) => {
+    (
+      updated
+    ) => {
 
       setInquiries(
-        (current) =>
+        (
+          current
+        ) =>
           current.map(
-            (item) =>
-              item.id === updated.id
+            (
+              item
+            ) =>
+              item.id
+              ===
+              updated.id
                 ? updated
                 : item
           )
@@ -461,12 +471,14 @@ export default function AgentInquiriesPage() {
     };
 
 
-  // =====================================================
-  // WORKFLOW ACTION
-  // =====================================================
+  /* =====================================================
+     ACTION
+  ===================================================== */
 
   const handleAction =
-    async (action) => {
+    async (
+      action
+    ) => {
 
       if (
         !selected?.id
@@ -479,7 +491,9 @@ export default function AgentInquiriesPage() {
 
 
       if (
-        action === "complete"
+        action
+        ===
+        "complete"
       ) {
 
         const confirmed =
@@ -498,7 +512,9 @@ export default function AgentInquiriesPage() {
 
 
       if (
-        action === "cancel"
+        action
+        ===
+        "cancel"
       ) {
 
         const confirmed =
@@ -629,9 +645,9 @@ export default function AgentInquiriesPage() {
     };
 
 
-  // =====================================================
-  // PAGE
-  // =====================================================
+  /* =====================================================
+     RENDER
+  ===================================================== */
 
   return (
 
@@ -644,34 +660,32 @@ export default function AgentInquiriesPage() {
 
       <div className="ai-page">
 
-        {/* ===============================================
-            HERO
-        =============================================== */}
+        {/* =================================================
+            HEADER
+        ================================================= */}
 
-        <section className="ai-hero">
+        <section className="ai-header">
 
-          <div className="ai-hero-decoration ai-hero-decoration-one" />
+          <div className="ai-header-decoration one" />
 
-          <div className="ai-hero-decoration ai-hero-decoration-two" />
+          <div className="ai-header-decoration two" />
 
 
-          <div className="ai-hero-content">
+          <div className="ai-header-content">
 
             <div className="ai-eyebrow">
 
               <Sparkles
-                size={15}
+                size={14}
               />
 
-              CRM KHÁCH HÀNG
+              QUẢN LÝ KHÁCH HÀNG
 
             </div>
 
 
             <h1>
-
               Yêu cầu tư vấn
-
             </h1>
 
 
@@ -686,25 +700,39 @@ export default function AgentInquiriesPage() {
           </div>
 
 
-          <div className="ai-hero-actions">
+          <div className="ai-header-side">
 
-            <div className="ai-hero-summary">
+            <div className="ai-processing-card">
 
-              <span>
-                Đang cần xử lý
-              </span>
+              <div className="ai-processing-icon">
 
-              <strong>
+                <MessageSquareText
+                  size={22}
+                />
 
-                {
-                  stats.new
-                  +
-                  stats.contacted
-                  +
-                  stats.appointment
-                }
+              </div>
 
-              </strong>
+
+              <div>
+
+                <span>
+                  Đang cần xử lý
+                </span>
+
+
+                <strong>
+
+                  {
+                    stats.new
+                    +
+                    stats.contacted
+                    +
+                    stats.appointment
+                  }
+
+                </strong>
+
+              </div>
 
             </div>
 
@@ -721,7 +749,7 @@ export default function AgentInquiriesPage() {
             >
 
               <RefreshCw
-                size={17}
+                size={16}
                 className={
                   loading
                     ? "ai-spin"
@@ -729,7 +757,7 @@ export default function AgentInquiriesPage() {
                 }
               />
 
-              Làm mới
+              Làm mới dữ liệu
 
             </button>
 
@@ -738,14 +766,13 @@ export default function AgentInquiriesPage() {
         </section>
 
 
-        {/* ===============================================
-            KPI
-        =============================================== */}
+        {/* =================================================
+            STATISTICS
+        ================================================= */}
 
-        <section className="ai-stats-grid">
+        <section className="ai-stats">
 
           <StatCard
-            variant="primary"
             icon={
               <MessageSquareText />
             }
@@ -753,12 +780,11 @@ export default function AgentInquiriesPage() {
             value={
               stats.total
             }
-            description="Toàn bộ khách quan tâm"
+            description="Toàn bộ yêu cầu"
           />
 
 
           <StatCard
-            variant="warning"
             icon={
               <Clock3 />
             }
@@ -771,7 +797,6 @@ export default function AgentInquiriesPage() {
 
 
           <StatCard
-            variant="info"
             icon={
               <UserRoundCheck />
             }
@@ -779,12 +804,11 @@ export default function AgentInquiriesPage() {
             value={
               stats.contacted
             }
-            description="Đang được chăm sóc"
+            description="Đang chăm sóc"
           />
 
 
           <StatCard
-            variant="purple"
             icon={
               <CalendarCheck2 />
             }
@@ -797,7 +821,6 @@ export default function AgentInquiriesPage() {
 
 
           <StatCard
-            variant="success"
             icon={
               <CheckCircle2 />
             }
@@ -805,22 +828,22 @@ export default function AgentInquiriesPage() {
             value={
               stats.closed
             }
-            description="Đã giao bất động sản"
+            description="Đã giao BĐS"
           />
 
         </section>
 
 
-        {/* ===============================================
-            TOOLBAR
-        =============================================== */}
+        {/* =================================================
+            CONTROL BAR
+        ================================================= */}
 
-        <section className="ai-toolbar">
+        <section className="ai-control-card">
 
           <div className="ai-search">
 
             <Search
-              size={19}
+              size={18}
             />
 
 
@@ -830,12 +853,14 @@ export default function AgentInquiriesPage() {
                 searchKeyword
               }
               onChange={
-                (event) =>
+                (
+                  event
+                ) =>
                   setSearchKeyword(
                     event.target.value
                   )
               }
-              placeholder="Tìm khách hàng, số điện thoại, mã BĐS..."
+              placeholder="Tìm khách hàng, số điện thoại, email, mã BĐS..."
             />
 
 
@@ -849,11 +874,11 @@ export default function AgentInquiriesPage() {
                       ""
                     )
                 }
-                aria-label="Xóa tìm kiếm"
+                aria-label="Xóa từ khóa tìm kiếm"
               >
 
                 <X
-                  size={17}
+                  size={16}
                 />
 
               </button>
@@ -862,31 +887,31 @@ export default function AgentInquiriesPage() {
           </div>
 
 
-          <div className="ai-result-count">
+          <div className="ai-result-counter">
 
-            Hiển thị
+            <span>
+              Kết quả
+            </span>
 
             <strong>
-
               {filteredInquiries.length}
-
             </strong>
-
-            yêu cầu
 
           </div>
 
         </section>
 
 
-        {/* ===============================================
+        {/* =================================================
             FILTERS
-        =============================================== */}
+        ================================================= */}
 
-        <section className="ai-filter-tabs">
+        <section className="ai-filter-card">
 
           {FILTERS.map(
-            (filter) => {
+            (
+              filter
+            ) => {
 
               const count =
                 getFilterCount(
@@ -905,9 +930,11 @@ export default function AgentInquiriesPage() {
                   }
                   type="button"
                   className={
-                    activeFilter === filter.key
-                      ? "ai-filter-tab active"
-                      : "ai-filter-tab"
+                    activeFilter
+                    ===
+                    filter.key
+                      ? "ai-filter active"
+                      : "ai-filter"
                   }
                   onClick={
                     () =>
@@ -918,16 +945,12 @@ export default function AgentInquiriesPage() {
                 >
 
                   <span>
-
                     {filter.label}
-
                   </span>
 
 
                   <strong>
-
                     {count}
-
                   </strong>
 
                 </button>
@@ -938,20 +961,18 @@ export default function AgentInquiriesPage() {
         </section>
 
 
-        {/* ===============================================
-            MAIN CARD
-        =============================================== */}
+        {/* =================================================
+            LIST
+        ================================================= */}
 
-        <section className="ai-list-panel">
+        <section className="ai-list-card">
 
           <div className="ai-list-header">
 
             <div>
 
-              <span className="ai-section-kicker">
-
+              <span>
                 DANH SÁCH KHÁCH HÀNG
-
               </span>
 
 
@@ -970,9 +991,9 @@ export default function AgentInquiriesPage() {
             </div>
 
 
-            <div className="ai-list-header-note">
+            <div className="ai-system-status">
 
-              <span className="ai-live-dot" />
+              <span />
 
               Dữ liệu hệ thống
 
@@ -981,111 +1002,59 @@ export default function AgentInquiriesPage() {
           </div>
 
 
-          {/* ERROR */}
-
           {error && (
 
             <div className="ai-alert ai-alert-error">
 
               <XCircle
-                size={19}
+                size={18}
               />
 
               <span>
-
                 {error}
-
               </span>
 
             </div>
           )}
 
-
-          {/* LOADING */}
 
           {loading && (
 
-            <div className="ai-state-box">
+            <LoadingState />
 
-              <div className="ai-loader">
-
-                <LoaderCircle
-                  size={30}
-                  className="ai-spin"
-                />
-
-              </div>
-
-
-              <strong>
-
-                Đang tải dữ liệu
-
-              </strong>
-
-
-              <span>
-
-                Vui lòng chờ trong giây lát...
-
-              </span>
-
-            </div>
           )}
 
-
-          {/* EMPTY */}
 
           {
             !loading
             &&
             !error
             &&
-            filteredInquiries.length === 0
+            filteredInquiries.length
+            ===
+            0
             && (
 
-              <div className="ai-state-box">
+              <EmptyState />
 
-                <div className="ai-empty-icon">
-
-                  <MessageSquareText
-                    size={30}
-                  />
-
-                </div>
-
-
-                <strong>
-
-                  Không có yêu cầu phù hợp
-
-                </strong>
-
-
-                <span>
-
-                  Hãy thử thay đổi trạng thái hoặc
-                  từ khóa tìm kiếm.
-
-                </span>
-
-              </div>
             )
           }
 
 
-          {/* LIST */}
-
           {
             !loading
             &&
-            filteredInquiries.length > 0
+            filteredInquiries.length
+            >
+            0
             && (
 
               <div className="ai-inquiry-list">
 
                 {filteredInquiries.map(
-                  (item) => (
+                  (
+                    item
+                  ) => (
 
                     <InquiryRow
                       key={
@@ -1111,9 +1080,9 @@ export default function AgentInquiriesPage() {
         </section>
 
 
-        {/* ===============================================
+        {/* =================================================
             DETAIL LOADING
-        =============================================== */}
+        ================================================= */}
 
         {detailLoading && (
 
@@ -1122,7 +1091,7 @@ export default function AgentInquiriesPage() {
             <div className="ai-modal-loader">
 
               <LoaderCircle
-                size={28}
+                size={27}
                 className="ai-spin"
               />
 
@@ -1130,16 +1099,11 @@ export default function AgentInquiriesPage() {
               <div>
 
                 <strong>
-
                   Đang tải chi tiết
-
                 </strong>
 
-
                 <span>
-
                   Vui lòng chờ...
-
                 </span>
 
               </div>
@@ -1150,9 +1114,9 @@ export default function AgentInquiriesPage() {
         )}
 
 
-        {/* ===============================================
-            DETAIL DRAWER
-        =============================================== */}
+        {/* =================================================
+            DETAIL MODAL
+        ================================================= */}
 
         {
           selected
@@ -1162,29 +1126,35 @@ export default function AgentInquiriesPage() {
 
             <div
               className="ai-overlay"
-              onClick={
-                closeDetail
+              onMouseDown={
+                (
+                  event
+                ) => {
+
+                  if (
+                    event.target
+                    ===
+                    event.currentTarget
+                  ) {
+
+                    closeDetail();
+                  }
+                }
               }
             >
 
-              <div
-                className="ai-detail-modal"
-                onClick={
-                  (event) =>
-                    event.stopPropagation()
-                }
-              >
+              <div className="ai-detail-modal">
 
                 {/* HEADER */}
 
                 <div className="ai-modal-header">
 
-                  <div className="ai-modal-title-wrap">
+                  <div className="ai-modal-heading">
 
-                    <div className="ai-modal-icon">
+                    <div className="ai-modal-heading-icon">
 
                       <MessageSquareText
-                        size={22}
+                        size={21}
                       />
 
                     </div>
@@ -1193,16 +1163,11 @@ export default function AgentInquiriesPage() {
                     <div>
 
                       <span>
-
-                        Yêu cầu tư vấn
-
+                        CHI TIẾT YÊU CẦU
                       </span>
 
-
                       <h2>
-
-                        #{selected.id}
-
+                        Yêu cầu #{selected.id}
                       </h2>
 
                     </div>
@@ -1212,7 +1177,7 @@ export default function AgentInquiriesPage() {
 
                   <button
                     type="button"
-                    className="ai-close-button"
+                    className="ai-close"
                     onClick={
                       closeDetail
                     }
@@ -1222,7 +1187,7 @@ export default function AgentInquiriesPage() {
                   >
 
                     <X
-                      size={21}
+                      size={20}
                     />
 
                   </button>
@@ -1230,13 +1195,11 @@ export default function AgentInquiriesPage() {
                 </div>
 
 
-                {/* CONTENT */}
+                {/* BODY */}
 
                 <div className="ai-modal-body">
 
-                  {/* TOP STATUS */}
-
-                  <div className="ai-detail-status-bar">
+                  <div className="ai-status-owner">
 
                     <StatusBadge
                       status={
@@ -1248,9 +1211,9 @@ export default function AgentInquiriesPage() {
 
                     {selected.assignedAgentName ? (
 
-                      <div className="ai-agent-owner">
+                      <div className="ai-owner">
 
-                        <div className="ai-mini-avatar">
+                        <div className="ai-owner-avatar">
 
                           {
                             getInitials(
@@ -1268,12 +1231,7 @@ export default function AgentInquiriesPage() {
                           </span>
 
                           <strong>
-
-                            {
-                              selected
-                                .assignedAgentName
-                            }
-
+                            {selected.assignedAgentName}
                           </strong>
 
                         </div>
@@ -1285,7 +1243,7 @@ export default function AgentInquiriesPage() {
                       <div className="ai-unassigned">
 
                         <UserRoundCheck
-                          size={17}
+                          size={16}
                         />
 
                         Chưa có Agent phụ trách
@@ -1296,20 +1254,16 @@ export default function AgentInquiriesPage() {
                   </div>
 
 
-                  {/* ACTION MESSAGE */}
-
                   {actionError && (
 
-                    <div className="ai-alert ai-alert-error">
+                    <div className="ai-alert ai-alert-error modal-alert">
 
                       <XCircle
-                        size={19}
+                        size={18}
                       />
 
                       <span>
-
                         {actionError}
-
                       </span>
 
                     </div>
@@ -1318,23 +1272,19 @@ export default function AgentInquiriesPage() {
 
                   {actionSuccess && (
 
-                    <div className="ai-alert ai-alert-success">
+                    <div className="ai-alert ai-alert-success modal-alert">
 
                       <CheckCircle2
-                        size={19}
+                        size={18}
                       />
 
                       <span>
-
                         {actionSuccess}
-
                       </span>
 
                     </div>
                   )}
 
-
-                  {/* WORKFLOW */}
 
                   <WorkflowTimeline
                     inquiry={
@@ -1343,13 +1293,11 @@ export default function AgentInquiriesPage() {
                   />
 
 
-                  {/* CUSTOMER + PROPERTY */}
-
                   <div className="ai-detail-columns">
 
                     {/* CUSTOMER */}
 
-                    <section className="ai-detail-card">
+                    <section className="ai-detail-section">
 
                       <SectionTitle
                         icon={
@@ -1360,7 +1308,7 @@ export default function AgentInquiriesPage() {
                       />
 
 
-                      <div className="ai-customer-profile">
+                      <div className="ai-customer-main">
 
                         <div className="ai-customer-avatar">
 
@@ -1385,11 +1333,8 @@ export default function AgentInquiriesPage() {
 
                           </strong>
 
-
                           <span>
-
                             Yêu cầu #{selected.id}
-
                           </span>
 
                         </div>
@@ -1448,7 +1393,7 @@ export default function AgentInquiriesPage() {
 
                     {/* PROPERTY */}
 
-                    <section className="ai-detail-card">
+                    <section className="ai-detail-section">
 
                       <SectionTitle
                         icon={
@@ -1459,7 +1404,7 @@ export default function AgentInquiriesPage() {
                       />
 
 
-                      <div className="ai-property-highlight">
+                      <div className="ai-property-main">
 
                         <div className="ai-property-code">
 
@@ -1484,7 +1429,6 @@ export default function AgentInquiriesPage() {
 
                           </strong>
 
-
                           <span>
 
                             {
@@ -1500,11 +1444,12 @@ export default function AgentInquiriesPage() {
                       </div>
 
 
-                      <div className="ai-price-box">
+                      <div className="ai-price">
 
                         <span>
                           Giá
                         </span>
+
 
                         <strong>
 
@@ -1551,10 +1496,12 @@ export default function AgentInquiriesPage() {
                         &&
                         (
                           selected.propertyStatus
-                          === "AVAILABLE"
+                          ===
+                          "AVAILABLE"
                           ||
                           selected.propertyStatus
-                          === "RESERVED"
+                          ===
+                          "RESERVED"
                         )
                         && (
 
@@ -1570,7 +1517,7 @@ export default function AgentInquiriesPage() {
                             Xem bất động sản
 
                             <ExternalLink
-                              size={15}
+                              size={14}
                             />
 
                           </Link>
@@ -1584,7 +1531,7 @@ export default function AgentInquiriesPage() {
 
                   {/* MESSAGE */}
 
-                  <section className="ai-detail-card ai-message-card">
+                  <section className="ai-detail-section ai-message">
 
                     <SectionTitle
                       icon={
@@ -1608,20 +1555,20 @@ export default function AgentInquiriesPage() {
                   </section>
 
 
-                  {/* PROCESS INFO */}
+                  {/* PROCESS */}
 
-                  <section className="ai-detail-card">
+                  <section className="ai-detail-section">
 
                     <SectionTitle
                       icon={
                         <Handshake />
                       }
-                      eyebrow="XỬ LÝ"
-                      title="Thông tin nghiệp vụ"
+                      eyebrow="NGHIỆP VỤ"
+                      title="Thông tin xử lý"
                     />
 
 
-                    <div className="ai-info-grid">
+                    <div className="ai-process-grid">
 
                       <MiniInfo
                         label="Agent phụ trách"
@@ -1659,7 +1606,7 @@ export default function AgentInquiriesPage() {
                 </div>
 
 
-                {/* FOOTER ACTION */}
+                {/* ACTIONS */}
 
                 <InquiryActions
                   inquiry={
@@ -1694,7 +1641,6 @@ export default function AgentInquiriesPage() {
 ========================================================= */
 
 function StatCard({
-  variant,
   icon,
   label,
   value,
@@ -1703,11 +1649,7 @@ function StatCard({
 
   return (
 
-    <article
-      className={
-        `ai-stat-card ai-stat-${variant}`
-      }
-    >
+    <article className="ai-stat-card">
 
       <div className="ai-stat-top">
 
@@ -1718,27 +1660,21 @@ function StatCard({
         </div>
 
 
-        <div className="ai-stat-value">
-
+        <strong>
           {value}
-
-        </div>
+        </strong>
 
       </div>
 
 
-      <div className="ai-stat-label">
-
+      <span className="ai-stat-label">
         {label}
+      </span>
 
-      </div>
 
-
-      <div className="ai-stat-description">
-
+      <small>
         {description}
-
-      </div>
+      </small>
 
     </article>
   );
@@ -1769,8 +1705,8 @@ function InquiryRow({
       }
     >
 
-      <div
-        className="ai-row-status-line"
+      <span
+        className="ai-row-line"
         style={{
           background:
             statusConfig.accent,
@@ -1778,11 +1714,11 @@ function InquiryRow({
       />
 
 
-      <div className="ai-row-main">
+      <div className="ai-row-content">
 
-        <div className="ai-row-client">
+        <div className="ai-row-customer">
 
-          <div className="ai-client-avatar">
+          <div className="ai-customer-avatar">
 
             {
               getInitials(
@@ -1793,9 +1729,9 @@ function InquiryRow({
           </div>
 
 
-          <div className="ai-client-text">
+          <div className="ai-row-customer-text">
 
-            <div className="ai-client-name-line">
+            <div className="ai-customer-name">
 
               <strong>
 
@@ -1808,21 +1744,19 @@ function InquiryRow({
               </strong>
 
 
-              <span className="ai-id-badge">
-
+              <span>
                 #{item.id}
-
               </span>
 
             </div>
 
 
-            <div className="ai-client-contact">
+            <div className="ai-customer-contact">
 
               <span>
 
                 <Phone
-                  size={14}
+                  size={13}
                 />
 
                 {
@@ -1839,7 +1773,7 @@ function InquiryRow({
                 <span>
 
                   <Mail
-                    size={14}
+                    size={13}
                   />
 
                   {item.email}
@@ -1859,7 +1793,7 @@ function InquiryRow({
           <div className="ai-property-icon">
 
             <Building2
-              size={19}
+              size={18}
             />
 
           </div>
@@ -1868,9 +1802,7 @@ function InquiryRow({
           <div>
 
             <span className="ai-row-label">
-
               Bất động sản
-
             </span>
 
 
@@ -1911,9 +1843,7 @@ function InquiryRow({
         <div className="ai-row-time">
 
           <span className="ai-row-label">
-
-            Thời gian gửi
-
+            Thời gian
           </span>
 
 
@@ -1944,49 +1874,37 @@ function InquiryRow({
         <div className="ai-row-agent">
 
           <span className="ai-row-label">
-
             Phụ trách
-
           </span>
 
 
-          {
-            item.assignedAgentName
-              ? (
+          {item.assignedAgentName ? (
 
-                <div className="ai-agent-inline">
+            <div className="ai-agent-inline">
 
-                  <div className="ai-agent-dot">
+              <div>
 
-                    {
-                      getInitials(
-                        item.assignedAgentName
-                      )
-                    }
+                {
+                  getInitials(
+                    item.assignedAgentName
+                  )
+                }
 
-                  </div>
+              </div>
 
 
-                  <strong>
+              <strong>
+                {item.assignedAgentName}
+              </strong>
 
-                    {
-                      item
-                        .assignedAgentName
-                    }
+            </div>
 
-                  </strong>
+          ) : (
 
-                </div>
-              )
-              : (
-
-                <span className="ai-awaiting-agent">
-
-                  Chưa tiếp nhận
-
-                </span>
-              )
-          }
+            <span className="ai-no-agent">
+              Chưa tiếp nhận
+            </span>
+          )}
 
         </div>
 
@@ -2006,7 +1924,9 @@ function InquiryRow({
           type="button"
           className="ai-row-open"
           onClick={
-            (event) => {
+            (
+              event
+            ) => {
 
               event.stopPropagation();
 
@@ -2016,7 +1936,7 @@ function InquiryRow({
         >
 
           <ChevronRight
-            size={20}
+            size={19}
           />
 
         </button>
@@ -2029,7 +1949,7 @@ function InquiryRow({
 
 
 /* =========================================================
-   STATUS BADGE
+   STATUS
 ========================================================= */
 
 function StatusBadge({
@@ -2048,8 +1968,8 @@ function StatusBadge({
     <span
       className={
         large
-          ? "ai-status-badge large"
-          : "ai-status-badge"
+          ? "ai-status large"
+          : "ai-status"
       }
       style={{
         color:
@@ -2064,13 +1984,11 @@ function StatusBadge({
     >
 
       <span
-        className="ai-status-dot"
         style={{
           background:
             config.accent,
         }}
       />
-
 
       {config.label}
 
@@ -2093,7 +2011,7 @@ function SectionTitle({
 
     <div className="ai-section-title">
 
-      <div className="ai-section-title-icon">
+      <div className="ai-section-icon">
 
         {icon}
 
@@ -2103,16 +2021,11 @@ function SectionTitle({
       <div>
 
         <span>
-
           {eyebrow}
-
         </span>
 
-
         <h3>
-
           {title}
-
         </h3>
 
       </div>
@@ -2123,7 +2036,7 @@ function SectionTitle({
 
 
 /* =========================================================
-   INFO ITEM
+   INFO
 ========================================================= */
 
 function InfoItem({
@@ -2133,26 +2046,20 @@ function InfoItem({
   href,
 }) {
 
-  const content =
-    (
+  const content = (
 
-      <div className="ai-info-content">
+    <div className="ai-info-content">
 
-        <span>
+      <span>
+        {label}
+      </span>
 
-          {label}
+      <strong>
+        {value || "—"}
+      </strong>
 
-        </span>
-
-
-        <strong>
-
-          {value || "—"}
-
-        </strong>
-
-      </div>
-    );
+    </div>
+  );
 
 
   return (
@@ -2166,18 +2073,18 @@ function InfoItem({
       </div>
 
 
-      {
-        href
-          ? (
+      {href ? (
 
-            <a href={href}>
+        <a href={href}>
 
-              {content}
+          {content}
 
-            </a>
-          )
-          : content
-      }
+        </a>
+
+      ) : (
+
+        content
+      )}
 
     </div>
   );
@@ -2198,16 +2105,12 @@ function MiniInfo({
     <div className="ai-mini-info">
 
       <span>
-
         {label}
-
       </span>
 
 
       <strong>
-
         {value || "—"}
-
       </strong>
 
     </div>
@@ -2216,7 +2119,7 @@ function MiniInfo({
 
 
 /* =========================================================
-   WORKFLOW TIMELINE
+   WORKFLOW
 ========================================================= */
 
 function WorkflowTimeline({
@@ -2231,48 +2134,41 @@ function WorkflowTimeline({
 
   const cancelled =
     inquiry.status
-    === "CANCELLED";
+    ===
+    "CANCELLED";
 
 
   const steps = [
-
     {
       label:
         "Yêu cầu mới",
-
       icon:
         <MessageSquareText
-          size={16}
+          size={15}
         />,
     },
-
     {
       label:
         "Đang tư vấn",
-
       icon:
         <UserRoundCheck
-          size={16}
+          size={15}
         />,
     },
-
     {
       label:
         "Đã hẹn",
-
       icon:
         <CalendarCheck2
-          size={16}
+          size={15}
         />,
     },
-
     {
       label:
         "Hoàn tất",
-
       icon:
         <CheckCircle2
-          size={16}
+          size={15}
         />,
     },
   ];
@@ -2284,10 +2180,10 @@ function WorkflowTimeline({
 
     return (
 
-      <div className="ai-cancelled-workflow">
+      <div className="ai-workflow-cancelled">
 
         <XCircle
-          size={18}
+          size={17}
         />
 
         Yêu cầu đã được hủy
@@ -2307,8 +2203,10 @@ function WorkflowTimeline({
           index
         ) => {
 
-          const completed =
-            index <= currentIndex;
+          const active =
+            index
+            <=
+            currentIndex;
 
 
           return (
@@ -2318,7 +2216,7 @@ function WorkflowTimeline({
                 step.label
               }
               className={
-                completed
+                active
                   ? "ai-workflow-step active"
                   : "ai-workflow-step"
               }
@@ -2332,19 +2230,15 @@ function WorkflowTimeline({
 
 
               <span>
-
                 {step.label}
-
               </span>
 
 
-              {
-                index < steps.length - 1
-                && (
+              {index < steps.length - 1 && (
 
-                  <div className="ai-workflow-line" />
-                )
-              }
+                <div className="ai-workflow-line" />
+
+              )}
 
             </div>
           );
@@ -2361,15 +2255,10 @@ function WorkflowTimeline({
 ========================================================= */
 
 function InquiryActions({
-
   inquiry,
-
   currentUser,
-
   loading,
-
   onAction,
-
 }) {
 
   const status =
@@ -2385,13 +2274,17 @@ function InquiryActions({
 
 
   const hasAssignedAgent =
-    assignedAgentId != null;
+    assignedAgentId
+    !=
+    null;
 
 
   const sameAgent =
     hasAssignedAgent
     &&
-    currentUserId != null
+    currentUserId
+    !=
+    null
     &&
     Number(
       assignedAgentId
@@ -2405,64 +2298,77 @@ function InquiryActions({
   const assignedToAnotherAgent =
     hasAssignedAgent
     &&
-    currentUserId != null
+    currentUserId
+    !=
+    null
     &&
     !sameAgent;
 
 
   if (
-    status === "CLOSED"
+    status
+    ===
+    "CLOSED"
     ||
-    status === "CANCELLED"
+    status
+    ===
+    "CANCELLED"
   ) {
 
     return (
 
-      <div className="ai-action-footer ai-action-footer-done">
-
-        {
-          status === "CLOSED"
-            ? (
-
-              <>
-                <CheckCircle2
-                  size={20}
-                />
-
-                <div>
-
-                  <strong>
-                    Giao dịch đã hoàn tất
-                  </strong>
-
-                  <span>
-                    Yêu cầu này không cần xử lý thêm.
-                  </span>
-
-                </div>
-              </>
-            )
-            : (
-
-              <>
-                <XCircle
-                  size={20}
-                />
-
-                <div>
-
-                  <strong>
-                    Yêu cầu đã hủy
-                  </strong>
-
-                  <span>
-                    Yêu cầu này đã kết thúc.
-                  </span>
-
-                </div>
-              </>
-            )
+      <div
+        className={
+          status
+          ===
+          "CLOSED"
+            ? "ai-action-footer completed"
+            : "ai-action-footer cancelled"
         }
+      >
+
+        {status === "CLOSED" ? (
+
+          <CheckCircle2
+            size={20}
+          />
+
+        ) : (
+
+          <XCircle
+            size={20}
+          />
+        )}
+
+
+        <div>
+
+          <strong>
+
+            {
+              status
+              ===
+              "CLOSED"
+                ? "Giao dịch đã hoàn tất"
+                : "Yêu cầu đã hủy"
+            }
+
+          </strong>
+
+
+          <span>
+
+            {
+              status
+              ===
+              "CLOSED"
+                ? "Yêu cầu này không cần xử lý thêm."
+                : "Yêu cầu này đã kết thúc."
+            }
+
+          </span>
+
+        </div>
 
       </div>
     );
@@ -2475,7 +2381,7 @@ function InquiryActions({
 
     return (
 
-      <div className="ai-action-footer ai-action-locked">
+      <div className="ai-action-footer locked">
 
         <UserRoundCheck
           size={20}
@@ -2486,9 +2392,7 @@ function InquiryActions({
 
           <strong>
 
-            {
-              inquiry.assignedAgentName
-            }
+            {inquiry.assignedAgentName}
             {" "}
             đang phụ trách
 
@@ -2516,16 +2420,11 @@ function InquiryActions({
       <div className="ai-action-description">
 
         <strong>
-
           Hành động tiếp theo
-
         </strong>
 
-
         <span>
-
           Cập nhật tiến trình chăm sóc khách hàng.
-
         </span>
 
       </div>
@@ -2539,7 +2438,7 @@ function InquiryActions({
 
             <button
               type="button"
-              className="ai-btn ai-btn-danger-soft"
+              className="ai-btn ai-btn-outline-danger"
               disabled={
                 loading
               }
@@ -2552,7 +2451,7 @@ function InquiryActions({
             >
 
               <XCircle
-                size={17}
+                size={16}
               />
 
               Hủy yêu cầu
@@ -2574,25 +2473,24 @@ function InquiryActions({
               }
             >
 
-              {
-                loading
-                  ? (
-                    <LoaderCircle
-                      size={17}
-                      className="ai-spin"
-                    />
-                  )
-                  : (
-                    <UserRoundCheck
-                      size={17}
-                    />
-                  )
-              }
+              {loading ? (
+
+                <LoaderCircle
+                  size={16}
+                  className="ai-spin"
+                />
+
+              ) : (
+
+                <UserRoundCheck
+                  size={16}
+                />
+              )}
 
               Tiếp nhận khách hàng
 
               <ArrowRight
-                size={16}
+                size={15}
               />
 
             </button>
@@ -2607,7 +2505,7 @@ function InquiryActions({
 
             <button
               type="button"
-              className="ai-btn ai-btn-danger-soft"
+              className="ai-btn ai-btn-outline-danger"
               disabled={
                 loading
               }
@@ -2620,7 +2518,7 @@ function InquiryActions({
             >
 
               <XCircle
-                size={17}
+                size={16}
               />
 
               Hủy
@@ -2643,7 +2541,7 @@ function InquiryActions({
             >
 
               <CalendarCheck2
-                size={17}
+                size={16}
               />
 
               Đã hẹn khách
@@ -2653,7 +2551,7 @@ function InquiryActions({
 
             <button
               type="button"
-              className="ai-btn ai-btn-success"
+              className="ai-btn ai-btn-primary"
               disabled={
                 loading
               }
@@ -2666,7 +2564,7 @@ function InquiryActions({
             >
 
               <Handshake
-                size={17}
+                size={16}
               />
 
               Đồng ý giao BĐS
@@ -2683,7 +2581,7 @@ function InquiryActions({
 
             <button
               type="button"
-              className="ai-btn ai-btn-danger-soft"
+              className="ai-btn ai-btn-outline-danger"
               disabled={
                 loading
               }
@@ -2696,7 +2594,7 @@ function InquiryActions({
             >
 
               <XCircle
-                size={17}
+                size={16}
               />
 
               Hủy
@@ -2706,7 +2604,7 @@ function InquiryActions({
 
             <button
               type="button"
-              className="ai-btn ai-btn-success"
+              className="ai-btn ai-btn-primary"
               disabled={
                 loading
               }
@@ -2719,7 +2617,7 @@ function InquiryActions({
             >
 
               <Handshake
-                size={17}
+                size={16}
               />
 
               Đồng ý giao bất động sản
@@ -2737,6 +2635,69 @@ function InquiryActions({
 
 
 /* =========================================================
+   STATES
+========================================================= */
+
+function LoadingState() {
+
+  return (
+
+    <div className="ai-state">
+
+      <div>
+
+        <LoaderCircle
+          size={28}
+          className="ai-spin"
+        />
+
+      </div>
+
+
+      <strong>
+        Đang tải dữ liệu
+      </strong>
+
+
+      <span>
+        Vui lòng chờ trong giây lát...
+      </span>
+
+    </div>
+  );
+}
+
+
+function EmptyState() {
+
+  return (
+
+    <div className="ai-state">
+
+      <div>
+
+        <MessageSquareText
+          size={28}
+        />
+
+      </div>
+
+
+      <strong>
+        Không có yêu cầu phù hợp
+      </strong>
+
+
+      <span>
+        Hãy thử thay đổi trạng thái hoặc từ khóa tìm kiếm.
+      </span>
+
+    </div>
+  );
+}
+
+
+/* =========================================================
    HELPERS
 ========================================================= */
 
@@ -2746,8 +2707,12 @@ function countStatus(
 ) {
 
   return items.filter(
-    (item) =>
-      item.status === status
+    (
+      item
+    ) =>
+      item.status
+      ===
+      status
   ).length;
 }
 
@@ -2758,7 +2723,6 @@ function getFilterCount(
 ) {
 
   const map = {
-
     "":
       stats.total,
 
@@ -2779,7 +2743,9 @@ function getFilterCount(
   };
 
 
-  return map[key] ?? 0;
+  return map[key]
+    ??
+    0;
 }
 
 
@@ -2788,7 +2754,6 @@ function getWorkflowIndex(
 ) {
 
   const map = {
-
     NEW:
       0,
 
@@ -2803,7 +2768,9 @@ function getWorkflowIndex(
   };
 
 
-  return map[status] ?? 0;
+  return map[status]
+    ??
+    0;
 }
 
 
@@ -2816,90 +2783,70 @@ function getInquiryStatusConfig(
     NEW: {
       label:
         "Chờ tiếp nhận",
-
       color:
-        "#b45309",
-
+        "#a50f16",
       background:
-        "#fffbeb",
-
+        "#fff5f5",
       border:
-        "#fde68a",
-
+        "#efc5c8",
       accent:
-        "#f59e0b",
+        "#d71920",
     },
 
 
     CONTACTED: {
       label:
         "Đang tư vấn",
-
       color:
-        "#1d4ed8",
-
+        "#981017",
       background:
-        "#eff6ff",
-
+        "#fff1f2",
       border:
-        "#bfdbfe",
-
+        "#ecc6c9",
       accent:
-        "#3b82f6",
+        "#c9151c",
     },
 
 
     APPOINTMENT: {
       label:
         "Đã hẹn khách",
-
       color:
-        "#6d28d9",
-
+        "#871017",
       background:
-        "#f5f3ff",
-
+        "#fff7f7",
       border:
-        "#ddd6fe",
-
+        "#e8cfd1",
       accent:
-        "#8b5cf6",
+        "#b41d24",
     },
 
 
     CLOSED: {
       label:
         "Hoàn tất",
-
       color:
-        "#047857",
-
+        "#6e1116",
       background:
-        "#ecfdf5",
-
+        "#fffafa",
       border:
-        "#a7f3d0",
-
+        "#e5d8d9",
       accent:
-        "#10b981",
+        "#93151b",
     },
 
 
     CANCELLED: {
       label:
         "Đã hủy",
-
       color:
-        "#b91c1c",
-
+        "#b10e15",
       background:
-        "#fef2f2",
-
+        "#fff0f1",
       border:
-        "#fecaca",
-
+        "#efbfc3",
       accent:
-        "#ef4444",
+        "#d71920",
     },
   };
 
@@ -2914,16 +2861,16 @@ function getInquiryStatusConfig(
         "Không xác định",
 
       color:
-        "#475569",
+        "#666666",
 
       background:
-        "#f8fafc",
+        "#fafafa",
 
       border:
-        "#e2e8f0",
+        "#e6e6e6",
 
       accent:
-        "#64748b",
+        "#a0a0a0",
     }
   );
 }
@@ -2950,7 +2897,9 @@ function getActionSuccessMessage(
 
     case "complete":
 
-      return inquiry.transactionType === "RENT"
+      return inquiry.transactionType
+      ===
+      "RENT"
         ? "Giao dịch hoàn tất. Bất động sản đã chuyển sang Đã cho thuê."
         : "Giao dịch hoàn tất. Bất động sản đã chuyển sang Đã bán.";
 
@@ -2976,7 +2925,9 @@ function getErrorMessage(
 
 
   if (
-    typeof data === "string"
+    typeof data
+    ===
+    "string"
     &&
     data.trim()
   ) {
@@ -2998,7 +2949,9 @@ function getErrorMessage(
       data?.errors
     )
     &&
-    data.errors.length > 0
+    data.errors.length
+    >
+    0
   ) {
 
     const first =
@@ -3006,7 +2959,9 @@ function getErrorMessage(
 
 
     if (
-      typeof first === "string"
+      typeof first
+      ===
+      "string"
     ) {
 
       return first;
@@ -3032,7 +2987,8 @@ function getErrorMessage(
 
   if (
     error?.response?.status
-    === 403
+    ===
+    403
   ) {
 
     return "Bạn không có quyền thực hiện thao tác này.";
@@ -3076,23 +3032,18 @@ function formatDateTime(
     {
       day:
         "2-digit",
-
       month:
         "2-digit",
-
       year:
         "numeric",
-
       hour:
         "2-digit",
-
       minute:
         "2-digit",
     }
-  )
-    .format(
-      date
-    );
+  ).format(
+    date
+  );
 }
 
 
@@ -3129,17 +3080,14 @@ function formatShortDate(
     {
       day:
         "2-digit",
-
       month:
         "2-digit",
-
       year:
         "numeric",
     }
-  )
-    .format(
-      date
-    );
+  ).format(
+    date
+  );
 }
 
 
@@ -3176,24 +3124,25 @@ function formatShortTime(
     {
       hour:
         "2-digit",
-
       minute:
         "2-digit",
     }
-  )
-    .format(
-      date
-    );
+  ).format(
+    date
+  );
 }
 
 
 function formatPrice(
   value,
-  currency = "VND"
+  currency =
+    "VND"
 ) {
 
   if (
-    value == null
+    value
+    ==
+    null
   ) {
 
     return "Liên hệ";
@@ -3217,9 +3166,13 @@ function formatPrice(
 
 
   if (
-    currency === "VND"
+    currency
+    ===
+    "VND"
     &&
-    price >= 1_000_000_000
+    price
+    >=
+    1_000_000_000
   ) {
 
     return (
@@ -3229,12 +3182,11 @@ function formatPrice(
           maximumFractionDigits:
             2,
         }
+      ).format(
+        price
+        /
+        1_000_000_000
       )
-        .format(
-          price
-          /
-          1_000_000_000
-        )
       +
       " tỷ"
     );
@@ -3242,9 +3194,13 @@ function formatPrice(
 
 
   if (
-    currency === "VND"
+    currency
+    ===
+    "VND"
     &&
-    price >= 1_000_000
+    price
+    >=
+    1_000_000
   ) {
 
     return (
@@ -3254,12 +3210,11 @@ function formatPrice(
           maximumFractionDigits:
             2,
         }
+      ).format(
+        price
+        /
+        1_000_000
       )
-        .format(
-          price
-          /
-          1_000_000
-        )
       +
       " triệu"
     );
@@ -3269,10 +3224,9 @@ function formatPrice(
   return (
     new Intl.NumberFormat(
       "vi-VN"
+    ).format(
+      price
     )
-      .format(
-        price
-      )
     +
     " "
     +
@@ -3290,7 +3244,6 @@ function translateTransactionType(
 ) {
 
   const map = {
-
     SALE:
       "Bán",
 
@@ -3314,7 +3267,6 @@ function translatePropertyStatus(
 ) {
 
   const map = {
-
     AVAILABLE:
       "Đang có sẵn",
 
@@ -3369,7 +3321,9 @@ function getInitials(
 
 
   if (
-    words.length === 1
+    words.length
+    ===
+    1
   ) {
 
     return words[0]
@@ -3385,229 +3339,380 @@ function getInitials(
     words[0][0]
     +
     words[
-      words.length - 1
+      words.length
+      -
+      1
     ][0]
-  )
-    .toUpperCase();
+  ).toUpperCase();
 }
 
 
 /* =========================================================
-   CSS
+   STYLES
 ========================================================= */
 
 const PAGE_STYLES = `
 
+/* =========================================================
+   ROOT
+========================================================= */
+
 .ai-page {
+  --ai-red: #d71920;
+  --ai-red-dark: #b10e15;
+  --ai-red-deep: #8e0d13;
+
+  --ai-red-soft: #fff1f2;
+  --ai-red-softer: #fff8f8;
+  --ai-red-border: #efcfd2;
+
+  --ai-dark: #262626;
+  --ai-text: #555555;
+  --ai-muted: #888888;
+  --ai-light: #a4a4a4;
+
+  --ai-border: #e8e8e8;
+  --ai-border-soft: #f0f0f0;
+
   width: 100%;
   min-width: 0;
-  color: #0f172a;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 20px;
+
+  color: var(--ai-dark);
 }
 
 
 /* =========================================================
-   HERO
+   HEADER
 ========================================================= */
 
-.ai-hero {
+.ai-header {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
+
+  min-height: 205px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
 
-  min-height: 210px;
+  gap: 35px;
 
-  padding: 36px 38px;
+  padding: 31px 34px;
 
-  margin-bottom: 24px;
-
-  border-radius: 26px;
+  border: 1px solid #ead9da;
+  border-radius: 18px;
 
   background:
     linear-gradient(
       135deg,
-      #0f172a 0%,
-      #172554 48%,
-      #1d4ed8 100%
+      #ffffff 0%,
+      #ffffff 64%,
+      #fff6f6 100%
     );
 
   box-shadow:
-    0 24px 50px rgba(15, 23, 42, 0.16);
-
-  color: #ffffff;
+    0 10px 32px
+    rgba(
+      79,
+      24,
+      27,
+      .055
+    );
 }
 
 
-.ai-hero-content {
+.ai-header::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 24px;
+  bottom: 24px;
+
+  width: 4px;
+
+  border-radius:
+    0
+    999px
+    999px
+    0;
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--ai-red),
+      var(--ai-red-dark)
+    );
+}
+
+
+.ai-header-content {
   position: relative;
-  z-index: 2;
+
+  z-index: 3;
 
   max-width: 680px;
 }
 
 
 .ai-eyebrow {
+  width: fit-content;
+
+  min-height: 27px;
+
   display: inline-flex;
   align-items: center;
+
   gap: 7px;
 
-  margin-bottom: 15px;
+  margin-bottom: 12px;
+  padding: 0 10px;
 
-  padding: 7px 11px;
-
-  border: 1px solid rgba(255,255,255,.2);
+  border: 1px solid var(--ai-red-border);
   border-radius: 999px;
 
-  background: rgba(255,255,255,.1);
+  background: var(--ai-red-soft);
 
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .12em;
+  color: var(--ai-red);
+
+  font-size: 9px;
+  font-weight: 900;
+
+  letter-spacing: .14em;
 }
 
 
-.ai-hero h1 {
-  margin: 0 0 12px;
+.ai-header h1 {
+  margin:
+    0
+    0
+    10px;
 
-  font-size: clamp(30px, 4vw, 42px);
+  color: var(--ai-dark);
+
+  font-size:
+    clamp(
+      30px,
+      3.7vw,
+      39px
+    );
+
+  font-weight: 900;
   line-height: 1.08;
 
   letter-spacing: -.04em;
 }
 
 
-.ai-hero p {
-  max-width: 600px;
+.ai-header p {
+  max-width: 620px;
 
   margin: 0;
 
-  color: rgba(255,255,255,.76);
+  color: #777777;
 
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: 12px;
+  line-height: 1.75;
 }
 
 
-.ai-hero-actions {
+.ai-header-side {
   position: relative;
-  z-index: 2;
+
+  z-index: 3;
+
+  min-width: 210px;
 
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+
+  gap: 9px;
+}
+
+
+.ai-processing-card {
+  display: flex;
+  align-items: center;
+
   gap: 12px;
 
-  min-width: 180px;
+  padding: 14px;
+
+  border: 1px solid #ead9da;
+  border-radius: 13px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 7px 20px
+    rgba(
+      70,
+      30,
+      32,
+      .055
+    );
 }
 
 
-.ai-hero-summary {
-  padding: 15px 18px;
+.ai-processing-icon {
+  width: 42px;
+  height: 42px;
 
-  border: 1px solid rgba(255,255,255,.15);
-  border-radius: 17px;
+  display: grid;
+  place-items: center;
 
-  background: rgba(255,255,255,.1);
-  backdrop-filter: blur(10px);
+  flex-shrink: 0;
+
+  border-radius: 11px;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
 }
 
 
-.ai-hero-summary span {
+.ai-processing-card span,
+.ai-processing-card strong {
   display: block;
+}
 
+
+.ai-processing-card span {
   margin-bottom: 2px;
 
-  color: rgba(255,255,255,.7);
+  color: #949494;
 
-  font-size: 12px;
+  font-size: 9px;
 }
 
 
-.ai-hero-summary strong {
-  display: block;
+.ai-processing-card strong {
+  color: var(--ai-red);
 
-  font-size: 29px;
-  line-height: 1.2;
+  font-size: 25px;
+  font-weight: 900;
 }
 
 
 .ai-refresh-button {
-  display: flex;
+  min-height: 42px;
+
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
 
-  width: 100%;
+  gap: 7px;
 
-  padding: 11px 16px;
+  border: 1px solid var(--ai-red);
+  border-radius: 10px;
 
-  border: none;
-  border-radius: 13px;
+  background:
+    linear-gradient(
+      135deg,
+      #e2232b,
+      var(--ai-red)
+    );
 
-  background: #ffffff;
-  color: #0f172a;
+  color: #ffffff;
 
-  font-size: 13px;
-  font-weight: 800;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 850;
 
   cursor: pointer;
 
   box-shadow:
-    0 8px 20px rgba(15,23,42,.12);
+    0 7px 17px
+    rgba(
+      215,
+      25,
+      32,
+      .16
+    );
 
   transition:
     transform .18s ease,
+    background .18s ease,
     box-shadow .18s ease;
 }
 
 
-.ai-refresh-button:hover {
+.ai-refresh-button:hover:not(:disabled) {
   transform: translateY(-1px);
 
+  background: var(--ai-red-dark);
+
   box-shadow:
-    0 12px 25px rgba(15,23,42,.16);
+    0 10px 22px
+    rgba(
+      215,
+      25,
+      32,
+      .21
+    );
 }
 
 
 .ai-refresh-button:disabled {
-  opacity: .65;
-  cursor: default;
+  opacity: .5;
+
+  cursor: not-allowed;
 }
 
 
-.ai-hero-decoration {
+.ai-header-decoration {
   position: absolute;
 
-  border-radius: 999px;
+  border-radius: 50%;
 
   pointer-events: none;
 }
 
 
-.ai-hero-decoration-one {
-  width: 260px;
-  height: 260px;
+.ai-header-decoration.one {
+  width: 310px;
+  height: 310px;
 
-  right: 13%;
-  top: -150px;
+  top: -180px;
+  right: 12%;
 
-  background:
-    rgba(96,165,250,.18);
+  border: 45px solid rgba(215, 25, 32, .03);
+
+  background: rgba(215, 25, 32, .015);
 }
 
 
-.ai-hero-decoration-two {
-  width: 190px;
-  height: 190px;
+.ai-header-decoration.two {
+  width: 220px;
+  height: 220px;
 
-  right: -45px;
-  bottom: -120px;
+  right: -85px;
+  bottom: -130px;
 
   background:
-    rgba(255,255,255,.09);
+    radial-gradient(
+      circle,
+      rgba(
+        215,
+        25,
+        32,
+        .08
+      ),
+      rgba(
+        215,
+        25,
+        32,
+        .01
+      )
+      70%
+    );
 }
 
 
@@ -3615,260 +3720,131 @@ const PAGE_STYLES = `
    STATS
 ========================================================= */
 
-.ai-stats-grid {
+.ai-stats {
   display: grid;
 
   grid-template-columns:
-    repeat(5, minmax(0, 1fr));
+    repeat(
+      5,
+      minmax(
+        0,
+        1fr
+      )
+    );
 
-  gap: 14px;
-
-  margin-bottom: 24px;
+  gap: 12px;
 }
 
 
 .ai-stat-card {
   position: relative;
-
   overflow: hidden;
 
-  padding: 20px;
+  min-height: 116px;
 
-  border: 1px solid #e8edf4;
-  border-radius: 20px;
+  padding: 17px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 14px;
 
   background: #ffffff;
 
   box-shadow:
-    0 5px 20px rgba(15,23,42,.045);
+    0 5px 18px
+    rgba(
+      45,
+      28,
+      29,
+      .035
+    );
 
   transition:
     transform .2s ease,
-    box-shadow .2s ease,
-    border-color .2s ease;
+    border-color .2s ease,
+    box-shadow .2s ease;
+}
+
+
+.ai-stat-card::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 0;
+  bottom: 0;
+
+  width: 3px;
+
+  background: var(--ai-red);
+}
+
+
+.ai-stat-card::after {
+  content: "";
+
+  position: absolute;
+
+  width: 90px;
+  height: 90px;
+
+  top: -45px;
+  right: -40px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(
+      215,
+      25,
+      32,
+      .038
+    );
 }
 
 
 .ai-stat-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
+
+  border-color: #e8c5c8;
 
   box-shadow:
-    0 14px 32px rgba(15,23,42,.08);
+    0 11px 27px
+    rgba(
+      78,
+      26,
+      29,
+      .075
+    );
 }
 
 
 .ai-stat-top {
+  position: relative;
+
+  z-index: 1;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  margin-bottom: 17px;
+  margin-bottom: 11px;
 }
 
 
 .ai-stat-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 41px;
+  height: 41px;
 
-  width: 42px;
-  height: 42px;
+  display: grid;
+  place-items: center;
 
-  border-radius: 13px;
-}
-
-
-.ai-stat-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-
-.ai-stat-value {
-  font-size: 29px;
-  font-weight: 850;
-  letter-spacing: -.04em;
-}
-
-
-.ai-stat-label {
-  margin-bottom: 5px;
-
-  font-size: 14px;
-  font-weight: 750;
-}
-
-
-.ai-stat-description {
-  color: #94a3b8;
-
-  font-size: 11.5px;
-  line-height: 1.45;
-}
-
-
-.ai-stat-primary .ai-stat-icon {
-  background: #eff6ff;
-  color: #2563eb;
-}
-
-
-.ai-stat-warning .ai-stat-icon {
-  background: #fff7ed;
-  color: #ea580c;
-}
-
-
-.ai-stat-info .ai-stat-icon {
-  background: #ecfeff;
-  color: #0891b2;
-}
-
-
-.ai-stat-purple .ai-stat-icon {
-  background: #f5f3ff;
-  color: #7c3aed;
-}
-
-
-.ai-stat-success .ai-stat-icon {
-  background: #ecfdf5;
-  color: #059669;
-}
-
-
-/* =========================================================
-   TOOLBAR
-========================================================= */
-
-.ai-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-
-  margin-bottom: 15px;
-}
-
-
-.ai-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  width: min(520px, 100%);
-
-  padding: 0 14px;
-
-  border: 1px solid #e2e8f0;
-  border-radius: 15px;
-
-  background: #ffffff;
-
-  box-shadow:
-    0 3px 12px rgba(15,23,42,.035);
-}
-
-
-.ai-search > svg {
-  flex-shrink: 0;
-
-  color: #94a3b8;
-}
-
-
-.ai-search input {
-  width: 100%;
-
-  padding: 13px 0;
-
-  border: none;
-  outline: none;
-
-  background: transparent;
-
-  color: #0f172a;
-
-  font-size: 13px;
-}
-
-
-.ai-search input::placeholder {
-  color: #94a3b8;
-}
-
-
-.ai-search button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 5px;
-
-  border: none;
-
-  background: transparent;
-
-  color: #94a3b8;
-
-  cursor: pointer;
-}
-
-
-.ai-result-count {
-  color: #64748b;
-
-  font-size: 12px;
-}
-
-
-.ai-result-count strong {
-  margin: 0 4px;
-
-  color: #0f172a;
-}
-
-
-/* =========================================================
-   FILTER
-========================================================= */
-
-.ai-filter-tabs {
-  display: flex;
-  gap: 7px;
-
-  padding: 6px;
-
-  margin-bottom: 18px;
-
-  overflow-x: auto;
-
-  border: 1px solid #e8edf4;
-  border-radius: 16px;
-
-  background: #ffffff;
-}
-
-
-.ai-filter-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-
-  flex-shrink: 0;
-
-  padding: 9px 12px;
-
-  border: none;
+  border: 1px solid #efd0d2;
   border-radius: 11px;
 
-  background: transparent;
-  color: #64748b;
+  background: var(--ai-red-soft);
 
-  font-size: 12px;
-  font-weight: 700;
-
-  cursor: pointer;
+  color: var(--ai-red);
 
   transition:
     background .18s ease,
@@ -3876,77 +3852,400 @@ const PAGE_STYLES = `
 }
 
 
-.ai-filter-tab strong {
-  min-width: 23px;
-
-  padding: 3px 6px;
-
-  border-radius: 999px;
-
-  background: #f1f5f9;
-
-  color: #64748b;
-
-  font-size: 10px;
-  text-align: center;
+.ai-stat-icon svg {
+  width: 19px;
+  height: 19px;
 }
 
 
-.ai-filter-tab:hover {
-  background: #f8fafc;
-}
+.ai-stat-card:hover
+.ai-stat-icon {
+  background: var(--ai-red);
 
-
-.ai-filter-tab.active {
-  background: #0f172a;
   color: #ffffff;
 }
 
 
-.ai-filter-tab.active strong {
-  background: rgba(255,255,255,.15);
+.ai-stat-top strong {
+  color: var(--ai-dark);
+
+  font-size: 27px;
+  font-weight: 900;
+
+  letter-spacing: -.04em;
+}
+
+
+.ai-stat-label {
+  position: relative;
+
+  z-index: 1;
+
+  display: block;
+
+  color: #424242;
+
+  font-size: 11.5px;
+  font-weight: 850;
+}
+
+
+.ai-stat-card small {
+  position: relative;
+
+  z-index: 1;
+
+  display: block;
+
+  margin-top: 4px;
+
+  color: #969696;
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   CONTROL
+========================================================= */
+
+.ai-control-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 11px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 13px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 4px 16px
+    rgba(
+      30,
+      30,
+      30,
+      .025
+    );
+}
+
+
+.ai-search {
+  min-height: 43px;
+
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  padding: 0 12px;
+
+  border: 1px solid #e2e2e2;
+  border-radius: 9px;
+
+  background: #fafafa;
+
+  transition:
+    border-color .18s ease,
+    box-shadow .18s ease,
+    background .18s ease;
+}
+
+
+.ai-search:focus-within {
+  border-color: #dfa2a7;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(
+      215,
+      25,
+      32,
+      .055
+    );
+}
+
+
+.ai-search > svg {
+  flex-shrink: 0;
+
+  color: var(--ai-red);
+}
+
+
+.ai-search input {
+  width: 100%;
+
+  border: 0;
+  outline: 0;
+
+  background: transparent;
+
+  color: #3d3d3d;
+
+  font-family: inherit;
+  font-size: 11px;
+}
+
+
+.ai-search input::placeholder {
+  color: #aaaaaa;
+}
+
+
+.ai-search button {
+  width: 30px;
+  height: 30px;
+
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  border: 0;
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: #999999;
+
+  cursor: pointer;
+}
+
+
+.ai-search button:hover {
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
+}
+
+
+.ai-result-counter {
+  min-width: 92px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  padding:
+    0
+    10px;
+}
+
+
+.ai-result-counter span {
+  color: #929292;
+
+  font-size: 9px;
+}
+
+
+.ai-result-counter strong {
+  color: var(--ai-red);
+
+  font-size: 15px;
+  font-weight: 900;
+}
+
+
+/* =========================================================
+   FILTER
+========================================================= */
+
+.ai-filter-card {
+  display: flex;
+
+  gap: 5px;
+
+  overflow-x: auto;
+
+  padding: 6px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  scrollbar-width: none;
+}
+
+
+.ai-filter-card::-webkit-scrollbar {
+  display: none;
+}
+
+
+.ai-filter {
+  min-height: 36px;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  flex-shrink: 0;
+
+  padding: 0 12px;
+
+  border: 0;
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: #777777;
+
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    background .18s ease,
+    color .18s ease,
+    box-shadow .18s ease;
+}
+
+
+.ai-filter strong {
+  min-width: 21px;
+
+  padding:
+    3px
+    6px;
+
+  border-radius: 999px;
+
+  background: #f3f3f3;
+
+  color: #8c8c8c;
+
+  font-size: 8.5px;
+}
+
+
+.ai-filter:hover {
+  background: var(--ai-red-softer);
+
+  color: var(--ai-red);
+}
+
+
+.ai-filter.active {
+  background:
+    linear-gradient(
+      135deg,
+      #e2232b,
+      var(--ai-red)
+    );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 13px
+    rgba(
+      215,
+      25,
+      32,
+      .16
+    );
+}
+
+
+.ai-filter.active strong {
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      .18
+    );
+
   color: #ffffff;
 }
 
 
 /* =========================================================
-   LIST PANEL
+   LIST CARD
 ========================================================= */
 
-.ai-list-panel {
+.ai-list-card {
   overflow: hidden;
 
-  border: 1px solid #e8edf4;
-  border-radius: 22px;
+  border: 1px solid var(--ai-border);
+  border-radius: 15px;
 
   background: #ffffff;
 
   box-shadow:
-    0 7px 28px rgba(15,23,42,.045);
+    0 7px 26px
+    rgba(
+      50,
+      28,
+      29,
+      .04
+    );
 }
 
 
 .ai-list-header {
+  position: relative;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   gap: 20px;
 
-  padding: 21px 24px;
+  padding:
+    18px
+    21px;
 
-  border-bottom: 1px solid #eef2f7;
+  border-bottom: 1px solid var(--ai-border-soft);
+
+  background:
+    linear-gradient(
+      90deg,
+      #ffffff,
+      #fffafa
+    );
 }
 
 
-.ai-section-kicker {
+.ai-list-header::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+
+  width: 3px;
+
+  background: var(--ai-red);
+}
+
+
+.ai-list-header > div:first-child > span {
   display: block;
 
   margin-bottom: 4px;
 
-  color: #94a3b8;
+  color: var(--ai-red);
 
-  font-size: 9.5px;
-  font-weight: 850;
+  font-size: 8px;
+  font-weight: 900;
 
   letter-spacing: .14em;
 }
@@ -3955,44 +4254,47 @@ const PAGE_STYLES = `
 .ai-list-header h2 {
   margin: 0;
 
-  font-size: 18px;
-  letter-spacing: -.02em;
+  color: var(--ai-dark);
+
+  font-size: 17px;
+  font-weight: 900;
 }
 
 
-.ai-list-header-note {
-  display: flex;
+.ai-system-status {
+  display: inline-flex;
   align-items: center;
+
   gap: 7px;
 
-  color: #64748b;
+  color: #8d8d8d;
 
-  font-size: 11px;
+  font-size: 9px;
 }
 
 
-.ai-live-dot {
+.ai-system-status > span {
   width: 7px;
   height: 7px;
 
-  border-radius: 999px;
+  border-radius: 50%;
 
-  background: #22c55e;
+  background: var(--ai-red);
 
   box-shadow:
-    0 0 0 4px rgba(34,197,94,.1);
+    0 0 0 4px
+    rgba(
+      215,
+      25,
+      32,
+      .08
+    );
 }
 
 
 /* =========================================================
-   INQUIRY ROW
+   ROW
 ========================================================= */
-
-.ai-inquiry-list {
-  display: flex;
-  flex-direction: column;
-}
-
 
 .ai-inquiry-row {
   position: relative;
@@ -4005,16 +4307,16 @@ const PAGE_STYLES = `
 
 
 .ai-inquiry-row:not(:last-child) {
-  border-bottom: 1px solid #f0f3f7;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 
 .ai-inquiry-row:hover {
-  background: #fbfdff;
+  background: #fffafa;
 }
 
 
-.ai-row-status-line {
+.ai-row-line {
   position: absolute;
 
   left: 0;
@@ -4023,165 +4325,217 @@ const PAGE_STYLES = `
 
   width: 3px;
 
-  border-radius: 0 5px 5px 0;
-
-  opacity: .85;
+  border-radius:
+    0
+    999px
+    999px
+    0;
 }
 
 
-.ai-row-main {
+.ai-row-content {
   display: grid;
 
   grid-template-columns:
-    minmax(230px, 1.25fr)
-    minmax(240px, 1.3fr)
-    105px
-    minmax(140px, .8fr)
-    128px
-    36px;
-
-  gap: 17px;
+    minmax(
+      225px,
+      1.25fr
+    )
+    minmax(
+      240px,
+      1.3fr
+    )
+    100px
+    minmax(
+      135px,
+      .75fr
+    )
+    125px
+    34px;
 
   align-items: center;
 
-  padding: 17px 19px 17px 22px;
+  gap: 16px;
+
+  padding:
+    15px
+    17px
+    15px
+    21px;
 }
 
 
-.ai-row-client {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-
+.ai-row-customer {
   min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
 }
 
 
-.ai-client-avatar,
 .ai-customer-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 40px;
+  height: 40px;
+
+  display: grid;
+  place-items: center;
 
   flex-shrink: 0;
 
-  color: #ffffff;
+  border-radius: 11px;
 
   background:
     linear-gradient(
       135deg,
-      #2563eb,
-      #4f46e5
+      #e2232b,
+      var(--ai-red-dark)
     );
 
-  font-weight: 800;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 900;
+
+  box-shadow:
+    0 5px 13px
+    rgba(
+      215,
+      25,
+      32,
+      .13
+    );
 }
 
 
-.ai-client-avatar {
-  width: 40px;
-  height: 40px;
-
-  border-radius: 13px;
-
-  font-size: 12px;
-}
-
-
-.ai-client-text {
+.ai-row-customer-text {
   min-width: 0;
 }
 
 
-.ai-client-name-line {
+.ai-customer-name {
   display: flex;
   align-items: center;
-  gap: 7px;
+
+  gap: 6px;
 
   min-width: 0;
 }
 
 
-.ai-client-name-line strong {
+.ai-customer-name strong {
   overflow: hidden;
 
-  color: #0f172a;
+  color: #333333;
 
-  font-size: 13.5px;
+  font-size: 12px;
+  font-weight: 850;
 
   white-space: nowrap;
+
   text-overflow: ellipsis;
 }
 
 
-.ai-id-badge {
-  padding: 2px 6px;
+.ai-customer-name > span {
+  flex-shrink: 0;
 
+  padding:
+    2px
+    6px;
+
+  border: 1px solid #eeeeee;
   border-radius: 6px;
 
-  background: #f1f5f9;
-  color: #64748b;
+  background: #fafafa;
 
-  font-size: 9px;
+  color: #8e8e8e;
+
+  font-size: 8px;
   font-weight: 750;
 }
 
 
-.ai-client-contact {
+.ai-customer-contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px 10px;
+
+  gap:
+    4px
+    9px;
 
   margin-top: 4px;
 }
 
 
-.ai-client-contact span {
+.ai-customer-contact span {
+  max-width: 170px;
+
   display: inline-flex;
   align-items: center;
+
   gap: 4px;
 
   overflow: hidden;
 
-  max-width: 175px;
+  color: #8c8c8c;
 
-  color: #94a3b8;
-
-  font-size: 10.5px;
+  font-size: 9px;
 
   white-space: nowrap;
+
   text-overflow: ellipsis;
 }
 
 
+.ai-customer-contact svg {
+  flex-shrink: 0;
+
+  color: var(--ai-red);
+}
+
+
 .ai-row-property {
+  min-width: 0;
+
   display: flex;
   align-items: center;
-  gap: 10px;
 
-  min-width: 0;
+  gap: 9px;
 }
 
 
 .ai-property-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  flex-shrink: 0;
-
   width: 37px;
   height: 37px;
 
-  border-radius: 11px;
+  display: grid;
+  place-items: center;
 
-  background: #f0f9ff;
-  color: #0284c7;
+  flex-shrink: 0;
+
+  border: 1px solid #efd0d2;
+  border-radius: 10px;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
 }
 
 
 .ai-row-property > div:last-child {
   min-width: 0;
+}
+
+
+.ai-row-label {
+  display: block;
+
+  color: #979797;
+
+  font-size: 8.5px;
+  font-weight: 700;
 }
 
 
@@ -4193,12 +4547,13 @@ const PAGE_STYLES = `
 
   margin-top: 3px;
 
-  color: #1e293b;
+  color: #454545;
 
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: 10.5px;
+  font-weight: 800;
 
   white-space: nowrap;
+
   text-overflow: ellipsis;
 }
 
@@ -4209,103 +4564,102 @@ const PAGE_STYLES = `
 
   margin-top: 3px;
 
-  color: #94a3b8;
+  color: #989898;
 
-  font-size: 10px;
-}
-
-
-.ai-row-label {
-  display: block;
-
-  color: #94a3b8;
-
-  font-size: 9.5px;
-  font-weight: 700;
-
-  letter-spacing: .02em;
+  font-size: 8.5px;
 }
 
 
 .ai-agent-inline {
   display: flex;
   align-items: center;
-  gap: 7px;
 
-  margin-top: 5px;
+  gap: 6px;
+
+  margin-top: 4px;
 }
 
 
-.ai-agent-dot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  flex-shrink: 0;
-
+.ai-agent-inline > div {
   width: 25px;
   height: 25px;
 
-  border-radius: 8px;
+  display: grid;
+  place-items: center;
 
-  background: #eef2ff;
-  color: #4f46e5;
+  flex-shrink: 0;
 
-  font-size: 8px;
-  font-weight: 850;
+  border: 1px solid #efd0d2;
+  border-radius: 7px;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
+
+  font-size: 7.5px;
+  font-weight: 900;
 }
 
 
 .ai-agent-inline strong {
   overflow: hidden;
 
-  color: #334155;
+  color: #555555;
 
-  font-size: 11px;
+  font-size: 9.5px;
+  font-weight: 800;
 
   white-space: nowrap;
+
   text-overflow: ellipsis;
 }
 
 
-.ai-awaiting-agent {
+.ai-no-agent {
   display: inline-block;
 
-  margin-top: 5px;
+  margin-top: 4px;
 
-  color: #f59e0b;
+  color: #98545a;
 
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 9px;
+  font-weight: 750;
 }
 
 
 .ai-row-open {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 31px;
+  height: 31px;
 
-  width: 32px;
-  height: 32px;
+  display: grid;
+  place-items: center;
 
-  border: 1px solid transparent;
-  border-radius: 9px;
+  border: 1px solid #eeeeee;
+  border-radius: 8px;
 
-  background: transparent;
+  background: #ffffff;
 
-  color: #94a3b8;
+  color: #999999;
 
   cursor: pointer;
 
   transition:
+    transform .18s ease,
     background .18s ease,
+    border-color .18s ease,
     color .18s ease;
 }
 
 
-.ai-inquiry-row:hover .ai-row-open {
-  background: #f1f5f9;
-  color: #0f172a;
+.ai-inquiry-row:hover
+.ai-row-open {
+  transform: translateX(2px);
+
+  border-color: #e7bfc2;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
 }
 
 
@@ -4313,37 +4667,44 @@ const PAGE_STYLES = `
    STATUS
 ========================================================= */
 
-.ai-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-
+.ai-status {
   width: fit-content;
 
-  padding: 5px 8px;
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  padding:
+    5px
+    8px;
 
   border: 1px solid;
   border-radius: 999px;
 
-  font-size: 9.5px;
-  font-weight: 800;
+  font-size: 9px;
+  font-weight: 850;
 
   white-space: nowrap;
 }
 
 
-.ai-status-badge.large {
-  padding: 7px 11px;
+.ai-status.large {
+  padding:
+    7px
+    10px;
 
-  font-size: 11px;
+  font-size: 9.5px;
 }
 
 
-.ai-status-dot {
+.ai-status > span {
   width: 6px;
   height: 6px;
 
-  border-radius: 999px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
 }
 
 
@@ -4351,62 +4712,52 @@ const PAGE_STYLES = `
    STATE
 ========================================================= */
 
-.ai-state-box {
+.ai-state {
+  min-height: 290px;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 
-  min-height: 310px;
-
-  padding: 40px;
-
-  color: #64748b;
+  padding: 35px;
 
   text-align: center;
 }
 
 
-.ai-state-box strong {
-  margin-top: 14px;
+.ai-state > div {
+  width: 57px;
+  height: 57px;
 
-  color: #334155;
+  display: grid;
+  place-items: center;
 
-  font-size: 15px;
+  border: 1px solid #efd0d2;
+  border-radius: 15px;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
 }
 
 
-.ai-state-box span {
+.ai-state strong {
+  margin-top: 12px;
+
+  color: #3d3d3d;
+
+  font-size: 13px;
+  font-weight: 850;
+}
+
+
+.ai-state > span {
   margin-top: 5px;
 
-  color: #94a3b8;
+  color: #999999;
 
-  font-size: 12px;
-}
-
-
-.ai-loader,
-.ai-empty-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 58px;
-  height: 58px;
-
-  border-radius: 18px;
-}
-
-
-.ai-loader {
-  background: #eff6ff;
-  color: #2563eb;
-}
-
-
-.ai-empty-icon {
-  background: #f8fafc;
-  color: #94a3b8;
+  font-size: 9.5px;
 }
 
 
@@ -4417,16 +4768,21 @@ const PAGE_STYLES = `
 .ai-alert {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
 
-  padding: 12px 14px;
+  gap: 8px;
 
-  margin: 16px 24px;
+  margin:
+    14px
+    18px;
+
+  padding:
+    11px
+    13px;
 
   border: 1px solid;
-  border-radius: 12px;
+  border-radius: 9px;
 
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.6;
 }
 
@@ -4439,23 +4795,33 @@ const PAGE_STYLES = `
 
 
 .ai-alert-error {
-  border-color: #fecaca;
+  border-color: #efbfc3;
 
-  background: #fef2f2;
-  color: #b91c1c;
+  background: #fff4f5;
+
+  color: #a91920;
 }
 
 
 .ai-alert-success {
-  border-color: #bbf7d0;
+  border-color: #edc9cc;
 
-  background: #f0fdf4;
-  color: #166534;
+  background: #fffafa;
+
+  color: #94141b;
+}
+
+
+.ai-alert.modal-alert {
+  margin:
+    0
+    0
+    14px;
 }
 
 
 /* =========================================================
-   OVERLAY + MODAL
+   OVERLAY
 ========================================================= */
 
 .ai-overlay {
@@ -4469,67 +4835,55 @@ const PAGE_STYLES = `
   align-items: center;
   justify-content: center;
 
-  padding: 24px;
-
-  overflow-y: auto;
+  padding: 20px;
 
   background:
-    rgba(15,23,42,.63);
+    rgba(
+      29,
+      17,
+      18,
+      .64
+    );
 
   backdrop-filter:
-    blur(5px);
+    blur(
+      6px
+    );
 }
 
 
-.ai-detail-modal {
-  display: flex;
-  flex-direction: column;
-
-  width: min(920px, 100%);
-  max-height: calc(100vh - 44px);
-
-  overflow: hidden;
-
-  border: 1px solid rgba(255,255,255,.7);
-  border-radius: 24px;
-
-  background: #f8fafc;
-
-  box-shadow:
-    0 40px 100px rgba(15,23,42,.32);
-
-  animation:
-    aiModalIn .22s ease-out;
-}
-
-
-@keyframes aiModalIn {
-
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
+/* =========================================================
+   MODAL LOADER
+========================================================= */
 
 .ai-modal-loader {
   display: flex;
   align-items: center;
-  gap: 13px;
 
-  padding: 20px 24px;
+  gap: 12px;
 
-  border-radius: 16px;
+  padding:
+    19px
+    22px;
+
+  border: 1px solid #ead9da;
+  border-radius: 12px;
 
   background: #ffffff;
 
   box-shadow:
-    0 20px 50px rgba(15,23,42,.18);
+    0 20px 50px
+    rgba(
+      30,
+      18,
+      19,
+      .18
+    );
+}
+
+
+.ai-modal-loader > svg {
+  color: var(--ai-red);
 }
 
 
@@ -4540,191 +4894,352 @@ const PAGE_STYLES = `
 
 
 .ai-modal-loader strong {
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 
-  font-size: 13px;
+  color: #3d3d3d;
+
+  font-size: 12px;
 }
 
 
 .ai-modal-loader span {
-  color: #94a3b8;
+  color: #999999;
 
-  font-size: 11px;
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   DETAIL MODAL
+========================================================= */
+
+.ai-detail-modal {
+  width:
+    min(
+      940px,
+      100%
+    );
+
+  max-height:
+    calc(
+      100vh - 40px
+    );
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      .45
+    );
+
+  border-radius: 17px;
+
+  background: #fafafa;
+
+  box-shadow:
+    0 34px 100px
+    rgba(
+      0,
+      0,
+      0,
+      .30
+    );
+
+  animation:
+    ai-modal-in
+    .2s
+    ease-out;
+}
+
+
+@keyframes ai-modal-in {
+
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(
+        10px
+      )
+      scale(
+        .985
+      );
+  }
+
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(
+        0
+      )
+      scale(
+        1
+      );
+  }
 }
 
 
 .ai-modal-header {
+  position: relative;
+
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
 
-  padding: 17px 20px;
+  gap: 18px;
 
-  border-bottom:
-    1px solid #e8edf4;
+  padding:
+    17px
+    20px;
 
-  background: #ffffff;
+  border-bottom: 1px solid #eadcdd;
+
+  background:
+    linear-gradient(
+      90deg,
+      #ffffff,
+      #fff8f8
+    );
 }
 
 
-.ai-modal-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 11px;
+.ai-modal-header::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 0;
+  right: 0;
+
+  height: 3px;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--ai-red-dark),
+      var(--ai-red),
+      #ef5057
+    );
 }
 
 
-.ai-modal-icon {
+.ai-modal-heading {
   display: flex;
   align-items: center;
-  justify-content: center;
 
-  width: 42px;
-  height: 42px;
+  gap: 10px;
+}
 
-  border-radius: 13px;
+
+.ai-modal-heading-icon {
+  width: 41px;
+  height: 41px;
+
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
 
   background:
     linear-gradient(
       135deg,
-      #2563eb,
-      #4f46e5
+      #e2232b,
+      var(--ai-red-dark)
     );
 
   color: #ffffff;
+
+  box-shadow:
+    0 6px 15px
+    rgba(
+      215,
+      25,
+      32,
+      .16
+    );
 }
 
 
-.ai-modal-title-wrap span {
+.ai-modal-heading span {
   display: block;
 
   margin-bottom: 2px;
 
-  color: #94a3b8;
+  color: var(--ai-red);
 
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 8px;
+  font-weight: 900;
+
+  letter-spacing: .09em;
 }
 
 
-.ai-modal-title-wrap h2 {
+.ai-modal-heading h2 {
   margin: 0;
 
-  font-size: 19px;
+  color: #333333;
+
+  font-size: 17px;
+  font-weight: 900;
 }
 
 
-.ai-close-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
+.ai-close {
   width: 37px;
   height: 37px;
 
-  border: 1px solid #e2e8f0;
-  border-radius: 11px;
+  display: grid;
+  place-items: center;
+
+  border: 1px solid #e5e5e5;
+  border-radius: 9px;
 
   background: #ffffff;
-  color: #64748b;
+
+  color: #777777;
 
   cursor: pointer;
 
   transition:
+    transform .18s ease,
+    border-color .18s ease,
     background .18s ease,
     color .18s ease;
 }
 
 
-.ai-close-button:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+.ai-close:hover:not(:disabled) {
+  transform:
+    rotate(
+      3deg
+    );
+
+  border-color: #efc4c7;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
+}
+
+
+.ai-close:disabled {
+  opacity: .5;
+
+  cursor: not-allowed;
 }
 
 
 .ai-modal-body {
-  padding: 18px 20px;
+  padding:
+    18px
+    20px;
 
   overflow-y: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    #d5d5d5
+    #fafafa;
 }
 
 
 /* =========================================================
-   DETAIL STATUS
+   STATUS OWNER
 ========================================================= */
 
-.ai-detail-status-bar {
+.ai-status-owner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
 
-  margin-bottom: 16px;
+  gap: 12px;
+
+  margin-bottom: 15px;
 }
 
 
-.ai-agent-owner {
+.ai-owner {
   display: flex;
   align-items: center;
-  gap: 9px;
+
+  gap: 8px;
 }
 
 
-.ai-agent-owner span,
-.ai-agent-owner strong {
+.ai-owner-avatar {
+  width: 30px;
+  height: 30px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid #efd0d2;
+  border-radius: 8px;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
+
+  font-size: 8px;
+  font-weight: 900;
+}
+
+
+.ai-owner span,
+.ai-owner strong {
   display: block;
 }
 
 
-.ai-agent-owner span {
-  margin-bottom: 2px;
+.ai-owner span {
+  margin-bottom: 1px;
 
-  color: #94a3b8;
+  color: #999999;
 
-  font-size: 9px;
+  font-size: 8px;
 }
 
 
-.ai-agent-owner strong {
-  color: #334155;
+.ai-owner strong {
+  color: #4b4b4b;
 
-  font-size: 11.5px;
-}
-
-
-.ai-mini-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 31px;
-  height: 31px;
-
-  border-radius: 10px;
-
-  background: #eef2ff;
-  color: #4f46e5;
-
-  font-size: 9px;
-  font-weight: 850;
+  font-size: 10px;
 }
 
 
 .ai-unassigned {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
 
-  padding: 7px 10px;
+  gap: 6px;
 
-  border-radius: 10px;
+  padding:
+    7px
+    9px;
 
-  background: #fff7ed;
-  color: #c2410c;
+  border: 1px solid #efcfd2;
+  border-radius: 8px;
 
-  font-size: 10.5px;
-  font-weight: 700;
+  background: #fffafa;
+
+  color: #9f555a;
+
+  font-size: 9px;
+  font-weight: 750;
 }
 
 
@@ -4736,16 +5251,32 @@ const PAGE_STYLES = `
   display: grid;
 
   grid-template-columns:
-    repeat(4, minmax(0, 1fr));
+    repeat(
+      4,
+      minmax(
+        0,
+        1fr
+      )
+    );
 
-  padding: 16px 18px;
+  margin-bottom: 15px;
+  padding:
+    14px
+    16px;
 
-  margin-bottom: 16px;
-
-  border: 1px solid #e8edf4;
-  border-radius: 16px;
+  border: 1px solid var(--ai-border);
+  border-radius: 12px;
 
   background: #ffffff;
+
+  box-shadow:
+    0 3px 12px
+    rgba(
+      45,
+      28,
+      29,
+      .025
+    );
 }
 
 
@@ -4756,153 +5287,190 @@ const PAGE_STYLES = `
   flex-direction: column;
   align-items: center;
 
-  color: #cbd5e1;
+  color: #c4c4c4;
 }
 
 
 .ai-workflow-circle {
   position: relative;
+
   z-index: 2;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 30px;
+  height: 30px;
 
-  width: 31px;
-  height: 31px;
+  display: grid;
+  place-items: center;
 
   margin-bottom: 6px;
 
-  border: 2px solid #e2e8f0;
-  border-radius: 999px;
+  border: 2px solid #e3e3e3;
+  border-radius: 50%;
 
   background: #ffffff;
 }
 
 
 .ai-workflow-step > span {
-  font-size: 9.5px;
-  font-weight: 700;
+  font-size: 8.5px;
+  font-weight: 750;
 }
 
 
 .ai-workflow-step.active {
-  color: #2563eb;
+  color: var(--ai-red);
 }
 
 
-.ai-workflow-step.active .ai-workflow-circle {
-  border-color: #2563eb;
+.ai-workflow-step.active
+.ai-workflow-circle {
+  border-color: var(--ai-red);
 
-  background: #eff6ff;
+  background: var(--ai-red-soft);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(
+      215,
+      25,
+      32,
+      .055
+    );
 }
 
 
 .ai-workflow-line {
   position: absolute;
 
-  top: 15px;
-  left: calc(50% + 16px);
-  right: calc(-50% + 16px);
-
   z-index: 1;
+
+  top: 14px;
+
+  left:
+    calc(
+      50% + 15px
+    );
+
+  right:
+    calc(
+      -50% + 15px
+    );
 
   height: 2px;
 
-  background: #e2e8f0;
+  background: #e5e5e5;
 }
 
 
-.ai-workflow-step.active .ai-workflow-line {
-  background: #bfdbfe;
+.ai-workflow-step.active
+.ai-workflow-line {
+  background: #edb8bc;
 }
 
 
-.ai-cancelled-workflow {
+.ai-workflow-cancelled {
   display: flex;
   align-items: center;
-  gap: 8px;
 
-  padding: 12px 14px;
+  gap: 7px;
 
-  margin-bottom: 16px;
+  margin-bottom: 15px;
+  padding:
+    11px
+    13px;
 
-  border: 1px solid #fecaca;
-  border-radius: 13px;
+  border: 1px solid #efc4c7;
+  border-radius: 10px;
 
-  background: #fef2f2;
-  color: #b91c1c;
+  background: #fff3f4;
 
-  font-size: 11px;
-  font-weight: 700;
+  color: #ac171f;
+
+  font-size: 10px;
+  font-weight: 750;
 }
 
 
 /* =========================================================
-   DETAIL CARDS
+   DETAIL SECTIONS
 ========================================================= */
 
 .ai-detail-columns {
   display: grid;
 
   grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+    repeat(
+      2,
+      minmax(
+        0,
+        1fr
+      )
+    );
 
-  gap: 14px;
+  gap: 13px;
 
-  margin-bottom: 14px;
+  margin-bottom: 13px;
 }
 
 
-.ai-detail-card {
-  padding: 17px;
+.ai-detail-section {
+  padding: 16px;
 
-  border: 1px solid #e8edf4;
-  border-radius: 17px;
+  border: 1px solid var(--ai-border);
+  border-radius: 13px;
 
   background: #ffffff;
 
   box-shadow:
-    0 3px 10px rgba(15,23,42,.025);
+    0 4px 15px
+    rgba(
+      45,
+      28,
+      29,
+      .025
+    );
 }
 
 
-.ai-message-card {
-  margin-bottom: 14px;
+.ai-message {
+  margin-bottom: 13px;
 }
 
 
 .ai-section-title {
   display: flex;
   align-items: center;
-  gap: 9px;
 
-  padding-bottom: 12px;
+  gap: 8px;
 
-  margin-bottom: 13px;
+  padding-bottom: 11px;
+  margin-bottom: 12px;
 
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 
-.ai-section-title-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.ai-section-icon {
+  width: 33px;
+  height: 33px;
 
-  width: 34px;
-  height: 34px;
+  display: grid;
+  place-items: center;
 
-  border-radius: 10px;
+  flex-shrink: 0;
 
-  background: #f8fafc;
-  color: #475569;
+  border: 1px solid #efd0d2;
+  border-radius: 9px;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
 }
 
 
-.ai-section-title-icon svg {
-  width: 17px;
-  height: 17px;
+.ai-section-icon svg {
+  width: 16px;
+  height: 16px;
 }
 
 
@@ -4911,10 +5479,10 @@ const PAGE_STYLES = `
 
   margin-bottom: 2px;
 
-  color: #94a3b8;
+  color: var(--ai-red);
 
-  font-size: 8px;
-  font-weight: 850;
+  font-size: 7px;
+  font-weight: 900;
 
   letter-spacing: .1em;
 }
@@ -4923,166 +5491,194 @@ const PAGE_STYLES = `
 .ai-section-title h3 {
   margin: 0;
 
-  font-size: 13px;
-}
+  color: #3a3a3a;
 
-
-.ai-customer-profile,
-.ai-property-highlight {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-
-  padding: 11px;
-
-  margin-bottom: 13px;
-
-  border-radius: 13px;
-
-  background: #f8fafc;
-}
-
-
-.ai-customer-avatar {
-  width: 39px;
-  height: 39px;
-
-  border-radius: 12px;
-
-  font-size: 11px;
-}
-
-
-.ai-customer-profile strong,
-.ai-customer-profile span,
-.ai-property-highlight strong,
-.ai-property-highlight span {
-  display: block;
-}
-
-
-.ai-customer-profile strong,
-.ai-property-highlight strong {
-  margin-bottom: 3px;
-
-  font-size: 12.5px;
-}
-
-
-.ai-customer-profile span,
-.ai-property-highlight span {
-  color: #94a3b8;
-
-  font-size: 9.5px;
-}
-
-
-.ai-property-code {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  min-width: 43px;
-  height: 38px;
-
-  padding: 0 8px;
-
-  border-radius: 10px;
-
-  background: #eff6ff;
-  color: #2563eb;
-
-  font-size: 8px;
-  font-weight: 850;
-}
-
-
-.ai-price-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-
-  padding: 10px 12px;
-
-  margin-bottom: 10px;
-
-  border-radius: 11px;
-
-  background: #0f172a;
-  color: #ffffff;
-}
-
-
-.ai-price-box span {
-  color: #94a3b8;
-
-  font-size: 9px;
-}
-
-
-.ai-price-box strong {
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 900;
 }
 
 
 /* =========================================================
-   INFO ITEMS
+   CUSTOMER / PROPERTY
+========================================================= */
+
+.ai-customer-main,
+.ai-property-main {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 12px;
+  padding: 10px;
+
+  border: 1px solid #eeeeee;
+  border-radius: 10px;
+
+  background: #fafafa;
+}
+
+
+.ai-customer-main strong,
+.ai-property-main strong {
+  display: block;
+
+  margin-bottom: 2px;
+
+  color: #444444;
+
+  font-size: 11.5px;
+  font-weight: 850;
+}
+
+
+.ai-customer-main span,
+.ai-property-main span {
+  display: block;
+
+  color: #979797;
+
+  font-size: 8.5px;
+}
+
+
+.ai-property-code {
+  min-width: 43px;
+  height: 37px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0 7px;
+
+  border: 1px solid #efd0d2;
+  border-radius: 8px;
+
+  background: var(--ai-red-soft);
+
+  color: var(--ai-red);
+
+  font-size: 7.5px;
+  font-weight: 900;
+}
+
+
+.ai-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin-bottom: 10px;
+  padding:
+    10px
+    11px;
+
+  border: 1px solid var(--ai-red);
+  border-radius: 9px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #e2232b,
+      var(--ai-red-dark)
+    );
+
+  box-shadow:
+    0 7px 17px
+    rgba(
+      215,
+      25,
+      32,
+      .14
+    );
+}
+
+
+.ai-price span {
+  color:
+    rgba(
+      255,
+      255,
+      255,
+      .75
+    );
+
+  font-size: 8px;
+}
+
+
+.ai-price strong {
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 900;
+}
+
+
+/* =========================================================
+   INFO ITEM
 ========================================================= */
 
 .ai-info-item {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
 
-  padding: 8px 0;
+  gap: 8px;
 
-  border-bottom: 1px solid #f8fafc;
+  padding:
+    8px
+    0;
+
+  border-bottom: 1px solid #f0f0f0;
 }
 
 
 .ai-info-item:last-of-type {
-  border-bottom: none;
+  border-bottom: 0;
 }
 
 
 .ai-info-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  flex-shrink: 0;
-
   width: 27px;
   height: 27px;
 
-  border-radius: 8px;
+  display: grid;
+  place-items: center;
 
-  background: #f8fafc;
-  color: #64748b;
+  flex-shrink: 0;
+
+  border: 1px solid #f0d8da;
+  border-radius: 7px;
+
+  background: #fffafa;
+
+  color: var(--ai-red);
 }
 
 
 .ai-info-icon svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 
 
 .ai-info-item > a {
-  flex: 1;
-
   min-width: 0;
 
+  flex: 1;
+
   color: inherit;
+
   text-decoration: none;
 }
 
 
 .ai-info-content {
-  flex: 1;
-
   min-width: 0;
+
+  flex: 1;
 }
 
 
@@ -5095,16 +5691,18 @@ const PAGE_STYLES = `
 .ai-info-content span {
   margin-bottom: 2px;
 
-  color: #94a3b8;
+  color: #999999;
 
-  font-size: 8.5px;
+  font-size: 8px;
 }
 
 
 .ai-info-content strong {
-  color: #334155;
+  color: #4d4d4d;
 
-  font-size: 10.5px;
+  font-size: 9.5px;
+  font-weight: 750;
+
   line-height: 1.5;
 
   word-break: break-word;
@@ -5114,14 +5712,15 @@ const PAGE_STYLES = `
 .ai-property-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
 
-  margin-top: 11px;
+  gap: 5px;
 
-  color: #2563eb;
+  margin-top: 9px;
 
-  font-size: 10.5px;
-  font-weight: 750;
+  color: var(--ai-red);
+
+  font-size: 9px;
+  font-weight: 850;
 
   text-decoration: none;
 }
@@ -5136,21 +5735,25 @@ const PAGE_STYLES = `
    MESSAGE
 ========================================================= */
 
-.ai-message-card blockquote {
-  position: relative;
-
+.ai-message blockquote {
   margin: 0;
+  padding:
+    13px
+    15px;
 
-  padding: 14px 16px;
+  border-left: 3px solid var(--ai-red);
 
-  border-left: 3px solid #3b82f6;
-  border-radius: 0 11px 11px 0;
+  border-radius:
+    0
+    9px
+    9px
+    0;
 
-  background: #f8fafc;
+  background: #fffafa;
 
-  color: #475569;
+  color: #5f5f5f;
 
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.75;
 
   white-space: pre-wrap;
@@ -5158,26 +5761,32 @@ const PAGE_STYLES = `
 
 
 /* =========================================================
-   MINI INFO
+   PROCESS
 ========================================================= */
 
-.ai-info-grid {
+.ai-process-grid {
   display: grid;
 
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    repeat(
+      3,
+      minmax(
+        0,
+        1fr
+      )
+    );
 
-  gap: 10px;
+  gap: 9px;
 }
 
 
 .ai-mini-info {
-  padding: 11px;
+  padding: 10px;
 
-  border: 1px solid #eef2f7;
-  border-radius: 11px;
+  border: 1px solid #eeeeee;
+  border-radius: 9px;
 
-  background: #fbfdff;
+  background: #fafafa;
 }
 
 
@@ -5190,54 +5799,71 @@ const PAGE_STYLES = `
 .ai-mini-info span {
   margin-bottom: 4px;
 
-  color: #94a3b8;
+  color: #999999;
 
-  font-size: 8.5px;
+  font-size: 7.5px;
 }
 
 
 .ai-mini-info strong {
-  color: #334155;
+  color: #4c4c4c;
 
-  font-size: 10.5px;
+  font-size: 9.5px;
+  font-weight: 800;
 }
 
 
 /* =========================================================
-   FOOTER
+   ACTION FOOTER
 ========================================================= */
 
 .ai-action-footer {
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
 
-  padding: 15px 20px;
+  gap: 16px;
 
-  border-top: 1px solid #e8edf4;
+  padding:
+    14px
+    20px;
+
+  border-top: 1px solid #eadfe0;
 
   background: #ffffff;
 }
 
 
 .ai-action-description strong,
-.ai-action-description span {
+.ai-action-description span,
+.ai-action-footer.completed strong,
+.ai-action-footer.completed span,
+.ai-action-footer.cancelled strong,
+.ai-action-footer.cancelled span,
+.ai-action-footer.locked strong,
+.ai-action-footer.locked span {
   display: block;
 }
 
 
-.ai-action-description strong {
+.ai-action-description strong,
+.ai-action-footer strong {
   margin-bottom: 2px;
 
-  font-size: 11px;
+  color: #414141;
+
+  font-size: 10px;
+  font-weight: 850;
 }
 
 
-.ai-action-description span {
-  color: #94a3b8;
+.ai-action-description span,
+.ai-action-footer span {
+  color: #999999;
 
-  font-size: 9px;
+  font-size: 8.5px;
 }
 
 
@@ -5246,32 +5872,39 @@ const PAGE_STYLES = `
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+
+  gap: 7px;
 }
 
 
 .ai-btn {
+  min-height: 38px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
 
-  min-height: 38px;
+  gap: 6px;
 
-  padding: 9px 13px;
+  padding:
+    0
+    12px;
 
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: 9px;
 
-  font-size: 10.5px;
-  font-weight: 800;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 850;
 
   cursor: pointer;
 
   transition:
     transform .16s ease,
     box-shadow .16s ease,
-    background .16s ease;
+    background .16s ease,
+    border-color .16s ease,
+    color .16s ease;
 }
 
 
@@ -5281,94 +5914,89 @@ const PAGE_STYLES = `
 
 
 .ai-btn:disabled {
-  opacity: .55;
-  cursor: default;
+  opacity: .5;
+
+  cursor: not-allowed;
 }
 
 
 .ai-btn-primary {
+  border-color: var(--ai-red);
+
   background:
     linear-gradient(
       135deg,
-      #2563eb,
-      #4f46e5
+      #e2232b,
+      var(--ai-red-dark)
     );
 
   color: #ffffff;
 
   box-shadow:
-    0 7px 16px rgba(37,99,235,.2);
+    0 7px 16px
+    rgba(
+      215,
+      25,
+      32,
+      .17
+    );
+}
+
+
+.ai-btn-primary:hover:not(:disabled) {
+  background: var(--ai-red-dark);
 }
 
 
 .ai-btn-secondary {
-  border-color: #dbe4ef;
+  border-color: #e6bfc2;
 
   background: #ffffff;
-  color: #334155;
+
+  color: var(--ai-red);
 }
 
 
-.ai-btn-success {
-  background: #059669;
-  color: #ffffff;
-
-  box-shadow:
-    0 7px 16px rgba(5,150,105,.18);
+.ai-btn-secondary:hover:not(:disabled) {
+  background: var(--ai-red-soft);
 }
 
 
-.ai-btn-danger-soft {
-  border-color: #fecaca;
+.ai-btn-outline-danger {
+  border-color: #efc4c7;
 
   background: #fff7f7;
-  color: #dc2626;
+
+  color: #b8151d;
 }
 
 
-.ai-action-footer-done,
-.ai-action-locked {
+.ai-btn-outline-danger:hover:not(:disabled) {
+  border-color: var(--ai-red);
+
+  background: var(--ai-red-soft);
+}
+
+
+.ai-action-footer.completed,
+.ai-action-footer.cancelled,
+.ai-action-footer.locked {
   justify-content: flex-start;
 }
 
 
-.ai-action-footer-done > div,
-.ai-action-locked > div {
-  flex: 1;
+.ai-action-footer.completed {
+  color: var(--ai-red);
 }
 
 
-.ai-action-footer-done strong,
-.ai-action-footer-done span,
-.ai-action-locked strong,
-.ai-action-locked span {
-  display: block;
+.ai-action-footer.cancelled {
+  color: #b8151d;
 }
 
 
-.ai-action-footer-done strong,
-.ai-action-locked strong {
-  margin-bottom: 2px;
-
-  font-size: 11px;
-}
-
-
-.ai-action-footer-done span,
-.ai-action-locked span {
-  color: #64748b;
-
-  font-size: 9.5px;
-}
-
-
-.ai-action-footer-done {
-  color: #059669;
-}
-
-
-.ai-action-locked {
-  color: #d97706;
+.ai-action-footer.locked {
+  color: #99565b;
 }
 
 
@@ -5378,14 +6006,20 @@ const PAGE_STYLES = `
 
 .ai-spin {
   animation:
-    aiSpin .8s linear infinite;
+    ai-spin
+    .8s
+    linear
+    infinite;
 }
 
 
-@keyframes aiSpin {
+@keyframes ai-spin {
 
   to {
-    transform: rotate(360deg);
+    transform:
+      rotate(
+        360deg
+      );
   }
 }
 
@@ -5394,39 +6028,56 @@ const PAGE_STYLES = `
    RESPONSIVE
 ========================================================= */
 
-@media (max-width: 1280px) {
+@media (
+  max-width: 1250px
+) {
 
-  .ai-stats-grid {
+  .ai-stats {
     grid-template-columns:
-      repeat(3, minmax(0, 1fr));
+      repeat(
+        3,
+        minmax(
+          0,
+          1fr
+        )
+      );
   }
 
 
-  .ai-row-main {
+  .ai-row-content {
     grid-template-columns:
-      minmax(210px, 1.2fr)
-      minmax(220px, 1.2fr)
-      95px
-      125px
+      minmax(
+        210px,
+        1.2fr
+      )
+      minmax(
+        210px,
+        1.2fr
+      )
+      90px
+      120px
       115px
       32px;
   }
 }
 
 
-@media (max-width: 1050px) {
+@media (
+  max-width: 1050px
+) {
 
-  .ai-hero {
-    align-items: flex-start;
-  }
-
-
-  .ai-row-main {
+  .ai-row-content {
     grid-template-columns:
-      minmax(230px, 1fr)
-      minmax(230px, 1fr)
+      minmax(
+        220px,
+        1fr
+      )
+      minmax(
+        220px,
+        1fr
+      )
       115px
-      34px;
+      32px;
   }
 
 
@@ -5437,44 +6088,61 @@ const PAGE_STYLES = `
 }
 
 
-@media (max-width: 820px) {
+@media (
+  max-width: 820px
+) {
 
-  .ai-hero {
-    flex-direction: column;
-
+  .ai-header {
     min-height: auto;
 
-    padding: 28px;
+    flex-direction: column;
+    align-items: stretch;
+
+    padding:
+      26px
+      24px;
   }
 
 
-  .ai-hero-actions {
+  .ai-header-side {
     width: 100%;
   }
 
 
-  .ai-stats-grid {
+  .ai-stats {
     grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+      repeat(
+        2,
+        minmax(
+          0,
+          1fr
+        )
+      );
   }
 
 
-  .ai-toolbar {
+  .ai-control-card {
     align-items: stretch;
+
     flex-direction: column;
   }
 
 
-  .ai-search {
-    width: 100%;
+  .ai-result-counter {
+    justify-content: flex-start;
+
+    min-width: 0;
   }
 
 
-  .ai-row-main {
+  .ai-row-content {
     grid-template-columns:
-      minmax(0, 1fr)
-      100px
-      32px;
+      minmax(
+        0,
+        1fr
+      )
+      105px
+      31px;
   }
 
 
@@ -5484,17 +6152,20 @@ const PAGE_STYLES = `
 
 
   .ai-detail-columns {
-    grid-template-columns: 1fr;
+    grid-template-columns:
+      1fr;
   }
 
 
-  .ai-info-grid {
-    grid-template-columns: 1fr;
+  .ai-process-grid {
+    grid-template-columns:
+      1fr;
   }
 
 
   .ai-action-footer {
     align-items: stretch;
+
     flex-direction: column;
   }
 
@@ -5510,53 +6181,98 @@ const PAGE_STYLES = `
 }
 
 
-@media (max-width: 560px) {
+@media (
+  max-width: 560px
+) {
 
-  .ai-hero {
-    padding: 23px;
-
-    border-radius: 20px;
+  .ai-page {
+    gap: 16px;
   }
 
 
-  .ai-stats-grid {
-    grid-template-columns: 1fr 1fr;
+  .ai-header {
+    padding:
+      22px
+      18px;
 
-    gap: 10px;
+    border-radius: 15px;
+  }
+
+
+  .ai-header::before {
+    top: 18px;
+    bottom: 18px;
+  }
+
+
+  .ai-header h1 {
+    font-size: 27px;
+  }
+
+
+  .ai-header p {
+    font-size: 11px;
+  }
+
+
+  .ai-stats {
+    grid-template-columns:
+      1fr
+      1fr;
+
+    gap: 9px;
   }
 
 
   .ai-stat-card {
-    padding: 15px;
+    min-height: 105px;
+
+    padding: 14px;
+
+    border-radius: 12px;
   }
 
 
-  .ai-filter-tabs {
+  .ai-stat-top strong {
+    font-size: 23px;
+  }
+
+
+  .ai-filter-card {
+    border-radius: 10px;
+  }
+
+
+  .ai-list-card {
     border-radius: 13px;
   }
 
 
-  .ai-list-panel {
-    border-radius: 17px;
-  }
-
-
   .ai-list-header {
-    padding: 17px;
+    padding:
+      16px
+      17px;
   }
 
 
-  .ai-list-header-note {
+  .ai-system-status {
     display: none;
   }
 
 
-  .ai-row-main {
+  .ai-row-content {
     grid-template-columns:
-      minmax(0, 1fr)
+      minmax(
+        0,
+        1fr
+      )
       30px;
 
-    padding: 15px 13px 15px 18px;
+    padding:
+      14px
+      12px
+      14px
+      18px;
   }
 
 
@@ -5565,36 +6281,55 @@ const PAGE_STYLES = `
   }
 
 
-  .ai-detail-modal {
-    max-height: calc(100vh - 18px);
-
-    border-radius: 19px;
+  .ai-overlay {
+    padding: 8px;
   }
 
 
-  .ai-overlay {
-    padding: 9px;
+  .ai-detail-modal {
+    max-height:
+      calc(
+        100vh - 16px
+      );
+
+    border-radius: 13px;
+  }
+
+
+  .ai-modal-header {
+    padding:
+      15px
+      14px;
+  }
+
+
+  .ai-modal-heading h2 {
+    font-size: 15px;
   }
 
 
   .ai-modal-body {
-    padding: 14px;
+    padding: 13px;
   }
 
 
-  .ai-detail-status-bar {
+  .ai-status-owner {
     align-items: flex-start;
+
     flex-direction: column;
   }
 
 
   .ai-workflow {
-    padding: 14px 7px;
+    padding:
+      13px
+      6px;
   }
 
 
   .ai-workflow-step > span {
-    font-size: 8px;
+    font-size: 7px;
+
     text-align: center;
   }
 
