@@ -117,3 +117,18 @@ coverage/
 # Internal documents
 # ----------------------------
 doc/
+
+
+
+
+
+# Local Python environment
+backend/.i18n-venv/
+**/__pycache__/
+
+# Local runtime data
+backend/runtime/
+
+# Temporary source backups
+*.backup-*
+*.safe-*

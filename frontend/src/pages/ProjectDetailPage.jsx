@@ -962,6 +962,12 @@ export default function ProjectDetailPage() {
               )}
 
 
+              {projectMapCoordinates(project) && (
+                <a href="#vi-tri-du-an">
+                  Vị trí
+                </a>
+              )}
+
               <a href="#bat-dong-san">
                 BĐS dự án
               </a>
@@ -1344,108 +1350,14 @@ export default function ProjectDetailPage() {
         )}
 
 
-        {/* =================================================
-            PROJECT INFORMATION
-        ================================================= */}
-
-        <section className="pl-facts-section">
-
-          <div className="pl-container">
-
-            <div className="pl-facts-layout">
-
-              <div className="pl-facts-intro">
-
-                <span>
-                  THÔNG TIN DỰ ÁN
-                </span>
+        
 
 
-                <h2>
+          {/* =========================================
+              GOOGLE MAPS - VỊ TRÍ DỰ ÁN
+          ========================================= */}
 
-                  {
-                    project.name
-                  }
-
-                </h2>
-
-
-                <SaleStatusBadge
-                  status={
-                    project.saleStatus
-                  }
-                  light
-                />
-
-              </div>
-
-
-              <div className="pl-facts">
-
-                {project.projectCode && (
-
-                  <ProjectFact
-                    label="Mã dự án"
-                    value={
-                      project.projectCode
-                    }
-                  />
-                )}
-
-
-                {project.developer && (
-
-                  <ProjectFact
-                    label="Chủ đầu tư"
-                    value={
-                      project.developer
-                    }
-                  />
-                )}
-
-
-                {project.handoverYear && (
-
-                  <ProjectFact
-                    label="Bàn giao"
-                    value={
-                      project.handoverYear
-                    }
-                  />
-                )}
-
-
-                {project.priceInfo && (
-
-                  <ProjectFact
-                    label="Giá tham khảo"
-                    value={
-                      project.priceInfo
-                    }
-                    highlighted
-                  />
-                )}
-
-
-                {project.address && (
-
-                  <ProjectFact
-                    label="Vị trí"
-                    value={
-                      project.address
-                    }
-                    full
-                  />
-                )}
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
-
+          <ProjectGoogleMap project={project} />
 
         {/* =================================================
             CONSULTANT CTA
@@ -1761,6 +1673,249 @@ export default function ProjectDetailPage() {
       )}
 
     </>
+  );
+}
+
+
+
+/* =====================================================
+   GOOGLE MAPS - VỊ TRÍ DỰ ÁN
+
+   - Lấy tọa độ được Agent lưu.
+   - Kiểm tra tính hợp lệ của tọa độ.
+   - Không cần Google Maps API Key.
+   - Không có tọa độ thì không hiển thị bản đồ.
+   - Giữ nguyên tất cả chức năng hiện tại.
+===================================================== */
+
+function projectMapCoordinates(project) {
+  if (
+    project?.latitude == null ||
+    project?.longitude == null
+  ) {
+    return null;
+  }
+
+  if (
+    String(project.latitude).trim() === "" ||
+    String(project.longitude).trim() === ""
+  ) {
+    return null;
+  }
+
+  const lat = Number(project.latitude);
+  const lng = Number(project.longitude);
+
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng)
+  ) {
+    return null;
+  }
+
+  if (
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+    return null;
+  }
+
+  return { lat, lng };
+}
+
+/* =====================================================
+   COMPONENT BẢN ĐỒ GOOGLE MAPS
+===================================================== */
+
+function ProjectGoogleMap({ project }) {
+  const coords = projectMapCoordinates(project);
+
+  if (!coords) {
+    return null;
+  }
+
+  const query = `${coords.lat},${coords.lng}`;
+
+  const embedUrl =
+    `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`;
+
+  const openUrl =
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+  return (
+    <section
+      id="vi-tri-du-an"
+      className="pl-gmap-section"
+    >
+      <style>{`
+        .pl-gmap-section {
+          scroll-margin-top: 100px;
+          padding: 72px 0;
+          background: #f8f9fa;
+        }
+
+        .pl-gmap-card {
+          border-radius: 19px;
+          overflow: hidden;
+          background: #fff;
+          border: 1px solid #e8ebef;
+          box-shadow: 0 14px 35px rgba(22, 30, 50, .06);
+        }
+
+        .pl-gmap-top {
+          display: flex;
+          justify-content: space-between;
+          gap: 18px;
+          align-items: center;
+          padding: 20px 23px;
+        }
+
+        .pl-gmap-address {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 0;
+        }
+
+        .pl-gmap-address > svg {
+          flex-shrink: 0;
+          color: #d71920;
+        }
+
+        .pl-gmap-address strong {
+          display: block;
+          color: #26313d;
+          font-size: 16px;
+        }
+
+        .pl-gmap-address span {
+          display: block;
+          color: #717a86;
+          font-size: 13px;
+          margin-top: 4px;
+        }
+
+        .pl-gmap-link {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          padding: 11px 16px;
+          border-radius: 10px;
+          background: #d71920;
+          color: #fff !important;
+          text-decoration: none;
+          font-weight: 750;
+          font-size: 13px;
+          white-space: nowrap;
+        }
+
+        .pl-gmap-link:hover {
+          background: #a90d15;
+        }
+
+        .pl-gmap-frame {
+          width: 100%;
+          height: 430px;
+          border: 0;
+          display: block;
+          background: #f3f4f6;
+        }
+
+        .pl-gmap-bottom {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          padding: 12px 23px;
+          color: #727983;
+          font-size: 12px;
+        }
+
+        @media (max-width: 650px) {
+          .pl-gmap-section {
+            padding: 45px 0;
+          }
+
+          .pl-gmap-top {
+            padding: 16px;
+            align-items: stretch;
+            flex-direction: column;
+          }
+
+          .pl-gmap-frame {
+            height: 310px;
+          }
+
+          .pl-gmap-link {
+            width: 100%;
+          }
+
+          .pl-gmap-bottom {
+            padding: 12px 16px;
+          }
+        }
+      `}</style>
+
+      <div className="pl-container">
+        <SectionHeading
+          eyebrow="VỊ TRÍ DỰ ÁN"
+          title="Vị trí trên Google Maps"
+          description="Xem vị trí dự án theo tọa độ đã được cung cấp."
+        />
+
+        <div className="pl-gmap-card">
+          <div className="pl-gmap-top">
+
+            <div className="pl-gmap-address">
+              <MapPin size={20} />
+
+              <div>
+                <strong>
+                  {project.name}
+                </strong>
+
+                <span>
+                  {project.address || "Vị trí dự án"}
+                </span>
+              </div>
+            </div>
+
+            <a
+              href={openUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pl-gmap-link"
+            >
+              Mở Google Maps
+
+              <ExternalLink size={17} />
+            </a>
+
+          </div>
+
+          <iframe
+            className="pl-gmap-frame"
+            title={`Bản đồ vị trí dự án ${project.name}`}
+            src={embedUrl}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+
+          <div className="pl-gmap-bottom">
+            <span>
+              Vĩ độ: {coords.lat.toFixed(7)}
+            </span>
+
+            <span>
+              Kinh độ: {coords.lng.toFixed(7)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 

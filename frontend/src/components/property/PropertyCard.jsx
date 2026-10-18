@@ -431,74 +431,42 @@ function getAddress(
    PRICE THEO LOẠI GIAO DỊCH
 ===================================================== */
 
+
+/* =====================================================
+   ĐỊNH DẠNG GIÁ BÁN VÀ GIÁ THUÊ GIỐNG NHAU
+
+   BÁN:  3,5 tỷ
+   THUÊ: 3,5 tỷ / tháng
+
+   BÁN:  450 triệu
+   THUÊ: 450 triệu / tháng
+===================================================== */
+
 function formatCardPrice(
   value,
   currency = "VND",
   transactionType
 ) {
-  /*
-   * RENT:
-   *
-   * Ví dụ:
-   * 12.000.000đ / tháng
-   */
-
-  if (
-    transactionType === "RENT"
-  ) {
-    if (
-      value === null
-      ||
-      value === undefined
-    ) {
-      return "Liên hệ";
-    }
-
-
-    const price =
-      Number(
-        value
-      );
-
-
-    if (
-      !Number.isFinite(
-        price
-      )
-    ) {
-      return "Liên hệ";
-    }
-
-
-    const formatted =
-      new Intl.NumberFormat(
-        "vi-VN"
-      ).format(
-        price
-      );
-
-
-    return (
-      currency === "VND"
-        ? `${formatted}đ / tháng`
-        : `${formatted} ${currency} / tháng`
-    );
-  }
-
-
-  /*
-   * SALE:
-   *
-   * Ví dụ:
-   * 3,5 tỷ
-   * 850 triệu
-   */
-
-  return formatPrice(
+  // Cả bán và thuê đều dùng chung cách định dạng giá.
+  const formattedPrice = formatPrice(
     value,
     currency
   );
+
+  // Không thêm "/ tháng" nếu giá chưa có.
+  if (formattedPrice === "Liên hệ") {
+    return formattedPrice;
+  }
+
+  // Bất động sản cho thuê.
+  if (transactionType === "RENT") {
+    return `${formattedPrice} / tháng`;
+  }
+
+  // Bất động sản bán.
+  return formattedPrice;
 }
+
 
 
 /* =====================================================

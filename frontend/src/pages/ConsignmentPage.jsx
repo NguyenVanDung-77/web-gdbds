@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 
 import {
   Link,
-  Navigate,
+  useLocation,
+  useNavigate,
 } from "react-router-dom";
 
 import {
@@ -94,6 +95,32 @@ export default function ConsignmentPage() {
     loading: authLoading,
   } = useAuth();
 
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // ===================================================
+  // CHUYEN LOGIN KHI CHUA DANG NHAP
+  // ===================================================
+
+  const redirectToLogin = () => {
+    if (authLoading) {
+      return;
+    }
+
+    navigate("/login", {
+      replace: false,
+      state: {
+        from: {
+          pathname: location.pathname,
+          search: location.search,
+          hash: location.hash,
+        },
+        message:
+          "Vui lòng đăng nhập để gửi yêu cầu ký gửi.",
+      },
+    });
+  };
+
   const [form, setForm] = useState(initialForm);
 
   const [propertyTypes, setPropertyTypes] =
@@ -134,14 +161,11 @@ export default function ConsignmentPage() {
 
   // ===================================================
   // TAI LOAI BAT DONG SAN
+  //
+  // Khach chua dang nhap van xem va chon duoc loai BDS.
   // ===================================================
 
   useEffect(() => {
-    if (authLoading || !isAuthenticated) {
-      setLoadingTypes(false);
-      return;
-    }
-
     let cancelled = false;
 
     const loadPropertyTypes = async () => {
@@ -202,7 +226,7 @@ export default function ConsignmentPage() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, isAuthenticated]);
+  }, []);
 
   // ===================================================
   // CAP NHAT FORM
@@ -229,6 +253,14 @@ export default function ConsignmentPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    // CHUA DANG NHAP:
+    // Khong kiem tra form va khong goi API.
+    // Chuyen ngay den trang Login.
+    if (!isAuthenticated) {
+      redirectToLogin();
+      return;
+    }
 
     if (submitting) {
       return;
@@ -341,7 +373,6 @@ export default function ConsignmentPage() {
         id: response.data?.id || null,
       });
 
-      // GIU THONG TIN KHACH
       setForm({
         fullName,
         phone,
@@ -368,7 +399,7 @@ export default function ConsignmentPage() {
   };
 
   // ===================================================
-  // KIEM TRA AUTH
+  // KIEM TRA PHIEN DANG NHAP
   // ===================================================
 
   if (authLoading) {
@@ -388,24 +419,8 @@ export default function ConsignmentPage() {
     );
   }
 
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{
-          from: {
-            pathname: "/consignment",
-          },
-          message:
-            "Vui lòng đăng nhập để sử dụng chức năng ký gửi.",
-        }}
-      />
-    );
-  }
-
   // ===================================================
-  // GIAO DIEN
+  // GIAO DIEN CONG KHAI
   // ===================================================
 
   return (
@@ -414,16 +429,13 @@ export default function ConsignmentPage() {
 
       <div className="cg-container">
 
-        {/* =========================================
-            HERO
-        ========================================= */}
+        {/* HERO */}
 
         <section className="cg-hero">
           <div className="cg-hero-content">
 
             <div className="cg-eyebrow">
               <Building2 size={15} />
-
               DỊCH VỤ KÝ GỬI BẤT ĐỘNG SẢN
             </div>
 
@@ -436,8 +448,6 @@ export default function ConsignmentPage() {
               Chỉ cần cung cấp một vài thông tin cơ bản,
               đội ngũ tư vấn sẽ tiếp nhận và liên hệ hỗ trợ.
             </p>
-
-            {/* NUT CHON NHAN VIEN TU VAN */}
 
             <Link
               to="/consultants"
@@ -455,15 +465,11 @@ export default function ConsignmentPage() {
           </div>
         </section>
 
-        {/* =========================================
-            NOI DUNG
-        ========================================= */}
+        {/* NOI DUNG */}
 
         <div className="cg-layout">
 
-          {/* =======================================
-              FORM KY GUI
-          ======================================= */}
+          {/* FORM KY GUI */}
 
           <main className="cg-card cg-form-card">
 
@@ -484,9 +490,7 @@ export default function ConsignmentPage() {
               </div>
             </div>
 
-            {/* =====================================
-                THONG BAO THANH CONG
-            ===================================== */}
+            {/* THONG BAO THANH CONG */}
 
             {success && (
               <div
@@ -525,9 +529,7 @@ export default function ConsignmentPage() {
               </div>
             )}
 
-            {/* =====================================
-                THONG BAO LOI
-            ===================================== */}
+            {/* THONG BAO LOI */}
 
             {(error || typesError) && (
               <div
@@ -540,12 +542,20 @@ export default function ConsignmentPage() {
               </div>
             )}
 
-            {/* =====================================
-                FORM
-            ===================================== */}
+            {/* FORM */}
 
             <form
               onSubmit={handleSubmit}
+              onKeyDownCapture={(event) => {
+                if (
+                  !isAuthenticated &&
+                  event.key === "Enter" &&
+                  event.target.tagName !== "TEXTAREA"
+                ) {
+                  event.preventDefault();
+                  redirectToLogin();
+                }
+              }}
               noValidate
             >
 
@@ -588,7 +598,7 @@ export default function ConsignmentPage() {
                   </div>
                 </div>
 
-                {/* PHONE */}
+                {/* SO DIEN THOAI */}
 
                 <div className="cg-field">
                   <label htmlFor="cg-phone">
@@ -629,7 +639,7 @@ export default function ConsignmentPage() {
 
               <div className="cg-grid">
 
-                {/* LOAI BDS */}
+                {/* LOAI BAT DONG SAN */}
 
                 <div className="cg-field">
                   <label htmlFor="cg-property-type">
@@ -747,7 +757,7 @@ export default function ConsignmentPage() {
 
               </div>
 
-              {/* 5. DIA CHI */}
+              {/* DIA CHI */}
 
               <div className="cg-field">
                 <label htmlFor="cg-address">
@@ -786,7 +796,7 @@ export default function ConsignmentPage() {
                 </small>
               </div>
 
-              {/* 6. MO TA THEM */}
+              {/* MO TA THEM */}
 
               <div className="cg-field">
                 <label htmlFor="cg-description">
@@ -825,15 +835,26 @@ export default function ConsignmentPage() {
                 </span>
               </div>
 
-              {/* SUBMIT */}
+              {/* NUT XAC NHAN */}
 
               <button
-                type="submit"
+                type={
+                  isAuthenticated
+                    ? "submit"
+                    : "button"
+                }
                 className="cg-submit"
+                onClick={
+                  !isAuthenticated
+                    ? redirectToLogin
+                    : undefined
+                }
                 disabled={
                   submitting ||
-                  loadingTypes ||
-                  !!typesError
+                  (
+                    isAuthenticated &&
+                    (loadingTypes || !!typesError)
+                  )
                 }
               >
                 {submitting ? (
@@ -860,16 +881,11 @@ export default function ConsignmentPage() {
 
           </main>
 
-          {/* =======================================
-              SIDEBAR
-          ======================================= */}
+          {/* SIDEBAR */}
 
           <aside className="cg-side">
 
-            {/* =====================================
-                CHON NHAN VIEN TU VAN
-                PHAN MOI
-            ===================================== */}
+            {/* CHON NHAN VIEN TU VAN */}
 
             <div className="cg-card cg-consult-card">
 
@@ -912,9 +928,7 @@ export default function ConsignmentPage() {
 
             </div>
 
-            {/* =====================================
-                QUY TRINH KY GUI
-            ===================================== */}
+            {/* QUY TRINH KY GUI */}
 
             <div className="cg-card cg-side-card">
               <h3>
@@ -974,9 +988,7 @@ export default function ConsignmentPage() {
               </div>
             </div>
 
-            {/* =====================================
-                VI SAO NEN KY GUI
-            ===================================== */}
+            {/* VI SAO NEN KY GUI */}
 
             <div className="cg-card cg-side-card">
               <h3>
@@ -1048,13 +1060,10 @@ const styles = `
   --cg-red: #b91c32;
   --cg-dark: #181c2a;
   --cg-muted: #697386;
-
   min-height: 100vh;
   padding: 48px 20px 90px;
-
   background: #f8f9fc;
   color: var(--cg-dark);
-
   font-family: inherit;
 }
 
@@ -1062,80 +1071,47 @@ const styles = `
   box-sizing: border-box;
 }
 
-/* =====================================================
-   CONTAINER
-===================================================== */
-
 .cg-container {
   max-width: 1140px;
   margin: 0 auto;
 }
 
-/* =====================================================
-   HERO
-===================================================== */
-
 .cg-hero {
   position: relative;
   overflow: hidden;
-
   padding: 48px 52px;
-
   border-radius: 26px;
-
-  background:
-    linear-gradient(
-      120deg,
-      #93152a,
-      #cf2940
-    );
-
+  background: linear-gradient(120deg, #93152a, #cf2940);
   color: white;
-
-  box-shadow:
-    0 16px 36px rgba(145,21,42,.14);
+  box-shadow: 0 16px 36px rgba(145,21,42,.14);
 }
 
 .cg-hero::after {
   content: "";
-
   position: absolute;
-
   width: 340px;
   height: 340px;
-
   right: -90px;
   top: -155px;
-
   border-radius: 50%;
-
-  border:
-    55px solid rgba(255,255,255,.08);
-
+  border: 55px solid rgba(255,255,255,.08);
   pointer-events: none;
 }
 
 .cg-hero-content {
   position: relative;
   z-index: 1;
-
   max-width: 690px;
 }
 
 .cg-eyebrow {
   display: inline-flex;
   align-items: center;
-
   gap: 8px;
   padding: 8px 13px;
-
-  border:
-    1px solid rgba(255,255,255,.28);
-
+  border: 1px solid rgba(255,255,255,.28);
   border-radius: 30px;
-
   background: rgba(255,255,255,.10);
-
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .6px;
@@ -1143,12 +1119,8 @@ const styles = `
 
 .cg-hero h1 {
   margin: 22px 0 13px;
-
   color: white;
-
-  font-size:
-    clamp(30px,4vw,44px);
-
+  font-size: clamp(30px,4vw,44px);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -.8px;
@@ -1156,44 +1128,28 @@ const styles = `
 
 .cg-hero p {
   margin: 0;
-
   max-width: 540px;
-
   color: rgba(255,255,255,.88);
-
   font-size: 15px;
   line-height: 1.8;
 }
-
-/* =====================================================
-   HERO CONSULT BUTTON - NEW
-===================================================== */
 
 .cg-hero-consult {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-
   min-height: 50px;
   margin-top: 25px;
   padding: 12px 20px;
-
-  border:
-    1px solid rgba(255,255,255,.86);
-
+  border: 1px solid rgba(255,255,255,.86);
   border-radius: 12px;
-
   background: #ffffff;
   color: #a71930;
-
   font-size: 14px;
   font-weight: 800;
   text-decoration: none;
-
-  box-shadow:
-    0 8px 24px rgba(73,3,18,.12);
-
+  box-shadow: 0 8px 24px rgba(73,3,18,.12);
   transition:
     transform .2s ease,
     box-shadow .2s ease,
@@ -1202,56 +1158,33 @@ const styles = `
 
 .cg-hero-consult:hover {
   transform: translateY(-2px);
-
   background: #fff5f7;
   color: #93152a;
-
-  box-shadow:
-    0 13px 28px rgba(73,3,18,.20);
+  box-shadow: 0 13px 28px rgba(73,3,18,.20);
 }
-
-/* =====================================================
-   LAYOUT
-===================================================== */
 
 .cg-layout {
   display: grid;
-
-  grid-template-columns:
-    minmax(0,1fr) 310px;
-
+  grid-template-columns: minmax(0,1fr) 310px;
   gap: 25px;
   align-items: start;
-
   margin-top: 28px;
 }
 
-/* =====================================================
-   CARD
-===================================================== */
-
 .cg-card {
   background: #fff;
-
   border: 1px solid #edf0f4;
   border-radius: 22px;
-
-  box-shadow:
-    0 8px 35px rgba(17,24,39,.035);
+  box-shadow: 0 8px 35px rgba(17,24,39,.035);
 }
 
 .cg-form-card {
   padding: 34px 38px 38px;
 }
 
-/* =====================================================
-   SECTION TITLE
-===================================================== */
-
 .cg-section-title {
   display: flex;
   align-items: center;
-
   gap: 13px;
   margin-bottom: 28px;
 }
@@ -1259,46 +1192,31 @@ const styles = `
 .cg-title-icon {
   width: 48px;
   height: 48px;
-
   flex-shrink: 0;
-
   display: grid;
   place-items: center;
-
   border-radius: 14px;
-
   background: #fff0f2;
   color: var(--cg-red);
 }
 
 .cg-section-title h2 {
   margin: 0 0 5px;
-
   font-size: 22px;
   font-weight: 800;
-
   color: var(--cg-dark);
 }
 
 .cg-section-title p {
   margin: 0;
-
   color: var(--cg-muted);
-
   font-size: 13px;
   line-height: 1.6;
 }
 
-/* =====================================================
-   FORM GRID
-===================================================== */
-
 .cg-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(2,minmax(0,1fr));
-
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 22px;
 }
 
@@ -1309,11 +1227,8 @@ const styles = `
 
 .cg-field label {
   display: block;
-
   margin-bottom: 9px;
-
   color: #283044;
-
   font-size: 13px;
   font-weight: 700;
 }
@@ -1323,20 +1238,14 @@ const styles = `
   color: #dc2626;
 }
 
-/* =====================================================
-   INPUT
-===================================================== */
-
 .cg-input-wrap {
   position: relative;
 }
 
 .cg-input-icon {
   position: absolute;
-
   top: 15px;
   left: 15px;
-
   color: #98a2b3;
   pointer-events: none;
 }
@@ -1345,25 +1254,18 @@ const styles = `
 .cg-select,
 .cg-textarea {
   display: block;
-
   width: 100%;
   min-width: 0;
   min-height: 49px;
-
   padding: 12px 15px;
-
   border: 1px solid #dfe3ea;
   border-radius: 11px;
-
   background: #fff;
   color: #202638;
-
   font-family: inherit;
   font-size: 14px;
   line-height: 1.5;
-
   outline: none;
-
   transition:
     border-color .2s ease,
     box-shadow .2s ease;
@@ -1382,9 +1284,7 @@ const styles = `
 .cg-select:focus,
 .cg-textarea:focus {
   border-color: #cf344c;
-
-  box-shadow:
-    0 0 0 4px rgba(185,28,50,.08);
+  box-shadow: 0 0 0 4px rgba(185,28,50,.08);
 }
 
 .cg-input:disabled,
@@ -1401,33 +1301,21 @@ const styles = `
 .cg-hint {
   display: block;
   margin-top: 7px;
-
   color: #8992a2;
-
   font-size: 12px;
   line-height: 1.5;
 }
 
-/* =====================================================
-   NOTE
-===================================================== */
-
 .cg-note {
   display: flex;
   align-items: flex-start;
-
   gap: 11px;
   margin: 5px 0 23px;
-
   padding: 14px 15px;
-
   border: 1px solid #f5dee2;
   border-radius: 11px;
-
   background: #fff8f9;
-
   color: #81505a;
-
   font-size: 12px;
   line-height: 1.7;
 }
@@ -1435,36 +1323,24 @@ const styles = `
 .cg-note svg {
   flex-shrink: 0;
   margin-top: 2px;
-
   color: var(--cg-red);
 }
-
-/* =====================================================
-   SUBMIT
-===================================================== */
 
 .cg-submit {
   display: flex;
   align-items: center;
   justify-content: center;
-
   gap: 10px;
-
   width: 100%;
   min-height: 54px;
-
   border: 0;
   border-radius: 12px;
-
   background: var(--cg-red);
   color: white;
-
   font: inherit;
   font-size: 15px;
   font-weight: 800;
-
   cursor: pointer;
-
   transition:
     background .2s ease,
     transform .2s ease;
@@ -1480,21 +1356,13 @@ const styles = `
   cursor: not-allowed;
 }
 
-/* =====================================================
-   ALERT
-===================================================== */
-
 .cg-alert {
   display: flex;
   align-items: flex-start;
-
   gap: 11px;
-
   padding: 15px;
   margin-bottom: 23px;
-
   border-radius: 11px;
-
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1502,14 +1370,12 @@ const styles = `
 .cg-alert-error {
   background: #fff1f2;
   border: 1px solid #fecdd3;
-
   color: #9f1239;
 }
 
 .cg-alert-success {
   background: #ecfdf5;
   border: 1px solid #a7f3d0;
-
   color: #065f46;
 }
 
@@ -1523,10 +1389,6 @@ const styles = `
   margin-bottom: 3px;
 }
 
-/* =====================================================
-   SUCCESS CONSULT BUTTON - NEW
-===================================================== */
-
 .cg-success-consult {
   margin-top: 12px;
 }
@@ -1534,16 +1396,12 @@ const styles = `
 .cg-success-consult a {
   display: inline-flex;
   align-items: center;
-
   gap: 7px;
   padding: 8px 10px;
-
   border: 1px solid #b7dfc9;
   border-radius: 8px;
-
   background: #ffffff;
   color: #17683d;
-
   font-size: 12px;
   font-weight: 750;
   text-decoration: none;
@@ -1552,10 +1410,6 @@ const styles = `
 .cg-success-consult a:hover {
   background: #dff8eb;
 }
-
-/* =====================================================
-   SIDEBAR
-===================================================== */
 
 .cg-side {
   display: flex;
@@ -1569,57 +1423,37 @@ const styles = `
 
 .cg-side-card h3 {
   margin: 0 0 21px;
-
   font-size: 17px;
   font-weight: 800;
 }
 
-/* =====================================================
-   CONSULT CARD - NEW
-===================================================== */
-
 .cg-consult-card {
   padding: 25px 22px;
-
   border-color: #f4d0d6;
-
-  background:
-    linear-gradient(
-      155deg,
-      #ffffff,
-      #fff6f7
-    );
+  background: linear-gradient(155deg, #ffffff, #fff6f7);
 }
 
 .cg-consult-icon {
   width: 48px;
   height: 48px;
-
   display: grid;
   place-items: center;
-
   margin-bottom: 13px;
-
   border-radius: 13px;
-
   background: #ffe4e8;
   color: var(--cg-red);
 }
 
 .cg-consult-eyebrow {
   color: var(--cg-red);
-
   font-size: 10px;
   font-weight: 850;
-
   letter-spacing: .12em;
 }
 
 .cg-consult-card h3 {
   margin: 8px 0 9px;
-
   color: #292633;
-
   font-size: 18px;
   font-weight: 850;
   line-height: 1.35;
@@ -1627,9 +1461,7 @@ const styles = `
 
 .cg-consult-card p {
   margin: 0;
-
   color: #697386;
-
   font-size: 12px;
   line-height: 1.7;
 }
@@ -1638,25 +1470,17 @@ const styles = `
   display: flex;
   align-items: center;
   justify-content: center;
-
   gap: 8px;
-
   min-height: 46px;
-
   margin-top: 20px;
   padding: 10px;
-
   border-radius: 10px;
-
   background: var(--cg-red);
   color: #fff;
-
   font-size: 13px;
   font-weight: 800;
-
   text-align: center;
   text-decoration: none;
-
   transition:
     transform .2s ease,
     background .2s ease;
@@ -1665,7 +1489,6 @@ const styles = `
 .cg-consult-link:hover {
   background: #951327;
   color: #fff;
-
   transform: translateY(-1px);
 }
 
@@ -1673,25 +1496,16 @@ const styles = `
   display: flex;
   align-items: center;
   justify-content: center;
-
   gap: 7px;
-
   margin-top: 14px;
-
   color: #96515d;
-
   font-size: 12px;
   font-weight: 750;
 }
 
-/* =====================================================
-   QUY TRINH
-===================================================== */
-
 .cg-step {
   display: flex;
   align-items: flex-start;
-
   gap: 13px;
   padding-bottom: 23px;
 }
@@ -1703,49 +1517,34 @@ const styles = `
 .cg-step-number {
   width: 34px;
   height: 34px;
-
   flex-shrink: 0;
-
   display: grid;
   place-items: center;
-
   border-radius: 10px;
-
   background: #fff0f2;
   color: var(--cg-red);
-
   font-size: 13px;
   font-weight: 800;
 }
 
 .cg-step strong {
   display: block;
-
   margin: 1px 0 5px;
-
   font-size: 13px;
 }
 
 .cg-step p {
   margin: 0;
-
   color: var(--cg-muted);
-
   font-size: 12px;
   line-height: 1.7;
 }
 
-/* =====================================================
-   BENEFITS
-===================================================== */
-
 .cg-benefit {
   display: flex;
   align-items: flex-start;
-
   gap: 13px;
   padding: 17px 0;
-
   border-bottom: 1px solid #f0f1f4;
 }
 
@@ -1761,33 +1560,23 @@ const styles = `
 
 .cg-benefit strong {
   display: block;
-
   margin-bottom: 4px;
-
   font-size: 13px;
 }
 
 .cg-benefit p {
   margin: 0;
-
   color: var(--cg-muted);
-
   font-size: 12px;
   line-height: 1.7;
 }
-
-/* =====================================================
-   LOADING
-===================================================== */
 
 .cg-loading {
   display: flex;
   align-items: center;
   justify-content: center;
-
   gap: 10px;
   min-height: 280px;
-
   color: #64748b;
   font-size: 14px;
 }
@@ -1802,10 +1591,6 @@ const styles = `
   }
 }
 
-/* =====================================================
-   RESPONSIVE
-===================================================== */
-
 @media (max-width: 900px) {
   .cg-layout {
     grid-template-columns: 1fr;
@@ -1813,9 +1598,7 @@ const styles = `
 
   .cg-side {
     display: grid;
-
-    grid-template-columns:
-      repeat(2,minmax(0,1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .cg-consult-card {
@@ -1836,7 +1619,6 @@ const styles = `
   .cg-hero-consult {
     width: 100%;
     padding: 12px;
-
     font-size: 13px;
   }
 

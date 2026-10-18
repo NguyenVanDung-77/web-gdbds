@@ -409,7 +409,7 @@ export default function LoginPage({
 
             <div className="vt-auth-brand-copy">
               <span className="vt-auth-brand-caption">
-                VẠN TÍN LAND · REAL ESTATE
+                VẠN TÍN LAND 
               </span>
 
               <h2>
@@ -890,7 +890,7 @@ export default function LoginPage({
             </div>
 
             <div className="vt-auth-copyright">
-              © 2026 Vạn Tín Land · Real Estate
+              © 2026 Vạn Tín Land
             </div>
 
           </section>

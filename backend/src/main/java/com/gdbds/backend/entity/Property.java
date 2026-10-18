@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.entity;
 
 import java.math.BigDecimal;
@@ -31,11 +32,11 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 
 @Entity
 @Table(
@@ -260,7 +261,12 @@ public class Property {
     private Integer bathrooms;
 
 
-    private Integer floor;
+    // Cho phép nhập tầng bằng chữ hoặc số.
+    // Ví dụ: 15, Tầng trệt, Tầng lửng, Penthouse.
+    @Column(
+            length = 100
+    )
+    private String floor;
 
 
     // =====================================================
@@ -313,143 +319,175 @@ public class Property {
     )
     private FurnitureStatus furnitureStatus;
 
+
     // =====================================================
-        // MÔ TẢ NỘI THẤT
-        //
-        // Agent nhập nội dung chi tiết.
-        // Dùng cho cả SALE và RENT.
-        // =====================================================
+    // MÔ TẢ NỘI THẤT
+    //
+    // Agent nhập nội dung chi tiết.
+    // Dùng cho cả SALE và RENT.
+    // =====================================================
 
-        @Column(
-                name = "interior_description",
-                columnDefinition = "TEXT"
-        )
-        private String interiorDescription;
-
-        // =====================================================
-        // TIỆN ÍCH TRONG TÒA NHÀ
-        //
-        // Agent nhập text tự do.
-        // Ví dụ:
-        // - Hồ bơi
-        // - Phòng gym
-        // - Bảo vệ 24/7
-        // =====================================================
-
-        @Column(
-                name = "building_amenities_text",
-                columnDefinition = "TEXT"
-        )
-        private String buildingAmenitiesText;
+    @Column(
+            name = "interior_description",
+            columnDefinition = "TEXT"
+    )
+    private String interiorDescription;
 
 
-        // =====================================================
-        // TIỆN ÍCH NGOẠI KHU
-        //
-        // Agent nhập text tự do.
-        // Ví dụ:
-        // - Siêu thị
-        // - Trường học
-        // - Công viên
-        // =====================================================
+    // =====================================================
+    // TIỆN ÍCH TRONG TÒA NHÀ
+    //
+    // Agent nhập text tự do.
+    // Ví dụ:
+    // - Hồ bơi
+    // - Phòng gym
+    // - Bảo vệ 24/7
+    // =====================================================
 
-        @Column(
-                name = "external_amenities_text",
-                columnDefinition = "TEXT"
-        )
-        private String externalAmenitiesText;
-
-        // =====================================================
-        // THÔNG TIN CHO THUÊ
-        //
-        // Chỉ sử dụng khi:
-        // transactionType = RENT
-        // =====================================================
+    @Column(
+            name = "building_amenities_text",
+            columnDefinition = "TEXT"
+    )
+    private String buildingAmenitiesText;
 
 
-        // Số tháng cọc.
-        // Ví dụ:
-        // 1 = cọc 1 tháng
-        // 2 = cọc 2 tháng
-        // 3 = cọc 3 tháng
-        @Column(
-                name = "deposit_months"
-        )
-        private Integer depositMonths;
+    // =====================================================
+    // TIỆN ÍCH NGOẠI KHU
+    //
+    // Agent nhập text tự do.
+    // Ví dụ:
+    // - Siêu thị
+    // - Trường học
+    // - Công viên
+    // =====================================================
+
+    @Column(
+            name = "external_amenities_text",
+            columnDefinition = "TEXT"
+    )
+    private String externalAmenitiesText;
 
 
-        // Chu kỳ thanh toán theo tháng.
-        // Ví dụ:
-        // 1 = 1 tháng/lần
-        // 2 = 2 tháng/lần
-        // 6 = 6 tháng/lần
-        @Column(
-                name = "payment_cycle_months"
-        )
-        private Integer paymentCycleMonths;
+    // =====================================================
+    // THÔNG TIN CHO THUÊ
+    //
+    // Chỉ sử dụng khi:
+    // transactionType = RENT
+    // =====================================================
+
+    // Số tháng cọc.
+    // Ví dụ:
+    // 1 = cọc 1 tháng
+    // 2 = cọc 2 tháng
+    // 3 = cọc 3 tháng
+    @Column(
+            name = "deposit_months"
+    )
+    private Integer depositMonths;
 
 
-        // Các chi phí phát sinh do Agent tự nhập.
-        //
-        // Ví dụ:
-        // Phí quản lý: 15.000đ/m²/tháng
-        // Điện: 4.000đ/kWh
-        // Nước: theo giá nhà nước
-        // Wi-Fi: 200.000đ/tháng
-        @Column(
-                name = "monthly_costs_text",
-                columnDefinition = "TEXT"
-        )
-        private String monthlyCostsText;
-
-        // =====================================================
-        // THÔNG TIN MUA BÁN / SANG NHƯỢNG
-        //
-        // Chỉ sử dụng khi:
-        // transactionType = SALE
-        // =====================================================
+    // Chu kỳ thanh toán theo tháng.
+    // Ví dụ:
+    // 1 = 1 tháng/lần
+    // 2 = 2 tháng/lần
+    // 6 = 6 tháng/lần
+    @Column(
+            name = "payment_cycle_months"
+    )
+    private Integer paymentCycleMonths;
 
 
-        // Hình thức sang nhượng:
-        // BOOK_TRANSFER
-        // SALE_CONTRACT_TRANSFER
-        @Enumerated(
-                EnumType.STRING
-        )
-        @Column(
-                name = "sale_transfer_type",
-                length = 50
-        )
-        private SaleTransferType saleTransferType;
+    // Các chi phí phát sinh do Agent tự nhập.
+    //
+    // Ví dụ:
+    // Phí quản lý: 15.000đ/m²/tháng
+    // Điện: 4.000đ/kWh
+    // Nước: theo giá nhà nước
+    // Wi-Fi: 200.000đ/tháng
+    @Column(
+            name = "monthly_costs_text",
+            columnDefinition = "TEXT"
+    )
+    private String monthlyCostsText;
 
 
-        // Nội dung phí sang nhượng do Agent nhập.
-        //
-        // Ví dụ:
-        // Bên mua: Lệ phí trước bạ.
-        // Bên bán: Thuế thu nhập cá nhân.
-        // Phí công chứng: Hai bên thỏa thuận.
-        @Column(
-                name = "transfer_fee_description",
-                columnDefinition = "TEXT"
-        )
-        private String transferFeeDescription;
+    // =====================================================
+    // THÔNG TIN MUA BÁN / SANG NHƯỢNG
+    //
+    // Chỉ sử dụng khi:
+    // transactionType = SALE
+    // =====================================================
+
+    // Hình thức sang nhượng:
+    // BOOK_TRANSFER
+    // SALE_CONTRACT_TRANSFER
+    @Enumerated(
+            EnumType.STRING
+    )
+    @Column(
+            name = "sale_transfer_type",
+            length = 50
+    )
+    private SaleTransferType saleTransferType;
 
 
-        // Tình trạng sử dụng của căn.
-        //
-        // VACANT
-        // LONG_TERM_CONTRACT
-        // BUSINESS
-        // OCCUPIED
-        @Enumerated(
-                EnumType.STRING
-        )
-        @Column(
-                name = "occupancy_status",
-                length = 50
-        )
-        private PropertyOccupancyStatus occupancyStatus;
+    // Nội dung phí sang nhượng do Agent nhập.
+    //
+    // Ví dụ:
+    // Bên mua: Lệ phí trước bạ.
+    // Bên bán: Thuế thu nhập cá nhân.
+    // Phí công chứng: Hai bên thỏa thuận.
+    
+    // Nội dung phí sang nhượng cũ.
+    // Giữ lại để không ảnh hưởng dữ liệu hiện có.
+    @Column(
+            name = "transfer_fee_description",
+            columnDefinition = "TEXT"
+    )
+    private String transferFeeDescription;
+
+
+    // =====================================================
+    // PHÍ SANG NHƯỢNG - BÊN MUA
+    //
+    // Agent nhập nội dung bằng text.
+    // =====================================================
+
+    @Column(
+            name = "transfer_fee_buyer_text",
+            columnDefinition = "TEXT"
+    )
+    private String transferFeeBuyerText;
+
+
+    // =====================================================
+    // PHÍ SANG NHƯỢNG - BÊN BÁN
+    //
+    // Agent nhập nội dung bằng text.
+    // =====================================================
+
+    @Column(
+            name = "transfer_fee_seller_text",
+            columnDefinition = "TEXT"
+    )
+    private String transferFeeSellerText;
+
+
+
+    // Tình trạng sử dụng của căn.
+    //
+    // VACANT
+    // LONG_TERM_CONTRACT
+    // BUSINESS
+    // OCCUPIED
+    @Enumerated(
+            EnumType.STRING
+    )
+    @Column(
+            name = "occupancy_status",
+            length = 50
+    )
+    private PropertyOccupancyStatus occupancyStatus;
 
 
     // =====================================================
@@ -468,6 +506,14 @@ public class Property {
 
     // =====================================================
     // TRẠNG THÁI BẤT ĐỘNG SẢN
+    //
+    // Giữ nguyên trường này để quản lý hệ thống.
+    //
+    // AVAILABLE
+    // RESERVED
+    // SOLD
+    // RENTED
+    // HIDDEN
     // =====================================================
 
     @Enumerated(
@@ -479,6 +525,37 @@ public class Property {
     )
     private PropertyStatus status =
             PropertyStatus.AVAILABLE;
+
+
+    // =====================================================
+    // TÌNH TRẠNG BẤT ĐỘNG SẢN
+    //
+    // TRƯỜNG MỚI - PHẦN 2B
+    //
+    // Agent nhập nội dung bằng text.
+    //
+    // Áp dụng cho cả:
+    // SALE - Mua bán
+    // RENT - Cho thuê
+    //
+    // Ví dụ:
+    // - Nhà mới hoàn thiện
+    // - Căn hộ đã qua sử dụng, còn mới
+    // - Đã sửa chữa và sơn lại
+    // - Bàn giao nguyên trạng
+    //
+    // Giữ riêng với PropertyStatus status
+    // và PropertyOccupancyStatus occupancyStatus.
+    //
+    // Database:
+    // property_condition_text TEXT NULL
+    // =====================================================
+
+    @Column(
+            name = "property_condition_text",
+            columnDefinition = "TEXT"
+    )
+    private String propertyConditionText;
 
 
     // =====================================================
@@ -626,8 +703,8 @@ public class Property {
     // =====================================================
     // SOFT DELETE
     //
-    // NULL     = chưa xóa
-    // có giá trị = đã xóa
+    // NULL = chưa xóa
+    // Có giá trị = đã xóa
     // =====================================================
 
     @Column(

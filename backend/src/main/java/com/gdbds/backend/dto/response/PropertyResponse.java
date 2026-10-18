@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.dto.response;
 
 import java.math.BigDecimal;
@@ -104,7 +105,16 @@ public record PropertyResponse(
 
         Integer bathrooms,
 
-        Integer floor,
+        // ĐÃ SỬA:
+        // Cho phép trả về tầng bằng chữ hoặc số.
+        // Ví dụ:
+        // 15
+        // Tầng trệt
+        // Tầng lửng
+        // Tầng 15 - 16
+        // Penthouse
+
+        String floor,
 
 
         // =================================================
@@ -259,6 +269,21 @@ public record PropertyResponse(
 
         String transferFeeDescription,
 
+        
+        // =================================================
+        // PHÍ SANG NHƯỢNG - BÊN MUA
+        // =================================================
+
+        String transferFeeBuyerText,
+
+
+        // =================================================
+        // PHÍ SANG NHƯỢNG - BÊN BÁN
+        // =================================================
+
+        String transferFeeSellerText,
+
+
 
         // =================================================
         // TÌNH TRẠNG SỬ DỤNG CĂN
@@ -306,6 +331,29 @@ public record PropertyResponse(
         // =================================================
 
         PropertyStatus status,
+
+
+        // =================================================
+        // TÌNH TRẠNG BẤT ĐỘNG SẢN
+        //
+        // TRƯỜNG MỚI - PHẦN 2B
+        //
+        // Hiển thị nội dung Tình trạng do Agent nhập.
+        //
+        // Áp dụng cho cả:
+        // SALE - Mua bán
+        // RENT - Cho thuê
+        //
+        // Ví dụ:
+        // Căn hộ mới hoàn thiện, chưa qua sử dụng.
+        // Nhà vừa sửa chữa và sơn lại.
+        // Bàn giao nguyên trạng.
+        //
+        // Không thay thế PropertyStatus status.
+        // Không thay thế occupancyStatus.
+        // =================================================
+
+        String propertyConditionText,
 
 
         // =================================================

@@ -242,7 +242,7 @@ public final class PropertySpecification {
                 predicates.add(
                         cb.equal(
                                 root.get("floor"),
-                                request.getFloor()
+                                String.valueOf(request.getFloor())
                         )
                 );
             }

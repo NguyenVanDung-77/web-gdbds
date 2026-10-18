@@ -420,11 +420,7 @@ export default function HomePage() {
                   </span>
 
 
-                  <h2>
-
-                    Real Estate
-
-                  </h2>
+                  
 
 
                   <p>
@@ -1828,9 +1824,9 @@ const PAGE_STYLES = `
 
   z-index: 2;
 
-  width: 92px;
+  width: 145px;
 
-  height: 92px;
+  height: 145px;
 
   display: flex;
 

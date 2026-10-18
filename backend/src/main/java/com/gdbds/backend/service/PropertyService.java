@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.service;
 
 import java.time.LocalDateTime;
@@ -219,11 +220,9 @@ public class PropertyService {
         );
 
 
-        property.setPriceNegotiable(
-                Boolean.TRUE.equals(
-                        request.priceNegotiable()
-                )
-        );
+        
+        property.setPriceNegotiable(false);
+
 
 
         // =================================================
@@ -315,6 +314,17 @@ public class PropertyService {
                 request.status() != null
                         ? request.status()
                         : PropertyStatus.AVAILABLE
+        );
+
+
+        // =================================================
+        // PROPERTY CONDITION TEXT
+        // =================================================
+
+        property.setPropertyConditionText(
+                trimToNull(
+                        request.propertyConditionText()
+                )
         );
 
 
@@ -1030,6 +1040,17 @@ public class PropertyService {
 
 
         // =================================================
+        // PROPERTY CONDITION TEXT
+        // =================================================
+
+        property.setPropertyConditionText(
+                trimToNull(
+                        request.propertyConditionText()
+                )
+        );
+
+
+        // =================================================
         // DESCRIPTION
         // =================================================
 
@@ -1477,8 +1498,18 @@ public class PropertyService {
                 property.getSaleTransferType(),
 
 
+                
                 // TRANSFER FEE DESCRIPTION
                 property.getTransferFeeDescription(),
+
+
+                // TRANSFER FEE - BUYER
+                property.getTransferFeeBuyerText(),
+
+
+                // TRANSFER FEE - SELLER
+                property.getTransferFeeSellerText(),
+
 
 
                 // OCCUPANCY STATUS
@@ -1491,6 +1522,10 @@ public class PropertyService {
 
                 // STATUS
                 property.getStatus(),
+
+
+                // PROPERTY CONDITION TEXT
+                property.getPropertyConditionText(),
 
 
                 // VERIFIED
@@ -1597,9 +1632,21 @@ public class PropertyService {
             );
 
 
+            
             property.setTransferFeeDescription(
                     null
             );
+
+
+            property.setTransferFeeBuyerText(
+                    null
+            );
+
+
+            property.setTransferFeeSellerText(
+                    null
+            );
+
 
 
             property.setOccupancyStatus(
@@ -1625,11 +1672,29 @@ public class PropertyService {
             );
 
 
+            
             property.setTransferFeeDescription(
                     trimToNull(
                             request.transferFeeDescription()
                     )
             );
+
+
+            // Phí sang nhượng - Bên mua
+            property.setTransferFeeBuyerText(
+                    trimToNull(
+                            request.transferFeeBuyerText()
+                    )
+            );
+
+
+            // Phí sang nhượng - Bên bán
+            property.setTransferFeeSellerText(
+                    trimToNull(
+                            request.transferFeeSellerText()
+                    )
+            );
+
 
 
             property.setOccupancyStatus(

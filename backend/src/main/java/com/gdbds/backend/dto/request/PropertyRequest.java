@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.dto.request;
 
 import java.math.BigDecimal;
@@ -237,9 +238,28 @@ public record PropertyRequest(
 
         // =================================================
         // TẦNG
+        //
+        // ĐÃ CHỈNH SỬA:
+        // Cho phép Agent nhập tầng bằng chữ hoặc số.
+        //
+        // Ví dụ:
+        // 15
+        // Tầng trệt
+        // Tầng lửng
+        // Tầng 15 - 16
+        // Penthouse
+        // Tầng cao
+        //
+        // Đồng bộ với:
+        // Property.java -> String floor
+        // MySQL -> VARCHAR(100)
         // =================================================
 
-        Integer floor,
+        @Size(
+                max = 100,
+                message = "Thông tin tầng tối đa 100 ký tự"
+        )
+        String floor,
 
 
         // =================================================
@@ -447,6 +467,34 @@ public record PropertyRequest(
         String transferFeeDescription,
 
 
+        
+        // =================================================
+        // PHÍ SANG NHƯỢNG - BÊN MUA
+        //
+        // Agent nhập nội dung bằng text.
+        // =================================================
+
+        @Size(
+                max = 10000,
+                message = "Phí sang nhượng bên mua không được vượt quá 10000 ký tự"
+        )
+        String transferFeeBuyerText,
+
+
+        // =================================================
+        // PHÍ SANG NHƯỢNG - BÊN BÁN
+        //
+        // Agent nhập nội dung bằng text.
+        // =================================================
+
+        @Size(
+                max = 10000,
+                message = "Phí sang nhượng bên bán không được vượt quá 10000 ký tự"
+        )
+        String transferFeeSellerText,
+
+
+
         // =================================================
         // TÌNH TRẠNG SỬ DỤNG CĂN
         //
@@ -494,6 +542,33 @@ public record PropertyRequest(
         // =================================================
 
         PropertyStatus status,
+
+
+        // =================================================
+        // TÌNH TRẠNG BẤT ĐỘNG SẢN
+        //
+        // TRƯỜNG MỚI - PHẦN 2B
+        //
+        // Agent nhập nội dung bằng text tự do.
+        //
+        // Áp dụng cho cả:
+        // SALE - Mua bán
+        // RENT - Cho thuê
+        //
+        // Ví dụ:
+        // Căn hộ mới hoàn thiện, chưa qua sử dụng.
+        // Nhà vừa sửa chữa và sơn lại.
+        // Bàn giao nguyên trạng.
+        //
+        // Không thay thế PropertyStatus status.
+        // Không thay thế occupancyStatus.
+        // =================================================
+
+        @Size(
+                max = 10000,
+                message = "Tình trạng bất động sản không được vượt quá 10000 ký tự"
+        )
+        String propertyConditionText,
 
 
         // =================================================

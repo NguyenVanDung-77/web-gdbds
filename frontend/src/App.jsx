@@ -90,18 +90,12 @@ import AgentConsignmentsPage
   from "./pages/agent/AgentConsignmentsPage";
 
 // =====================================================
-// BAO VE CAC HANH DONG TU VAN
+// BAO VE HANH DONG TU VAN
 //
-// Khong khoa trang cong khai.
-// Chi kiem tra khi khach THUC HIEN hanh dong.
+// Khach chua dang nhap VAN xem duoc chi tiet BDS
+// va danh sach chuyen vien.
 //
-// scope = "consultants":
-//   - Chon chuyen vien
-//   - Mo thong tin lien he
-//   - Bam nut goi / Zalo
-//
-// scope = "property":
-//   - Gui yeu cau tu van trong chi tiet BDS
+// Chi chuyen sang Login khi bam nut gui tu van.
 // =====================================================
 
 function LoginRequiredActions({
@@ -116,22 +110,14 @@ function LoginRequiredActions({
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ===============================================
-  // CHUYEN DEN LOGIN
-  // ===============================================
-
   const requireAuthentication = (event) => {
-    // Da dang nhap -> cho phep thuc hien.
     if (isAuthenticated) {
       return true;
     }
 
-    // Chan hanh dong ban dau.
     event.preventDefault();
     event.stopPropagation();
 
-    // Neu phien dang nhap dang tai,
-    // khong thuc hien API.
     if (loading) {
       return false;
     }
@@ -152,10 +138,7 @@ function LoginRequiredActions({
     return false;
   };
 
-  // ===============================================
-  // BAT SU KIEN CLICK TRUOC COMPONENT CON
-  // ===============================================
-
+  // Bat click truoc khi component con xu ly.
   const handleClickCapture = (event) => {
     const target = event.target;
 
@@ -163,7 +146,7 @@ function LoginRequiredActions({
       return;
     }
 
-    // Trang danh sach chuyen vien tu van.
+    // Chon chuyen vien trong trang Tu van.
     if (scope === "consultants") {
       const consultantAction = target.closest(
         ".vt-consult-card, .vt-consult-contact-option"
@@ -176,10 +159,10 @@ function LoginRequiredActions({
       return;
     }
 
-    // Form lien he tu van trong chi tiet BDS.
+    // Gui tu van trong chi tiet bat dong san.
     if (scope === "property") {
       const inquiryButton = target.closest(
-        ".pd-inquiry-submit"
+        ".pd-inquiry-submit, .vtd-inquiry-form button[type='submit'], .pd-inquiry-form button[type='submit']"
       );
 
       if (inquiryButton) {
@@ -188,13 +171,7 @@ function LoginRequiredActions({
     }
   };
 
-  // ===============================================
-  // CHAN SUBMIT BANG PHIM ENTER
-  //
-  // Khong chi chan click chuot:
-  // Khach nhan Enter trong form cung phai login.
-  // ===============================================
-
+  // Chan submit neu khach chua dang nhap.
   const handleSubmitCapture = (event) => {
     if (scope !== "property") {
       return;
@@ -204,7 +181,38 @@ function LoginRequiredActions({
 
     if (
       form instanceof Element &&
-      form.matches(".pd-inquiry-form")
+      form.matches(
+        ".pd-inquiry-form, .vtd-inquiry-form"
+      )
+    ) {
+      requireAuthentication(event);
+    }
+  };
+
+  // Xu ly khi nguoi dung nhan Enter trong form.
+  // Khong bat Enter trong textarea de van xuong dong.
+  const handleKeyDownCapture = (event) => {
+    if (
+      scope !== "property" ||
+      event.key !== "Enter"
+    ) {
+      return;
+    }
+
+    const target = event.target;
+
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    if (target.tagName === "TEXTAREA") {
+      return;
+    }
+
+    if (
+      target.closest(
+        ".pd-inquiry-form, .vtd-inquiry-form"
+      )
     ) {
       requireAuthentication(event);
     }
@@ -215,6 +223,7 @@ function LoginRequiredActions({
       className="vt-login-required-actions"
       onClickCapture={handleClickCapture}
       onSubmitCapture={handleSubmitCapture}
+      onKeyDownCapture={handleKeyDownCapture}
     >
       {children}
     </div>
@@ -275,8 +284,8 @@ export default function App() {
 
         {/* ===========================================
             CHI TIET BAT DONG SAN
-            Xem binh thuong.
-            Gui tu van bat buoc dang nhap.
+            Ai cung duoc xem.
+            Chi gui tu van moi can dang nhap.
         =========================================== */}
 
         <Route
@@ -304,7 +313,7 @@ export default function App() {
 
         {/* ===========================================
             TU VAN
-            Xem danh sach chuyen vien cong khai.
+            Ai cung xem duoc danh sach chuyen vien.
             Chon chuyen vien phai dang nhap.
         =========================================== */}
 
@@ -319,16 +328,13 @@ export default function App() {
 
         {/* ===========================================
             KY GUI
-            BAT BUOC DANG NHAP
+            Ai cung duoc xem trang va bieu mau.
+            Chi khi bam GUI KY GUI moi can dang nhap.
         =========================================== */}
 
         <Route
           path="/consignment"
-          element={
-            <ProtectedRoute>
-              <ConsignmentPage />
-            </ProtectedRoute>
-          }
+          element={<ConsignmentPage />}
         />
 
         {/* ===========================================

@@ -162,6 +162,17 @@ public class SecurityConfig {
 
 
                                 // =========================================
+                                // PUBLIC AUTO TRANSLATION
+                                // Khách chưa đăng nhập vẫn được dịch ngôn ngữ
+                                // =========================================
+
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/i18n/translate"
+                                )
+                                .permitAll()
+
+                                // =========================================
                                 // WEBSITE PUBLIC
                                 //
                                 // Khách chưa đăng nhập vẫn được xem:

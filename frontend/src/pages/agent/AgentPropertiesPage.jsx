@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, } from "react";
-import { Building2, Check, Eye, House, ImageIcon, LoaderCircle, MapPin, Pencil, Plus, RefreshCw, Search, Trash2, X, } from "lucide-react";
+
+import { Building2, Check, Eye, House, ImageIcon, LoaderCircle, Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
+
 import { useNavigate, } from "react-router-dom";
 import { agentPropertyApi, } from "../../api/agentPropertyApi";
 import { agentPropertyImageApi, } from "../../api/agentPropertyImageApi";
 import { agentProjectApi, } from "../../api/agentProjectApi";
 import { propertyTypeApi, } from "../../api/propertyTypeApi";
-import http from "../../api/http";
+
 
 const EMPTY_FORM = {
     code: "",
@@ -35,11 +37,18 @@ const EMPTY_FORM = {
     paymentCycleMonths: "",
     monthlyCostsText: "",
     saleTransferType: "",
+    
     transferFeeDescription: "",
+    transferFeeBuyerText: "",
+    transferFeeSellerText: "",
+
     occupancyStatus: "",
     legalStatus: "OTHER",
+    
     status: "AVAILABLE",
+    propertyConditionText: "",
     description: "",
+
     featured: false,
     amenityIds: [],
 };
@@ -112,7 +121,7 @@ export default function AgentPropertiesPage() {
     const [properties, setProperties,] = useState([]);
     const [projects, setProjects,] = useState([]);
     const [propertyTypes, setPropertyTypes,] = useState([]);
-    const [amenities, setAmenities,] = useState([]);
+    
     const [loading, setLoading,] = useState(true);
     const [error, setError,] = useState("");
     const [keyword, setKeyword,] = useState("");
@@ -136,17 +145,17 @@ export default function AgentPropertiesPage() {
             setLoading(true);
             setError("");
 
+            
             const [
                 propertyResponse,
                 projectResponse,
                 propertyTypeResponse,
-                amenityResponse,
             ] = await Promise.all([
                 agentPropertyApi.getAll(),
                 agentProjectApi.getAll(),
                 propertyTypeApi.getAll(),
-                http.get("/amenities"),
             ]);
+
 
             setProperties(
                 Array.isArray(propertyResponse.data)
@@ -166,11 +175,7 @@ export default function AgentPropertiesPage() {
                     : []
             );
 
-            setAmenities(
-                Array.isArray(amenityResponse.data)
-                    ? amenityResponse.data
-                    : []
-            );
+            
         }
         catch (loadError) {
             console.error(
@@ -210,7 +215,7 @@ export default function AgentPropertiesPage() {
                         [
                             property.code,
                             property.title,
-                            property.address,
+                            
                             property.project?.name,
                             property.propertyType?.name,
                         ]
@@ -450,10 +455,22 @@ export default function AgentPropertiesPage() {
                 ||
                 "",
 
+            
             transferFeeDescription:
                 property.transferFeeDescription
                 ||
                 "",
+
+            transferFeeBuyerText:
+                property.transferFeeBuyerText
+                ||
+                "",
+
+            transferFeeSellerText:
+                property.transferFeeSellerText
+                ||
+                "",
+
 
             occupancyStatus:
                 property.occupancyStatus
@@ -465,12 +482,19 @@ export default function AgentPropertiesPage() {
                 ||
                 "OTHER",
 
+            
             status:
                 property.status
                 ||
                 "AVAILABLE",
 
+            propertyConditionText:
+                property.propertyConditionText
+                ||
+                "",
+
             description:
+
                 property.description
                 ||
                 "",
@@ -542,7 +566,13 @@ export default function AgentPropertiesPage() {
                         value === "RENT"
                     ) {
                         next.saleTransferType = "";
+
+                        next.priceNegotiable = false;
+                        
                         next.transferFeeDescription = "";
+                        next.transferFeeBuyerText = "";
+                        next.transferFeeSellerText = "";
+
                         next.occupancyStatus = "";
                     }
                     else if (
@@ -571,35 +601,7 @@ export default function AgentPropertiesPage() {
         setSlugTouched(true);
     };
 
-    const toggleAmenity = (amenityId) => {
-        const id =
-            Number(amenityId);
-
-        setForm(
-            (current) => {
-                const exists =
-                    current.amenityIds
-                        .includes(id);
-
-                return {
-                    ...current,
-
-                    amenityIds:
-                        exists
-                            ? current
-                                .amenityIds
-                                .filter(
-                                    (item) =>
-                                        item !== id
-                                )
-                            : [
-                                ...current.amenityIds,
-                                id,
-                            ],
-                };
-            }
-        );
-    };
+    
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -845,7 +847,7 @@ export default function AgentPropertiesPage() {
                                         event.target.value
                                     )
                             }
-                            placeholder="Tìm mã, tiêu đề, địa chỉ, dự án..."
+                            placeholder="Tìm mã, tiêu đề, dự án..."
                         />
                     </div>
 
@@ -1057,17 +1059,7 @@ export default function AgentPropertiesPage() {
                                                                         }
                                                                     </span>
 
-                                                                    {property.address && (
-                                                                        <small>
-                                                                            <MapPin
-                                                                                size={14}
-                                                                            />
-
-                                                                            {
-                                                                                property.address
-                                                                            }
-                                                                        </small>
-                                                                    )}
+                                                                    
 
                                                                     {property.propertyType?.name && (
                                                                         <em>
@@ -1121,11 +1113,7 @@ export default function AgentPropertiesPage() {
                                                                 }
                                                             </strong>
 
-                                                            {property.priceNegotiable && (
-                                                                <small className="agent-property-negotiable">
-                                                                    Có thương lượng
-                                                                </small>
-                                                            )}
+                                                            
                                                         </td>
 
                                                         <td>
@@ -1503,7 +1491,7 @@ export default function AgentPropertiesPage() {
 
                             <FormSection
                                 title="Giao dịch & Giá"
-                                description="Thiết lập hình thức giao dịch, giá và trạng thái bất động sản."
+                                description="Thiết lập hình thức giao dịch, giá và tình trạng bất động sản."
                             >
                                 <div className="agent-property-form-grid">
                                     <Field
@@ -1525,24 +1513,24 @@ export default function AgentPropertiesPage() {
                                         </select>
                                     </Field>
 
-                                    <Field label="Trạng thái">
-                                        <select
-                                            name="status"
-                                            value={form.status}
+                                    
+                                    
+
+                                    <Field
+                                        label="Tình trạng bất động sản"
+                                        full
+                                    >
+                                        <textarea
+                                            name="propertyConditionText"
+                                            value={form.propertyConditionText}
                                             onChange={handleChange}
-                                        >
-                                            {STATUS_OPTIONS.map(
-                                                (item) => (
-                                                    <option
-                                                        key={item.value}
-                                                        value={item.value}
-                                                    >
-                                                        {item.label}
-                                                    </option>
-                                                )
-                                            )}
-                                        </select>
+                                            maxLength={10000}
+                                            rows={4}
+                                            placeholder="Ví dụ: Căn hộ mới hoàn thiện, chưa qua sử dụng..."
+                                        />
                                     </Field>
+
+
 
                                     <Field
                                         label="Giá"
@@ -1575,40 +1563,19 @@ export default function AgentPropertiesPage() {
                                         </select>
                                     </Field>
 
-                                    <label className="agent-property-checkbox full">
-                                        <input
-                                            type="checkbox"
-                                            name="priceNegotiable"
-                                            checked={form.priceNegotiable}
-                                            onChange={handleChange}
-                                        />
+                                    
+                                    
 
-                                        <span className="agent-property-checkbox-box">
-                                            {form.priceNegotiable && (
-                                                <Check size={15} />
-                                            )}
-                                        </span>
-
-                                        <div>
-                                            <strong>
-                                                Giá có thể thương lượng
-                                            </strong>
-
-                                            <small>
-                                                Hiển thị cho khách hàng biết
-                                                mức giá có thể trao đổi thêm.
-                                            </small>
-                                        </div>
-                                    </label>
                                 </div>
                             </FormSection>
 
                             {form.transactionType === "SALE" && (
                                 <FormSection
                                     title="Hình thức mua bán"
-                                    description="Thông tin pháp lý sang nhượng, phí sang nhượng và tình trạng sử dụng của căn."
+                                    description="Thông tin pháp lý sang nhượng và phí sang nhượng của bất động sản."
                                 >
                                     <div className="agent-property-form-grid">
+                                        
                                         <Field label="Pháp lý sang nhượng">
                                             <select
                                                 name="saleTransferType"
@@ -1619,60 +1586,46 @@ export default function AgentPropertiesPage() {
                                                     Chọn hình thức sang nhượng
                                                 </option>
 
+                                                <option value="SALE_CONTRACT_TRANSFER">
+                                                    Sang HĐMB
+                                                </option>
+
                                                 <option value="BOOK_TRANSFER">
                                                     Sang sổ
                                                 </option>
 
-                                                <option value="SALE_CONTRACT_TRANSFER">
-                                                    Sang HĐMB
+                                                <option value="PINK_BOOK_TRANSFER">
+                                                    Sang sổ hồng
                                                 </option>
                                             </select>
                                         </Field>
 
-                                        <Field label="Tình trạng căn">
-                                            <select
-                                                name="occupancyStatus"
-                                                value={form.occupancyStatus}
-                                                onChange={handleChange}
-                                            >
-                                                <option value="">
-                                                    Chọn tình trạng
-                                                </option>
+                                        
 
-                                                <option value="VACANT">
-                                                    Đang để trống
-                                                </option>
 
-                                                <option value="LONG_TERM_CONTRACT">
-                                                    HĐ dài hạn
-                                                </option>
-
-                                                <option value="BUSINESS">
-                                                    Kinh doanh
-                                                </option>
-
-                                                <option value="OCCUPIED">
-                                                    Đang ở
-                                                </option>
-                                            </select>
-                                        </Field>
-
-                                        <Field
-                                            label="Phí sang nhượng"
-                                            full
-                                        >
+                                        
+                                        <Field label="Phí sang nhượng - Bên mua">
                                             <textarea
-                                                name="transferFeeDescription"
-                                                value={
-                                                    form.transferFeeDescription
-                                                }
+                                                name="transferFeeBuyerText"
+                                                value={form.transferFeeBuyerText}
                                                 onChange={handleChange}
+                                                maxLength={10000}
                                                 rows={6}
-                                                placeholder={
-                                                    "Ví dụ:\nBên mua: Lệ phí trước bạ.\nBên bán: Thuế thu nhập cá nhân.\nPhí công chứng: Hai bên thỏa thuận."
-                                                }
+                                                placeholder="Ví dụ: Lệ phí trước bạ, phí công chứng do bên mua chịu..."
                                             />
                                         </Field>
+
+                                        <Field label="Phí sang nhượng - Bên bán">
+                                            <textarea
+                                                name="transferFeeSellerText"
+                                                value={form.transferFeeSellerText}
+                                                onChange={handleChange}
+                                                maxLength={10000}
+                                                rows={6}
+                                                placeholder="Ví dụ: Thuế thu nhập cá nhân, phí môi giới do bên bán chịu..."
+                                            />
+                                        </Field>
+
                                     </div>
                                 </FormSection>
                             )}
@@ -1731,51 +1684,12 @@ export default function AgentPropertiesPage() {
                                 </FormSection>
                             )}
 
-                            <FormSection
-                                title="Địa chỉ & Vị trí"
-                                description="Địa chỉ và tọa độ riêng của bất động sản."
-                            >
-                                <div className="agent-property-form-grid">
-                                    <Field
-                                        label="Địa chỉ"
-                                        full
-                                    >
-                                        <input
-                                            type="text"
-                                            name="address"
-                                            value={form.address}
-                                            onChange={handleChange}
-                                            placeholder="Địa chỉ bất động sản"
-                                        />
-                                    </Field>
+                            
 
-                                    <Field label="Latitude">
-                                        <input
-                                            type="number"
-                                            step="any"
-                                            name="latitude"
-                                            value={form.latitude}
-                                            onChange={handleChange}
-                                            placeholder="10.842000"
-                                        />
-                                    </Field>
-
-                                    <Field label="Longitude">
-                                        <input
-                                            type="number"
-                                            step="any"
-                                            name="longitude"
-                                            value={form.longitude}
-                                            onChange={handleChange}
-                                            placeholder="106.837000"
-                                        />
-                                    </Field>
-                                </div>
-                            </FormSection>
-
+                            
                             <FormSection
                                 title="Thông số BĐS"
-                                description="Diện tích, phòng ngủ, phòng tắm, tầng và hướng."
+                                description="Diện tích, phòng ngủ, phòng WC, tầng và hướng."
                             >
                                 <div className="agent-property-form-grid three">
                                     <Field label="Diện tích (m²)">
@@ -1814,15 +1728,16 @@ export default function AgentPropertiesPage() {
 
                                     <Field label="Tầng">
                                         <input
-                                            type="number"
+                                            type="text"
                                             name="floor"
                                             value={form.floor}
                                             onChange={handleChange}
-                                            placeholder="15"
+                                            maxLength={100}
+                                            placeholder="Ví dụ: 15, tầng trệt, tầng lửng, Penthouse..."
                                         />
                                     </Field>
 
-                                    <Field label="Hướng nhà">
+                                    <Field label="Hướng">
                                         <select
                                             name="direction"
                                             value={form.direction}
@@ -1844,49 +1759,22 @@ export default function AgentPropertiesPage() {
                                             )}
                                         </select>
                                     </Field>
-
-                                    <Field label="Hướng ban công">
-                                        <select
-                                            name="balconyDirection"
-                                            value={form.balconyDirection}
-                                            onChange={handleChange}
-                                        >
-                                            {DIRECTION_OPTIONS.map(
-                                                (item) => (
-                                                    <option
-                                                        key={
-                                                            item.value
-                                                            ||
-                                                            "NONE"
-                                                        }
-                                                        value={item.value}
-                                                    >
-                                                        {item.label}
-                                                    </option>
-                                                )
-                                            )}
-                                        </select>
-                                    </Field>
                                 </div>
                             </FormSection>
 
+
                             <FormSection
                                 title="Thông tin bổ sung"
-                                description="View, nội thất, pháp lý và trạng thái nổi bật."
+                                
+                                  description={
+                                      form.transactionType === "SALE"
+                                          ? "Nội thất, pháp lý và bất động sản nổi bật."
+                                          : "Nội thất và bất động sản nổi bật."
+                                  }
+
                             >
                                 <div className="agent-property-form-grid">
-                                    <Field
-                                        label="View"
-                                        full
-                                    >
-                                        <input
-                                            type="text"
-                                            name="propertyView"
-                                            value={form.propertyView}
-                                            onChange={handleChange}
-                                            placeholder="Ví dụ: View công viên, view sông..."
-                                        />
-                                    </Field>
+                                    
 
                                     <Field label="Nội thất">
                                         <select
@@ -1910,29 +1798,33 @@ export default function AgentPropertiesPage() {
                                         </select>
                                     </Field>
 
-                                    <Field label="Pháp lý">
-                                        <select
-                                            name="legalStatus"
-                                            value={form.legalStatus}
-                                            onChange={handleChange}
-                                        >
-                                            <option value="PINK_BOOK">
-                                                Sổ hồng
-                                            </option>
+                                    
+                                    {form.transactionType === "SALE" && (
+                                        <Field label="Pháp lý">
+                                            <select
+                                                name="legalStatus"
+                                                value={form.legalStatus}
+                                                onChange={handleChange}
+                                            >
+                                                <option value="PINK_BOOK">
+                                                    Sổ hồng
+                                                </option>
 
-                                            <option value="SALE_CONTRACT">
-                                                Hợp đồng mua bán
-                                            </option>
+                                                <option value="SALE_CONTRACT">
+                                                    Hợp đồng mua bán
+                                                </option>
 
-                                            <option value="WAITING_BOOK">
-                                                Đang chờ sổ
-                                            </option>
+                                                <option value="WAITING_BOOK">
+                                                    Đang chờ sổ
+                                                </option>
 
-                                            <option value="OTHER">
-                                                Khác
-                                            </option>
-                                        </select>
-                                    </Field>
+                                                <option value="OTHER">
+                                                    Khác
+                                                </option>
+                                            </select>
+                                        </Field>
+                                    )}
+
 
                                     <label className="agent-property-checkbox full">
                                         <input
@@ -1962,63 +1854,54 @@ export default function AgentPropertiesPage() {
                                 </div>
                             </FormSection>
 
+                            
                             <FormSection
-                                title="Nội thất & Tiện ích hiển thị"
-                                description="Các nội dung bên dưới do Agent nhập tự do và sẽ hiển thị trực tiếp cho khách hàng."
+                                title="Nội thất bàn giao"
+                                description="Thông tin nội thất được bàn giao cho khách mua hoặc thuê bất động sản."
                             >
                                 <div className="agent-property-form-grid">
                                     <Field
-                                        label="Danh mục nội thất"
+                                        label="Nội thất bàn giao"
                                         full
                                     >
                                         <textarea
                                             name="interiorDescription"
-                                            value={
-                                                form.interiorDescription
-                                            }
+                                            value={form.interiorDescription}
                                             onChange={handleChange}
                                             rows={6}
-                                            placeholder={
-                                                "Nhập danh mục / mô tả nội thất.\nVí dụ:\nSofa, bàn ăn, giường, tủ quần áo, máy lạnh, tủ lạnh..."
-                                            }
-                                        />
-                                    </Field>
-
-                                    <Field
-                                        label="Tiện ích trong tòa nhà"
-                                        full
-                                    >
-                                        <textarea
-                                            name="buildingAmenitiesText"
-                                            value={
-                                                form.buildingAmenitiesText
-                                            }
-                                            onChange={handleChange}
-                                            rows={6}
-                                            placeholder={
-                                                "Nhập nội dung tự do.\nVí dụ:\nHồ bơi, phòng gym, bảo vệ 24/7, thang máy, sảnh lễ tân..."
-                                            }
-                                        />
-                                    </Field>
-
-                                    <Field
-                                        label="Tiện ích ngoại khu"
-                                        full
-                                    >
-                                        <textarea
-                                            name="externalAmenitiesText"
-                                            value={
-                                                form.externalAmenitiesText
-                                            }
-                                            onChange={handleChange}
-                                            rows={6}
-                                            placeholder={
-                                                "Nhập nội dung tự do.\nVí dụ:\nGần siêu thị, trường học, công viên, bệnh viện, bãi biển..."
-                                            }
+                                            placeholder="Ví dụ: Sofa, bàn ăn, giường, tủ quần áo, máy lạnh, tủ lạnh..."
                                         />
                                     </Field>
                                 </div>
                             </FormSection>
+
+                            <FormSection
+                                title="Tiện ích"
+                                description="Nhập tiện ích nội khu và ngoại khu. Hai nhóm sẽ hiển thị cạnh nhau trên trang chi tiết bất động sản."
+                            >
+                                <div className="agent-property-form-grid">
+                                    <Field label="Tiện ích nội khu">
+                                        <textarea
+                                            name="buildingAmenitiesText"
+                                            value={form.buildingAmenitiesText}
+                                            onChange={handleChange}
+                                            rows={7}
+                                            placeholder="Ví dụ: Hồ bơi, phòng gym, bảo vệ 24/7, thang máy, sảnh lễ tân..."
+                                        />
+                                    </Field>
+
+                                    <Field label="Tiện ích ngoại khu">
+                                        <textarea
+                                            name="externalAmenitiesText"
+                                            value={form.externalAmenitiesText}
+                                            onChange={handleChange}
+                                            rows={7}
+                                            placeholder="Ví dụ: Trường học, bệnh viện, siêu thị, công viên, bãi biển..."
+                                        />
+                                    </Field>
+                                </div>
+                            </FormSection>
+
 
                             <FormSection
                                 title="Mô tả"
@@ -2038,62 +1921,7 @@ export default function AgentPropertiesPage() {
                                 </Field>
                             </FormSection>
 
-                            <FormSection
-                                title="Tiện ích có sẵn"
-                                description="Chọn từ danh sách tiện ích hệ thống. Phần mô tả tiện ích tự do ở phía trên vẫn được giữ riêng."
-                            >
-                                {amenities.length === 0
-                                    ? (
-                                        <div className="agent-property-no-amenity">
-                                            Chưa có tiện ích để lựa chọn.
-                                        </div>
-                                    )
-                                    : (
-                                        <div className="agent-property-amenities">
-                                            {amenities.map(
-                                                (amenity) => {
-                                                    const selected =
-                                                        form.amenityIds.includes(
-                                                            Number(
-                                                                amenity.id
-                                                            )
-                                                        );
-
-                                                    return (
-                                                        <button
-                                                            key={amenity.id}
-                                                            type="button"
-                                                            className={
-                                                                selected
-                                                                    ? "selected"
-                                                                    : ""
-                                                            }
-                                                            onClick={
-                                                                () =>
-                                                                    toggleAmenity(
-                                                                        amenity.id
-                                                                    )
-                                                            }
-                                                        >
-                                                            <span>
-                                                                {selected && (
-                                                                    <Check
-                                                                        size={14}
-                                                                    />
-                                                                )}
-                                                            </span>
-
-                                                            {
-                                                                amenity.name
-                                                            }
-                                                        </button>
-                                                    );
-                                                }
-                                            )}
-                                        </div>
-                                    )
-                                }
-                            </FormSection>
+                            
 
                             {formError && (
                                 <div className="agent-property-form-error">
@@ -2551,8 +2379,11 @@ function buildPayload(
             ||
             "VND",
 
-        priceNegotiable:
-            Boolean(form.priceNegotiable),
+        
+        
+        priceNegotiable: false,
+
+
 
         area:
             toNullableNumber(form.area),
@@ -2563,8 +2394,10 @@ function buildPayload(
         bathrooms:
             toNullableInteger(form.bathrooms),
 
+        
         floor:
-            toNullableInteger(form.floor),
+            emptyToNull(form.floor),
+
 
         direction:
             emptyToNull(form.direction),
@@ -2623,12 +2456,28 @@ function buildPayload(
                 )
                 : null,
 
+        
         transferFeeDescription:
             isSale
                 ? emptyToNull(
                     form.transferFeeDescription
                 )
                 : null,
+
+        transferFeeBuyerText:
+            isSale
+                ? emptyToNull(
+                    form.transferFeeBuyerText
+                )
+                : null,
+
+        transferFeeSellerText:
+            isSale
+                ? emptyToNull(
+                    form.transferFeeSellerText
+                )
+                : null,
+
 
         occupancyStatus:
             isSale
@@ -2642,12 +2491,19 @@ function buildPayload(
             ||
             "OTHER",
 
+        
         status:
             form.status
             ||
             "AVAILABLE",
 
+        propertyConditionText:
+            emptyToNull(
+                form.propertyConditionText
+            ),
+
         description:
+
             emptyToNull(
                 form.description
             ),
