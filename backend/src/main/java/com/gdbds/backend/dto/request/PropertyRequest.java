@@ -184,6 +184,56 @@ public record PropertyRequest(
 
 
         // =================================================
+        // ĐIỀU KIỆN HỢP ĐỒNG THUÊ - TRƯỜNG MỚI
+        //
+        // Tên field: priceNoteText
+        //
+        // Chỉ sử dụng cho:
+        // transactionType = RENT
+        //
+        // KHÔNG sử dụng cho:
+        // transactionType = SALE
+        //
+        // Agent nhập nội dung bằng text tự do.
+        //
+        // Ví dụ:
+        //
+        // Hợp đồng tối thiểu 6 tháng.
+        // Hợp đồng 1 năm.
+        // Hợp đồng từ 6 tháng trở lên.
+        // Ưu tiên khách thuê dài hạn.
+        // Thời hạn hợp đồng theo thỏa thuận.
+        //
+        // Nội dung sẽ hiển thị ngay phía trên
+        // giá cho thuê ở trang chi tiết BĐS.
+        //
+        // Có thể NULL nếu Agent không nhập.
+        //
+        // Giới hạn tối đa 1000 ký tự.
+        //
+        // Đồng bộ với:
+        //
+        // Property.java:
+        // private String priceNoteText;
+        //
+        // Database:
+        // price_note_text TEXT NULL
+        //
+        // LƯU Ý:
+        // PropertyService.java sẽ chịu trách nhiệm
+        // chỉ lưu trường này khi giao dịch là RENT.
+        //
+        // Nếu giao dịch là SALE thì lưu NULL.
+        // =================================================
+
+        @Size(
+                max = 1000,
+                message = "Điều kiện hợp đồng thuê không được vượt quá 1000 ký tự"
+        )
+        String priceNoteText,
+
+
+        // =================================================
         // TIỀN TỆ
         //
         // Mặc định frontend sẽ gửi VND.
@@ -271,6 +321,9 @@ public record PropertyRequest(
 
         // =================================================
         // HƯỚNG BAN CÔNG
+        //
+        // Giữ lại để tương thích dữ liệu cũ.
+        // Frontend không cần hiển thị.
         // =================================================
 
         Direction balconyDirection,
@@ -363,7 +416,6 @@ public record PropertyRequest(
         // THÔNG TIN CHO THUÊ
         //
         // Chỉ sử dụng khi:
-        //
         // transactionType = RENT
         // =================================================
 
@@ -430,7 +482,6 @@ public record PropertyRequest(
         // THÔNG TIN MUA BÁN / SANG NHƯỢNG
         //
         // Chỉ sử dụng khi:
-        //
         // transactionType = SALE
         // =================================================
 
@@ -443,6 +494,9 @@ public record PropertyRequest(
         //
         // SALE_CONTRACT_TRANSFER
         // -> Sang HĐMB
+        //
+        // PINK_BOOK_TRANSFER
+        // -> Sang sổ hồng
         // =================================================
 
         SaleTransferType saleTransferType,
@@ -467,7 +521,6 @@ public record PropertyRequest(
         String transferFeeDescription,
 
 
-        
         // =================================================
         // PHÍ SANG NHƯỢNG - BÊN MUA
         //
@@ -492,7 +545,6 @@ public record PropertyRequest(
                 message = "Phí sang nhượng bên bán không được vượt quá 10000 ký tự"
         )
         String transferFeeSellerText,
-
 
 
         // =================================================
@@ -546,8 +598,6 @@ public record PropertyRequest(
 
         // =================================================
         // TÌNH TRẠNG BẤT ĐỘNG SẢN
-        //
-        // TRƯỜNG MỚI - PHẦN 2B
         //
         // Agent nhập nội dung bằng text tự do.
         //

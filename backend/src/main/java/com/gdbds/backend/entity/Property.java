@@ -103,6 +103,9 @@ public class Property {
 
     // =====================================================
     // MÃ BẤT ĐỘNG SẢN
+    //
+    // Vẫn giữ mã trong Backend để quản lý.
+    // Frontend khách hàng sẽ không hiển thị mã.
     // =====================================================
 
     @Column(
@@ -224,6 +227,37 @@ public class Property {
     private BigDecimal price;
 
 
+    // =====================================================
+    // GHI CHÚ GIÁ - TRƯỜNG MỚI
+    //
+    // Agent nhập nội dung text tự do.
+    //
+    // Áp dụng cho cả:
+    // SALE - Bất động sản bán
+    // RENT - Bất động sản cho thuê
+    //
+    // Ví dụ:
+    // - Hợp đồng từ 6 tháng trở lên
+    // - Ưu tiên khách thuê dài hạn
+    // - Giá có thể thương lượng
+    //
+    // Hiển thị ngay phía trên giá ở trang chi tiết.
+    //
+    // Database:
+    // price_note_text TEXT NULL
+    // =====================================================
+
+    @Column(
+            name = "price_note_text",
+            columnDefinition = "TEXT"
+    )
+    private String priceNoteText;
+
+
+    // =====================================================
+    // TIỀN TỆ
+    // =====================================================
+
     @Column(
             nullable = false,
             length = 3
@@ -231,6 +265,10 @@ public class Property {
     private String currency =
             "VND";
 
+
+    // =====================================================
+    // GIÁ THƯƠNG LƯỢNG
+    // =====================================================
 
     @Column(
             name = "price_negotiable",
@@ -263,6 +301,7 @@ public class Property {
 
     // Cho phép nhập tầng bằng chữ hoặc số.
     // Ví dụ: 15, Tầng trệt, Tầng lửng, Penthouse.
+
     @Column(
             length = 100
     )
@@ -338,6 +377,7 @@ public class Property {
     // TIỆN ÍCH TRONG TÒA NHÀ
     //
     // Agent nhập text tự do.
+    //
     // Ví dụ:
     // - Hồ bơi
     // - Phòng gym
@@ -355,6 +395,7 @@ public class Property {
     // TIỆN ÍCH NGOẠI KHU
     //
     // Agent nhập text tự do.
+    //
     // Ví dụ:
     // - Siêu thị
     // - Trường học
@@ -376,10 +417,12 @@ public class Property {
     // =====================================================
 
     // Số tháng cọc.
+    //
     // Ví dụ:
     // 1 = cọc 1 tháng
     // 2 = cọc 2 tháng
     // 3 = cọc 3 tháng
+
     @Column(
             name = "deposit_months"
     )
@@ -387,10 +430,12 @@ public class Property {
 
 
     // Chu kỳ thanh toán theo tháng.
+    //
     // Ví dụ:
     // 1 = 1 tháng/lần
     // 2 = 2 tháng/lần
     // 6 = 6 tháng/lần
+
     @Column(
             name = "payment_cycle_months"
     )
@@ -404,6 +449,7 @@ public class Property {
     // Điện: 4.000đ/kWh
     // Nước: theo giá nhà nước
     // Wi-Fi: 200.000đ/tháng
+
     @Column(
             name = "monthly_costs_text",
             columnDefinition = "TEXT"
@@ -421,6 +467,7 @@ public class Property {
     // Hình thức sang nhượng:
     // BOOK_TRANSFER
     // SALE_CONTRACT_TRANSFER
+
     @Enumerated(
             EnumType.STRING
     )
@@ -431,15 +478,17 @@ public class Property {
     private SaleTransferType saleTransferType;
 
 
-    // Nội dung phí sang nhượng do Agent nhập.
+    // =====================================================
+    // NỘI DUNG PHÍ SANG NHƯỢNG CŨ
+    //
+    // Giữ lại để không ảnh hưởng dữ liệu hiện có.
     //
     // Ví dụ:
     // Bên mua: Lệ phí trước bạ.
     // Bên bán: Thuế thu nhập cá nhân.
     // Phí công chứng: Hai bên thỏa thuận.
-    
-    // Nội dung phí sang nhượng cũ.
-    // Giữ lại để không ảnh hưởng dữ liệu hiện có.
+    // =====================================================
+
     @Column(
             name = "transfer_fee_description",
             columnDefinition = "TEXT"
@@ -473,13 +522,15 @@ public class Property {
     private String transferFeeSellerText;
 
 
-
-    // Tình trạng sử dụng của căn.
+    // =====================================================
+    // TÌNH TRẠNG SỬ DỤNG CỦA CĂN
     //
     // VACANT
     // LONG_TERM_CONTRACT
     // BUSINESS
     // OCCUPIED
+    // =====================================================
+
     @Enumerated(
             EnumType.STRING
     )
@@ -529,8 +580,6 @@ public class Property {
 
     // =====================================================
     // TÌNH TRẠNG BẤT ĐỘNG SẢN
-    //
-    // TRƯỜNG MỚI - PHẦN 2B
     //
     // Agent nhập nội dung bằng text.
     //

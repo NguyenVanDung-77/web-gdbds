@@ -85,7 +85,59 @@ public record PropertyResponse(
 
         BigDecimal price,
 
+
+        // =================================================
+        // ĐIỀU KIỆN HỢP ĐỒNG THUÊ - TRƯỜNG MỚI
+        //
+        // Tên trường: priceNoteText
+        //
+        // Chỉ sử dụng cho:
+        // transactionType = RENT
+        //
+        // Không sử dụng cho:
+        // transactionType = SALE
+        //
+        // Nội dung do Agent nhập tự do.
+        //
+        // Ví dụ:
+        // - Hợp đồng tối thiểu 6 tháng.
+        // - Hợp đồng 1 năm.
+        // - Hợp đồng từ 6 tháng trở lên.
+        // - Ưu tiên khách thuê dài hạn.
+        //
+        // Hiển thị ngay phía trên giá thuê
+        // trong trang chi tiết bất động sản.
+        //
+        // Có thể NULL nếu Agent không nhập.
+        //
+        // Đồng bộ với:
+        //
+        // Property.java:
+        // private String priceNoteText;
+        //
+        // PropertyRequest.java:
+        // String priceNoteText
+        //
+        // Database:
+        // price_note_text TEXT NULL
+        //
+        // PropertyService.java sẽ trả về NULL
+        // đối với bất động sản SALE.
+        // =================================================
+
+        String priceNoteText,
+
+
+        // =================================================
+        // TIỀN TỆ
+        // =================================================
+
         String currency,
+
+
+        // =================================================
+        // GIÁ THƯƠNG LƯỢNG
+        // =================================================
 
         Boolean priceNegotiable,
 
@@ -105,8 +157,10 @@ public record PropertyResponse(
 
         Integer bathrooms,
 
+
         // ĐÃ SỬA:
         // Cho phép trả về tầng bằng chữ hoặc số.
+        //
         // Ví dụ:
         // 15
         // Tầng trệt
@@ -269,7 +323,7 @@ public record PropertyResponse(
 
         String transferFeeDescription,
 
-        
+
         // =================================================
         // PHÍ SANG NHƯỢNG - BÊN MUA
         // =================================================
@@ -282,7 +336,6 @@ public record PropertyResponse(
         // =================================================
 
         String transferFeeSellerText,
-
 
 
         // =================================================
@@ -335,8 +388,6 @@ public record PropertyResponse(
 
         // =================================================
         // TÌNH TRẠNG BẤT ĐỘNG SẢN
-        //
-        // TRƯỜNG MỚI - PHẦN 2B
         //
         // Hiển thị nội dung Tình trạng do Agent nhập.
         //
