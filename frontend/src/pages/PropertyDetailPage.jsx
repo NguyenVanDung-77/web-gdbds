@@ -991,7 +991,55 @@ function formatCommaSeparatedLines(value) {
     .join("\n");
 }
 
+
+// VTD_INTERIOR_COSTS_V2
+// Dữ liệu trong database được giữ nguyên.
+// Chỉ tách dấu phẩy hoặc xuống dòng khi hiển thị.
+function vtdSplitItems(value) {
+  return String(value ?? "")
+    .split(/\r?\n|,(?!\d)/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+// Nội thất bàn giao: tối đa 5 mục trong mỗi cột.
 function TextCard({ icon, title, text }) {
+  if (title === "Nội thất bàn giao") {
+    const items = vtdSplitItems(text);
+    const columns = [];
+
+    for (let index = 0; index < items.length; index += 5) {
+      columns.push(items.slice(index, index + 5));
+    }
+
+    return (
+      <article className="vtd-text-card">
+        <h3>
+          <span>{icon}</span>
+          {title}
+        </h3>
+
+        <div className="vtd-interior-columns">
+          {columns.map((column, columnIndex) => (
+            <ul
+              className="vtd-interior-column"
+              key={columnIndex}
+            >
+              {column.map((item, itemIndex) => (
+                <li
+                  className="vtd-interior-item"
+                  key={itemIndex}
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </article>
+    );
+  }
+
   return (
     <article className="vtd-text-card">
       <h3>
@@ -999,12 +1047,69 @@ function TextCard({ icon, title, text }) {
         {title}
       </h3>
 
-      <p>{formatCommaSeparatedLines(text)}</p>
+      <p>{vtdSplitItems(text).join("\n")}</p>
     </article>
   );
 }
 
+// Tách tên phí, giá trị và đơn vị.
+// VD: "Phí vận hành: 9.900 đ/m²".
+function vtdParseMonthlyCost(item) {
+  const colonIndex = item.indexOf(":");
+
+  if (colonIndex < 0) {
+    return {
+      label: item,
+      number: "",
+      unit: "",
+    };
+  }
+
+  const label = item.slice(0, colonIndex).trim();
+  const value = item.slice(colonIndex + 1).trim();
+
+  const match = value.match(/^([+-]?[\d.,]+)\s*(.*)$/);
+
+  return {
+    label,
+    number: match ? match[1] : value,
+    unit: match ? match[2].trim() : "",
+  };
+}
+
+// Bảng chi phí hàng tháng dành riêng cho BĐS thuê.
+function MonthlyCostsTable({ text }) {
+  const costs = vtdSplitItems(text).map(vtdParseMonthlyCost);
+
+  return (
+    <div className="vtd-monthly-costs">
+      {costs.map((cost, index) => (
+        <div className="vtd-monthly-cost-row" key={index}>
+          <span className="vtd-monthly-cost-label">
+            {cost.label}
+          </span>
+
+          {(cost.number || cost.unit) && (
+            <span className="vtd-monthly-cost-value">
+              <strong>{cost.number}</strong>
+
+              {cost.unit && (
+                <small>{cost.unit}</small>
+              )}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Các khoản phí thông thường giữ nguyên.
+// Riêng chi phí hàng tháng hiển thị thành bảng.
 function SidebarText({ icon, title, text }) {
+  const isMonthlyCosts =
+    title === "Chi phí hàng tháng / phát sinh";
+
   return (
     <div className="vtd-side-text">
       <div>
@@ -1012,7 +1117,11 @@ function SidebarText({ icon, title, text }) {
         <span>{title}</span>
       </div>
 
-      <p>{formatCommaSeparatedLines(text) || "Chưa cập nhật"}</p>
+      {isMonthlyCosts ? (
+        <MonthlyCostsTable text={text} />
+      ) : (
+        <p>{vtdSplitItems(text).join("\n") || "Chưa cập nhật"}</p>
+      )}
     </div>
   );
 }
@@ -2496,6 +2605,263 @@ const DETAIL_STYLES = `
 
   .vtd-price-value {
     font-size: 22px;
+  }
+}
+
+/* VTD_INTERIOR_COSTS_V2 */
+
+/* Nội thất bàn giao: cột 5 mục */
+.vtd-interior-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 16px 15px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.vtd-interior-column {
+  display: flex;
+  flex: 1 0 145px;
+  flex-direction: column;
+  gap: 11px;
+
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vtd-interior-item {
+  position: relative;
+  min-width: 0;
+  padding-left: 14px;
+
+  color: #364152;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.vtd-interior-item::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: .65em;
+
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+
+  background: #303947;
+}
+
+/* Chi phí hàng tháng / phát sinh */
+.vtd-monthly-costs {
+  padding: 0 11px 4px;
+}
+
+.vtd-monthly-cost-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+
+  min-width: 0;
+  padding: 11px 0;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.vtd-monthly-cost-row:last-child {
+  border-bottom: 0;
+}
+
+.vtd-monthly-cost-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #465160;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.vtd-monthly-cost-value {
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 4px;
+
+  max-width: 57%;
+  text-align: right;
+}
+
+.vtd-monthly-cost-value strong {
+  color: #222b37;
+  font-size: 13px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.vtd-monthly-cost-value small {
+  color: #929aa6;
+  font-size: 10px;
+  line-height: 1.5;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Nới nhẹ sidebar giá trên desktop */
+@media (min-width: 1101px) {
+  .vtd-page .vtd-layout {
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 18px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .vtd-page .vtd-layout {
+    grid-template-columns: minmax(0, 1fr) 294px;
+    gap: 15px;
+  }
+}
+
+/* Mobile giữ sidebar toàn chiều ngang */
+@media (max-width: 900px) {
+  .vtd-page .vtd-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vtd-page .vtd-sidebar {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .vtd-interior-columns {
+    gap: 15px;
+    padding: 13px;
+  }
+
+  .vtd-interior-column {
+    flex-basis: 140px;
+  }
+
+  .vtd-monthly-cost-row {
+    gap: 8px;
+  }
+
+  .vtd-monthly-cost-value {
+    max-width: 60%;
+  }
+}
+
+/* FIX_MONTHLY_COSTS_LAYOUT_V3 */
+
+/*
+ * Khắc phục selector cũ:
+ * .vtd-side-text > div
+ * đang làm bảng chi phí trở thành flex.
+ */
+
+.vtd-page .vtd-side-text > .vtd-monthly-costs {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px 4px;
+  background: #ffffff;
+  color: #465160;
+  font-weight: 400;
+}
+
+/* Mỗi khoản phí nằm trên một hàng riêng */
+.vtd-page .vtd-side-text .vtd-monthly-cost-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: baseline;
+  column-gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 0;
+
+  border-bottom: 1px solid #e9edf1;
+  background: transparent;
+}
+
+.vtd-page .vtd-side-text
+.vtd-monthly-cost-row:last-child {
+  border-bottom: 0;
+}
+
+/* Tên phí nằm bên trái, chữ bình thường */
+.vtd-page .vtd-side-text .vtd-monthly-cost-label {
+  display: block;
+  min-width: 0;
+  color: #485361;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* Số tiền và đơn vị nằm bên phải */
+.vtd-page .vtd-side-text .vtd-monthly-cost-value {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+
+  min-width: 0;
+  max-width: none;
+  margin-left: auto;
+
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Số tiền in đậm */
+.vtd-page .vtd-side-text
+.vtd-monthly-cost-value strong {
+  color: #202936;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.4;
+}
+
+/* Đơn vị màu xám */
+.vtd-page .vtd-side-text
+.vtd-monthly-cost-value small {
+  color: #929aa6;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Màn hình nhỏ */
+@media (max-width: 390px) {
+  .vtd-page .vtd-side-text > .vtd-monthly-costs {
+    padding: 0 9px 3px;
+  }
+
+  .vtd-page .vtd-side-text .vtd-monthly-cost-row {
+    column-gap: 7px;
+  }
+
+  .vtd-page .vtd-side-text .vtd-monthly-cost-label {
+    font-size: 11px;
+  }
+
+  .vtd-page .vtd-side-text
+  .vtd-monthly-cost-value strong {
+    font-size: 12px;
+  }
+
+  .vtd-page .vtd-side-text
+  .vtd-monthly-cost-value small {
+    font-size: 9px;
   }
 }
 `;
