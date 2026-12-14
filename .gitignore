@@ -178,3 +178,7 @@ __pycache__/
 
 # Allow backend environment template
 !backend/.env.example
+
+# Allow deployment environment configuration
+!frontend/.env
+!backend/.env
