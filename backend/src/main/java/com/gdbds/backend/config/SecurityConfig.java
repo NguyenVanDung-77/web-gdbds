@@ -1,22 +1,27 @@
+
 package com.gdbds.backend.config;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
+import com.gdbds.backend.security.ApiRateLimitFilter;
 import com.gdbds.backend.security.JwtAccessDeniedHandler;
 import com.gdbds.backend.security.JwtAuthenticationEntryPoint;
 import com.gdbds.backend.security.JwtAuthenticationFilter;
-
-import org.springframework.security.config.Customizer;
-
 
 @Configuration
 public class SecurityConfig {
@@ -29,7 +34,6 @@ public class SecurityConfig {
 
     private final JwtAccessDeniedHandler
             accessDeniedHandler;
-
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
@@ -47,7 +51,6 @@ public class SecurityConfig {
                 accessDeniedHandler;
     }
 
-
     // =====================================================
     // PASSWORD ENCODER
     // =====================================================
@@ -55,11 +58,27 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
 
-        return new BCryptPasswordEncoder(
-                12
-        );
+        return new BCryptPasswordEncoder(12);
     }
 
+    // =====================================================
+    // TRÁNH ĐĂNG KÝ JWT FILTER HAI LẦN
+    // =====================================================
+
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter>
+            jwtFilterRegistration() {
+
+        FilterRegistrationBean<JwtAuthenticationFilter>
+                registration =
+                new FilterRegistrationBean<>(
+                        jwtAuthenticationFilter
+                );
+
+        registration.setEnabled(false);
+
+        return registration;
+    }
 
     // =====================================================
     // SECURITY FILTER CHAIN
@@ -72,30 +91,20 @@ public class SecurityConfig {
 
         http
 
-                // =================================================
-                // API SỬ DỤNG JWT
-                // =================================================
+                // CORS
+                .cors(Customizer.withDefaults())
 
-.cors(
-        Customizer.withDefaults()
-)
-                .csrf(
-                        AbstractHttpConfigurer::disable
-                )
+                // API sử dụng JWT Bearer,
+                // không xác thực bằng cookie
+                .csrf(AbstractHttpConfigurer::disable)
 
-                .formLogin(
-                        AbstractHttpConfigurer::disable
-                )
+                .formLogin(AbstractHttpConfigurer::disable)
 
-                .httpBasic(
-                        AbstractHttpConfigurer::disable
-                )
+                .httpBasic(AbstractHttpConfigurer::disable)
 
+                .logout(AbstractHttpConfigurer::disable)
 
-                // =================================================
-                // KHÔNG DÙNG HTTP SESSION
-                // =================================================
-
+                // Không sử dụng HTTP Session
                 .sessionManagement(
                         session ->
                                 session.sessionCreationPolicy(
@@ -103,24 +112,50 @@ public class SecurityConfig {
                                 )
                 )
 
+                // =================================================
+                // SECURITY HEADERS
+                // =================================================
+
+                .headers(
+                        headers -> headers
+
+                                .contentTypeOptions(
+                                        Customizer.withDefaults()
+                                )
+
+                                .frameOptions(
+                                        frame -> frame.deny()
+                                )
+
+                                .cacheControl(
+                                        Customizer.withDefaults()
+                                )
+
+                                .referrerPolicy(
+                                        referrer ->
+                                                referrer.policy(
+                                                        ReferrerPolicyHeaderWriter
+                                                                .ReferrerPolicy
+                                                                .STRICT_ORIGIN_WHEN_CROSS_ORIGIN
+                                                )
+                                )
+                )
 
                 // =================================================
-                // XỬ LÝ 401 / 403
+                // XỬ LÝ LỖI 401 VÀ 403
                 // =================================================
 
                 .exceptionHandling(
-                        exception ->
-                                exception
+                        exception -> exception
 
-                                        .authenticationEntryPoint(
-                                                authenticationEntryPoint
-                                        )
+                                .authenticationEntryPoint(
+                                        authenticationEntryPoint
+                                )
 
-                                        .accessDeniedHandler(
-                                                accessDeniedHandler
-                                        )
+                                .accessDeniedHandler(
+                                        accessDeniedHandler
+                                )
                 )
-
 
                 // =================================================
                 // PHÂN QUYỀN
@@ -129,63 +164,32 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         auth -> auth
 
-
-                                // =========================================
-                                // SYSTEM PUBLIC
-                                // =========================================
-
+                                // Health Check
                                 .requestMatchers(
                                         "/error",
                                         "/api/health"
                                 )
                                 .permitAll()
 
-
-                                // =========================================
-                                // AUTH PUBLIC
-                                //
-                                // Không cần JWT vì đây là nơi tạo JWT.
-                                //
-                                // 1. Register thường
-                                // 2. Login email/password
-                                // 3. Login Google
-                                // =========================================
-
+                                // Đăng ký, đăng nhập
                                 .requestMatchers(
                                         HttpMethod.POST,
-
                                         "/api/auth/register",
                                         "/api/auth/login",
                                         "/api/auth/google"
                                 )
                                 .permitAll()
 
-
-                                // =========================================
-                                // PUBLIC AUTO TRANSLATION
-                                // Khách chưa đăng nhập vẫn được dịch ngôn ngữ
-                                // =========================================
-
+                                // Dịch thuật
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/i18n/translate"
                                 )
                                 .permitAll()
 
-                                // =========================================
-                                // WEBSITE PUBLIC
-                                //
-                                // Khách chưa đăng nhập vẫn được xem:
-                                // - Bất động sản
-                                // - Dự án
-                                // - Loại BĐS
-                                // - Tiện ích
-                                // - Tin tức
-                                // =========================================
-
+                                // Website công khai
                                 .requestMatchers(
                                         HttpMethod.GET,
-
                                         "/api/properties/**",
                                         "/api/projects/**",
                                         "/api/property-types/**",
@@ -194,185 +198,89 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-
-                                // =========================================
-                                // ẢNH PUBLIC
-                                // =========================================
-
+                                // Hình ảnh công khai
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/uploads/**"
                                 )
                                 .permitAll()
 
-
-                                // =========================================
-                                // YÊU CẦU TƯ VẤN
-                                //
-                                // Hiện tại vẫn cho phép khách chưa login
-                                // gửi yêu cầu tư vấn.
-                                //
-                                // Agent sẽ xử lý qua /api/agent/**
-                                // =========================================
-
+                                // Gửi yêu cầu tư vấn
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/inquiries"
                                 )
                                 .permitAll()
 
-
-                                // =========================================
-                                // KÝ GỬI BẤT ĐỘNG SẢN
-                                //
-                                // BẮT BUỘC PHẢI ĐĂNG NHẬP.
-                                //
-                                // Có thể login bằng:
-                                // - Email + Password
-                                // - Google
-                                //
-                                // Cả hai đều nhận JWT GDBDS.
-                                // =========================================
-
+                                // Ký gửi phải đăng nhập
                                 .requestMatchers(
                                         HttpMethod.POST,
-
                                         "/api/consignments",
                                         "/api/consignments/submit"
                                 )
                                 .authenticated()
 
-
-                                // =========================================
                                 // ADMIN DASHBOARD
-                                // =========================================
-
                                 .requestMatchers(
                                         "/api/admin/dashboard",
                                         "/api/admin/dashboard/**"
                                 )
-                                .hasRole(
-                                        "ADMIN"
-                                )
+                                .hasRole("ADMIN")
 
-
-                                // =========================================
-                                // ADMIN - USERS
-                                // =========================================
-
+                                // ADMIN quản lý tài khoản
                                 .requestMatchers(
                                         "/api/admin/users",
                                         "/api/admin/users/**"
                                 )
-                                .hasRole(
-                                        "ADMIN"
-                                )
+                                .hasRole("ADMIN")
 
-
-                                // =========================================
-                                // ADMIN - AGENTS
-                                //
-                                // Admin được:
-                                // USER → AGENT
-                                // AGENT → USER
-                                // BLOCK / ACTIVE...
-                                // =========================================
-
+                                // ADMIN quản lý Agent
                                 .requestMatchers(
                                         "/api/admin/agents",
                                         "/api/admin/agents/**"
                                 )
-                                .hasRole(
-                                        "ADMIN"
-                                )
+                                .hasRole("ADMIN")
 
-
-                                // =========================================
-                                // CHẶN ADMIN BUSINESS API CŨ
-                                //
-                                // Admin KHÔNG quản lý:
-                                // - properties
-                                // - projects
-                                // - images
-                                // - inquiries
-                                // - consignments
-                                //
-                                // Các nghiệp vụ trên chuyển sang Agent.
-                                // =========================================
-
+                                // Chặn API Admin cũ
                                 .requestMatchers(
                                         "/api/admin/**"
                                 )
                                 .denyAll()
 
-
-                                // =========================================
-                                // AGENT BUSINESS API
-                                //
-                                // Chỉ tài khoản role AGENT.
-                                //
-                                // Ví dụ:
-                                //
-                                // /api/agent/properties/**
-                                // /api/agent/projects/**
-                                // /api/agent/consignments/**
-                                // /api/agent/inquiries/**
-                                // =========================================
-
+                                // Nghiệp vụ Agent
                                 .requestMatchers(
                                         "/api/agent/**"
                                 )
-                                .hasRole(
-                                        "AGENT"
-                                )
+                                .hasRole("AGENT")
 
-
-                                // =========================================
-                                // FAVORITES
-                                //
-                                // USER phải login.
-                                // =========================================
-
+                                // Yêu thích bất động sản
                                 .requestMatchers(
                                         "/api/favorites/**"
                                 )
                                 .authenticated()
 
-
-                                // =========================================
-                                // USER PROFILE
-                                //
-                                // Ví dụ:
-                                //
-                                // GET /api/users/me
-                                // PUT /api/users/change-password
-                                //
-                                // Rơi xuống authenticated().
-                                // =========================================
-
-
-                                // =========================================
-                                // API CÒN LẠI
-                                //
-                                // Bắt buộc có JWT.
-                                //
-                                // LUÔN PHẢI ĐẶT CUỐI CÙNG.
-                                // =========================================
-
+                                // API còn lại phải đăng nhập
                                 .anyRequest()
                                 .authenticated()
                 )
 
-
                 // =================================================
-                // JWT FILTER
+                // JWT AUTHENTICATION FILTER
                 // =================================================
 
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
-                );
+                )
 
+                // =================================================
+                // RATE LIMIT FILTER
+                // =================================================
+
+                .addFilterBefore(
+                        new ApiRateLimitFilter(),
+                        JwtAuthenticationFilter.class
+                );
 
         return http.build();
     }

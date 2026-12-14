@@ -90,12 +90,14 @@ import AgentConsignmentsPage
   from "./pages/agent/AgentConsignmentsPage";
 
 // =====================================================
-// BAO VE HANH DONG TU VAN
+// BAO VE HANH DONG GUI YEU CAU TU VAN BAT DONG SAN
 //
-// Khach chua dang nhap VAN xem duoc chi tiet BDS
-// va danh sach chuyen vien.
+// Khach chua dang nhap van xem duoc chi tiet BDS.
 //
-// Chi chuyen sang Login khi bam nut gui tu van.
+// Chi chuyen sang Login khi gui yeu cau tu van.
+//
+// Trang danh sach chuyen vien duoc truy cap cong khai,
+// khong yeu cau dang nhap khi xem Hotline va Zalo.
 // =====================================================
 
 function LoginRequiredActions({
@@ -138,40 +140,34 @@ function LoginRequiredActions({
     return false;
   };
 
-  // Bat click truoc khi component con xu ly.
+  // ===================================================
+  // KIEM TRA KHI BAM NUT GUI YEU CAU TU VAN
+  // ===================================================
+
   const handleClickCapture = (event) => {
+    if (scope !== "property") {
+      return;
+    }
+
     const target = event.target;
 
     if (!(target instanceof Element)) {
       return;
     }
 
-    // Chon chuyen vien trong trang Tu van.
-    if (scope === "consultants") {
-      const consultantAction = target.closest(
-        ".vt-consult-card, .vt-consult-contact-option"
-      );
+    const inquiryButton = target.closest(
+      ".pd-inquiry-submit, .vtd-inquiry-form button[type='submit'], .pd-inquiry-form button[type='submit']"
+    );
 
-      if (consultantAction) {
-        requireAuthentication(event);
-      }
-
-      return;
-    }
-
-    // Gui tu van trong chi tiet bat dong san.
-    if (scope === "property") {
-      const inquiryButton = target.closest(
-        ".pd-inquiry-submit, .vtd-inquiry-form button[type='submit'], .pd-inquiry-form button[type='submit']"
-      );
-
-      if (inquiryButton) {
-        requireAuthentication(event);
-      }
+    if (inquiryButton) {
+      requireAuthentication(event);
     }
   };
 
-  // Chan submit neu khach chua dang nhap.
+  // ===================================================
+  // CHAN SUBMIT NEU KHACH CHUA DANG NHAP
+  // ===================================================
+
   const handleSubmitCapture = (event) => {
     if (scope !== "property") {
       return;
@@ -189,8 +185,11 @@ function LoginRequiredActions({
     }
   };
 
-  // Xu ly khi nguoi dung nhan Enter trong form.
-  // Khong bat Enter trong textarea de van xuong dong.
+  // ===================================================
+  // XU LY KHI NGUOI DUNG NHAN ENTER TRONG FORM
+  // KHONG BAT ENTER TRONG TEXTAREA
+  // ===================================================
+
   const handleKeyDownCapture = (event) => {
     if (
       scope !== "property" ||
@@ -312,18 +311,16 @@ export default function App() {
         />
 
         {/* ===========================================
-            TU VAN
+            TU VAN - CONG KHAI
+
             Ai cung xem duoc danh sach chuyen vien.
-            Chon chuyen vien phai dang nhap.
+            Ai cung xem duoc thong tin lien he.
+            Goi Hotline va Zalo khong can dang nhap.
         =========================================== */}
 
         <Route
           path="/consultants"
-          element={
-            <LoginRequiredActions scope="consultants">
-              <ConsultantsPage />
-            </LoginRequiredActions>
-          }
+          element={<ConsultantsPage />}
         />
 
         {/* ===========================================

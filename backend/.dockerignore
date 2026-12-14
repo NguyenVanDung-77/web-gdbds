@@ -1,0 +1,59 @@
+
+# GIT
+
+.git
+.gitignore
+
+# IDE
+
+.idea
+.vscode
+.settings
+.project
+.classpath
+
+# BUILD OUTPUT
+
+target/
+*.class
+
+# ENVIRONMENT
+
+.env
+.env.*
+**/.env
+**/.env.*
+
+# SECRETS
+
+secrets/
+credentials/
+**/secrets/
+**/credentials/
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+
+# DATABASE BACKUPS
+
+**/*.sql
+**/*.sql.gz
+backups/
+
+# LOCAL FILES
+
+uploads/
+logs/
+**/*.log
+
+# ARCHIVES
+
+*.zip
+*.rar
+*.7z
+
+# OPERATING SYSTEM
+
+.DS_Store
+Thumbs.db

@@ -4,6 +4,9 @@ import {
   useState,
 } from "react";
 
+import { safeExternalUrl } from "../utils/safeUrl";
+
+
 import {
   AlertCircle,
   ArrowRight,
@@ -23,7 +26,15 @@ import {
 
 
 const NEWS_API_URL =
-  "https://newsdata.io/api/1/latest";
+
+  (
+    import.meta.env.VITE_API_BASE_URL
+    || "/api"
+  )
+
+    .replace(/\/+$/, "")
+
+  + "/articles/news";
 
 
 /* =====================================================
@@ -162,9 +173,7 @@ export default function NewsPage() {
     useState(null);
 
 
-  const apiKey =
-    import.meta.env
-      .VITE_NEWS_API_KEY;
+ 
 
 
   /* ===================================================
@@ -238,222 +247,157 @@ export default function NewsPage() {
      LOAD NEWS
   =================================================== */
 
-  const loadNews =
-    async ({
-      append = false,
-      page = null,
-    } = {}) => {
+  
+const loadNews = async ({
 
-      if (
-        !apiKey
-      ) {
+  append = false,
 
-        setLoading(
-          false
-        );
+  page = null,
 
-        setLoadingMore(
-          false
-        );
+} = {}) => {
 
-        setError(
-          "Chưa cấu hình VITE_NEWS_API_KEY trong file .env."
-        );
+  try {
 
-        return;
-      }
+    if (append) {
 
+      setLoadingMore(true);
 
-      try {
+    } else {
 
-        if (
-          append
-        ) {
+      setLoading(true);
 
-          setLoadingMore(
-            true
-          );
+      setArticles([]);
+    }
 
-        } else {
+    setError("");
 
-          setLoading(
-            true
-          );
+    const params =
+      new URLSearchParams();
 
-          setArticles([]);
+    params.set(
+
+      "filter",
+
+      activeFilter
+    );
+
+    params.set(
+
+      "search",
+
+      sanitizeSearchTerm(searchTerm)
+        .slice(0, 30)
+    );
+
+    if (page) {
+
+      params.set("page", page);
+    }
+
+    const response =
+      await fetch(
+
+        `${NEWS_API_URL}?${params.toString()}`,
+
+        {
+
+          credentials: "omit",
+
+          headers: {
+
+            Accept: "application/json",
+          },
+
+          signal:
+            AbortSignal.timeout(15000),
         }
+      );
 
+    const responseData =
+      await response.json();
 
-        setError("");
+    if (
 
+      !response.ok
 
-        const params =
-          new URLSearchParams();
+      || responseData?.status === "error"
+    ) {
 
+      throw new Error(
+        getApiError(responseData)
+      );
+    }
 
-        params.set(
-          "apikey",
-          apiKey
-        );
+    const incoming =
 
+      Array.isArray(responseData?.results)
 
-        params.set(
-          "qInTitle",
-          currentQuery
-        );
+        ? responseData.results
 
+        : [];
 
-        params.set(
-          "country",
-          "VI"
-        );
+    const realEstateArticles = incoming
 
+      .filter(
 
-        params.set(
-          "language",
-          "vi"
-        );
+        (article) =>
 
+          article?.title
 
-        params.set(
-          "size",
-          "10"
-        );
+          && isRealEstateArticle(article)
+      )
 
+      .map((article, index) => ({
 
-        params.set(
-          "removeduplicate",
-          "1"
-        );
+        ...article,
 
+        link:
+          safeExternalUrl(article.link),
 
-        if (
-          page
-        ) {
+        image_url:
+          safeExternalUrl(article.image_url),
 
-          params.set(
-            "page",
-            page
-          );
-        }
+        _localId:
 
+          article.article_id
 
-        const response =
-          await fetch(
-            `${NEWS_API_URL}?${params.toString()}`
-          );
+          || article.link
 
+          || `${article.title}-${index}`,
+      }));
 
-        const responseData =
-          await response.json();
+    setArticles((current) => {
 
+      const merged = append
 
-        if (
-          !response.ok
-          ||
-          responseData?.status
-          ===
-          "error"
-        ) {
+        ? [...current, ...realEstateArticles]
 
-          throw new Error(
-            getApiError(
-              responseData
-            )
-          );
-        }
+        : realEstateArticles;
 
+      return removeDuplicates(merged);
+    });
 
-        const incoming =
-          Array.isArray(
-            responseData?.results
-          )
-            ? responseData.results
-            : [];
+    setNextPage(
+      responseData?.nextPage || null
+    );
 
+  } catch (error) {
 
-        const realEstateArticles =
-          incoming
-            .filter(
-              (article) =>
-                article?.title
-                &&
-                isRealEstateArticle(
-                  article
-                )
-            )
-            .map(
-              (
-                article,
-                index
-              ) => ({
+    setError(
 
-                ...article,
+      error?.message
 
-                _localId:
-                  article.article_id
-                  ||
-                  article.link
-                  ||
-                  `${article.title}-${index}`,
-              })
-            );
+      || "Không thể tải thông tin bất động sản."
+    );
 
+  } finally {
 
-        setArticles(
-          (current) => {
+    setLoading(false);
 
-            const merged =
-              append
-                ? [
-                    ...current,
-                    ...realEstateArticles,
-                  ]
-                : realEstateArticles;
+    setLoadingMore(false);
+  }
+};
 
-
-            return removeDuplicates(
-              merged
-            );
-          }
-        );
-
-
-        setNextPage(
-          responseData?.nextPage
-          ||
-          null
-        );
-
-
-      } catch (
-        loadError
-      ) {
-
-        console.error(
-          "News API error:",
-          loadError
-        );
-
-
-        setError(
-          loadError?.message
-          ||
-          "Không thể tải thông tin bất động sản."
-        );
-
-
-      } finally {
-
-        setLoading(
-          false
-        );
-
-        setLoadingMore(
-          false
-        );
-      }
-    };
 
 
   /* ===================================================

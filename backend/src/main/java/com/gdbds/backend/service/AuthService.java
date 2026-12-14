@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.service;
 
 import java.util.Locale;
@@ -9,40 +10,45 @@ import org.springframework.transaction.annotation.Transactional;
 import com.gdbds.backend.dto.request.GoogleLoginRequest;
 import com.gdbds.backend.dto.request.LoginRequest;
 import com.gdbds.backend.dto.request.RegisterRequest;
+
 import com.gdbds.backend.dto.response.AuthResponse;
 import com.gdbds.backend.dto.response.GoogleProfile;
 import com.gdbds.backend.dto.response.UserResponse;
+
 import com.gdbds.backend.entity.User;
+
 import com.gdbds.backend.enums.Role;
 import com.gdbds.backend.enums.UserStatus;
+
 import com.gdbds.backend.exception.BadRequestException;
 import com.gdbds.backend.exception.DuplicateResourceException;
 import com.gdbds.backend.exception.UnauthorizedException;
-import com.gdbds.backend.repository.UserRepository;
-import com.gdbds.backend.security.JwtService;
 
+import com.gdbds.backend.repository.UserRepository;
+
+import com.gdbds.backend.security.JwtService;
 
 @Service
 public class AuthService {
 
-    private final UserRepository
-            userRepository;
+    private final UserRepository userRepository;
 
-    private final PasswordEncoder
-            passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    private final JwtService
-            jwtService;
+    private final JwtService jwtService;
 
-    private final GoogleTokenService
-            googleTokenService;
-
+    private final GoogleTokenService googleTokenService;
 
     public AuthService(
+
             UserRepository userRepository,
+
             PasswordEncoder passwordEncoder,
+
             JwtService jwtService,
+
             GoogleTokenService googleTokenService
+
     ) {
 
         this.userRepository =
@@ -58,7 +64,6 @@ public class AuthService {
                 googleTokenService;
     }
 
-
     // =====================================================
     // REGISTER LOCAL
     // =====================================================
@@ -73,7 +78,6 @@ public class AuthService {
                         request.email()
                 );
 
-
         if (
                 userRepository
                         .existsByEmailIgnoreCase(
@@ -86,22 +90,13 @@ public class AuthService {
             );
         }
 
-
-        User user =
-                new User();
-
+        User user = new User();
 
         user.setFullName(
-                request
-                        .fullName()
-                        .trim()
+                request.fullName().trim()
         );
 
-
-        user.setEmail(
-                email
-        );
-
+        user.setEmail(email);
 
         user.setPhone(
                 trimToNull(
@@ -109,59 +104,27 @@ public class AuthService {
                 )
         );
 
-
         user.setPasswordHash(
                 passwordEncoder.encode(
                         request.password()
                 )
         );
 
+        user.setGoogleSubject(null);
 
-        /*
-         * Tài khoản đăng ký thông thường.
-         *
-         * Chưa liên kết Google.
-         */
-        user.setGoogleSubject(
-                null
-        );
+        user.setEmailVerified(false);
 
+        // Public register luôn là USER.
 
-        /*
-         * Đăng ký email/password hiện tại
-         * chưa có bước xác thực email.
-         */
-        user.setEmailVerified(
-                false
-        );
+        user.setRole(Role.USER);
 
-
-        /*
-         * Public register LUÔN là USER.
-         *
-         * Không cho frontend truyền role.
-         */
-        user.setRole(
-                Role.USER
-        );
-
-
-        user.setStatus(
-                UserStatus.ACTIVE
-        );
-
+        user.setStatus(UserStatus.ACTIVE);
 
         User savedUser =
-                userRepository.save(
-                        user
-                );
+                userRepository.save(user);
 
-
-        return toResponse(
-                savedUser
-        );
+        return toResponse(savedUser);
     }
-
 
     // =====================================================
     // LOGIN EMAIL + PASSWORD
@@ -177,23 +140,16 @@ public class AuthService {
                         request.email()
                 );
 
-
         User user =
                 userRepository
-                        .findByEmailIgnoreCase(
-                                email
-                        )
+                        .findByEmailIgnoreCase(email)
+
                         .orElseThrow(
                                 () ->
                                         new UnauthorizedException(
                                                 "Email hoặc mật khẩu không chính xác"
                                         )
                         );
-
-
-        // =================================================
-        // KIỂM TRA STATUS
-        // =================================================
 
         if (
                 user.getStatus()
@@ -205,41 +161,23 @@ public class AuthService {
             );
         }
 
-
-        // =================================================
-        // GOOGLE-ONLY ACCOUNT
-        // =================================================
-
-        /*
-         * User được tạo bằng Google lần đầu sẽ:
-         *
-         * passwordHash = null
-         *
-         * Vì vậy không được gọi
-         * passwordEncoder.matches() với passwordHash null.
-         */
         if (
-                user.getPasswordHash()
-                        == null
-                ||
-                user.getPasswordHash()
-                        .isBlank()
+                user.getPasswordHash() == null
+
+                || user.getPasswordHash().isBlank()
         ) {
 
             throw new UnauthorizedException(
                     "Tài khoản này đăng nhập bằng Google. "
-                            + "Vui lòng chọn Tiếp tục với Google."
+                    + "Vui lòng chọn Tiếp tục với Google."
             );
         }
 
-
-        // =================================================
-        // CHECK PASSWORD
-        // =================================================
-
         if (
                 !passwordEncoder.matches(
+
                         request.password(),
+
                         user.getPasswordHash()
                 )
         ) {
@@ -249,19 +187,11 @@ public class AuthService {
             );
         }
 
-
-        /*
-         * Password login và Google login
-         * dùng chung một hàm tạo JWT.
-         */
-        return buildAuthResponse(
-                user
-        );
+        return buildAuthResponse(user);
     }
 
-
     // =====================================================
-    // LOGIN GOOGLE
+    // SECURE GOOGLE LOGIN
     // =====================================================
 
     @Transactional
@@ -278,224 +208,141 @@ public class AuthService {
                         request.credential()
                 );
 
-
         String googleEmail =
                 normalizeEmail(
                         google.email()
                 );
 
-
         // =================================================
-        // 2. TÌM BẰNG GOOGLE SUBJECT
+        // 2. FIND USER BY GOOGLE SUBJECT
         // =================================================
 
         User user =
                 userRepository
+
                         .findByGoogleSubject(
                                 google.subject()
                         )
+
                         .orElse(null);
 
-
         // =================================================
-        // 3. CHƯA LINK GOOGLE
-        //    → TÌM TIẾP BẰNG EMAIL
+        // 3. EXISTING GOOGLE ACCOUNT
         // =================================================
 
-        if (user == null) {
+        if (user != null) {
 
-            user =
-                    userRepository
-                            .findByEmailIgnoreCase(
-                                    googleEmail
-                            )
-                            .orElse(null);
+            ensureActive(user);
 
+            // Không tự động đổi email khi Google
+            // trả về email khác email trong hệ thống.
 
-            // =============================================
-            // EMAIL ĐÃ CÓ TRONG DATABASE
-            //
-            // Ví dụ:
-            //
-            // User trước đây đăng ký:
-            // abc@gmail.com + password
-            //
-            // Bây giờ login Google bằng:
-            // abc@gmail.com
-            //
-            // → LINK vào User cũ.
-            // → KHÔNG tạo User thứ hai.
-            // =============================================
-
-            if (user != null) {
-
-                if (
-                        user.getGoogleSubject()
-                                != null
-                                &&
-                        !user.getGoogleSubject()
-                                .equals(
-                                        google.subject()
-                                )
-                ) {
-
-                    throw new BadRequestException(
-                            "Email này đã được liên kết với tài khoản Google khác"
-                    );
-                }
-
-
-                user.setGoogleSubject(
-                        google.subject()
-                );
-
-
-                user.setEmailVerified(
-                        true
-                );
-
-
-                /*
-                 * Nếu account cũ chưa có avatar,
-                 * lấy avatar từ Google.
-                 */
-                if (
-                        (
-                            user.getAvatarUrl()
-                                    == null
-                            ||
-                            user.getAvatarUrl()
-                                    .isBlank()
-                        )
-                        &&
-                        google.avatarUrl()
-                                != null
-                        &&
-                        !google.avatarUrl()
-                                .isBlank()
-                ) {
-
-                    user.setAvatarUrl(
-                            google.avatarUrl()
-                    );
-                }
-
-
-                /*
-                 * Không đổi ROLE.
-                 *
-                 * Nếu Admin đã đổi:
-                 *
-                 * USER → AGENT
-                 *
-                 * thì nó vẫn là AGENT.
-                 */
-                user =
-                        userRepository.save(
-                                user
-                        );
-            }
-        }
-
-
-        // =================================================
-        // 4. GMAIL HOÀN TOÀN MỚI
-        //
-        // KHÔNG CẦN REGISTER
-        // =================================================
-
-        if (user == null) {
-
-            user =
-                    new User();
-
-
-            String googleName =
-                    trimToNull(
-                            google.fullName()
-                    );
-
-
-            user.setFullName(
-
-                    googleName != null
-
-                            ? googleName
-
-                            : googleEmail
-            );
-
-
-            user.setEmail(
-                    googleEmail
-            );
-
-
-            /*
-             * Google Sign-In không cung cấp
-             * số điện thoại trong flow này.
-             *
-             * User có thể nhập SĐT lúc ký gửi.
-             */
-            user.setPhone(
-                    null
-            );
-
-
-            /*
-             * Google-only account không có password.
-             */
-            user.setPasswordHash(
-                    null
-            );
-
-
-            user.setGoogleSubject(
-                    google.subject()
-            );
-
-
-            /*
-             * Google đã xác minh email.
-             */
-            user.setEmailVerified(
-                    true
-            );
-
-
-            user.setAvatarUrl(
-                    trimToNull(
-                            google.avatarUrl()
+            if (
+                    !googleEmail.equalsIgnoreCase(
+                            user.getEmail()
                     )
-            );
+            ) {
 
+                throw new UnauthorizedException(
+                        "Thông tin tài khoản Google đã thay đổi. "
+                        + "Vui lòng liên hệ bộ phận hỗ trợ."
+                );
+            }
 
-            /*
-             * Google đăng nhập lần đầu
-             * LUÔN tạo USER.
-             *
-             * Chỉ Admin mới đổi USER → AGENT.
-             */
-            user.setRole(
-                    Role.USER
-            );
-
-
-            user.setStatus(
-                    UserStatus.ACTIVE
-            );
-
-
-            user =
-                    userRepository.save(
-                            user
-                    );
+            return buildAuthResponse(user);
         }
 
+        // =================================================
+        // 4. PREVENT AUTOMATIC ACCOUNT LINKING
+        // =================================================
+
+        if (
+                userRepository
+                        .existsByEmailIgnoreCase(
+                                googleEmail
+                        )
+        ) {
+
+            // Tuyệt đối không tự động liên kết
+            // Google Subject vào tài khoản cũ.
+
+            throw new UnauthorizedException(
+
+                    "Không thể đăng nhập bằng Google với tài khoản này. "
+                    + "Vui lòng sử dụng phương thức đăng nhập ban đầu."
+            );
+        }
 
         // =================================================
-        // 5. ACCOUNT STATUS
+        // 5. VERIFY EMAIL OWNERSHIP
         // =================================================
+
+        if (!google.authoritativeEmail()) {
+
+            throw new UnauthorizedException(
+
+                    "Không thể xác nhận quyền sở hữu email này. "
+                    + "Vui lòng sử dụng tài khoản Gmail, "
+                    + "Google Workspace hoặc đăng ký thông thường."
+            );
+        }
+
+        // =================================================
+        // 6. CREATE NEW GOOGLE USER
+        // =================================================
+
+        User newUser = new User();
+
+        String googleName =
+                trimToNull(
+                        google.fullName()
+                );
+
+        newUser.setFullName(
+
+                googleName != null
+
+                        ? googleName
+
+                        : googleEmail
+        );
+
+        newUser.setEmail(googleEmail);
+
+        newUser.setPhone(null);
+
+        newUser.setPasswordHash(null);
+
+        newUser.setGoogleSubject(
+                google.subject()
+        );
+
+        newUser.setEmailVerified(true);
+
+        newUser.setAvatarUrl(
+                trimToNull(
+                        google.avatarUrl()
+                )
+        );
+
+        // Không nhận role từ Google hoặc Frontend.
+        // Google Login lần đầu luôn tạo USER.
+
+        newUser.setRole(Role.USER);
+
+        newUser.setStatus(UserStatus.ACTIVE);
+
+        User savedUser =
+                userRepository.save(newUser);
+
+        return buildAuthResponse(savedUser);
+    }
+
+    // =====================================================
+    // CHECK ACCOUNT STATUS
+    // =====================================================
+
+    private void ensureActive(User user) {
 
         if (
                 user.getStatus()
@@ -506,23 +353,10 @@ public class AuthService {
                     "Tài khoản hiện không hoạt động"
             );
         }
-
-
-        // =================================================
-        // 6. TẠO JWT GDBDS
-        // =================================================
-
-        return buildAuthResponse(
-                user
-        );
     }
-
 
     // =====================================================
     // BUILD AUTH RESPONSE
-    //
-    // CẢ LOCAL LOGIN VÀ GOOGLE LOGIN
-    // ĐỀU ĐI QUA ĐÂY.
     // =====================================================
 
     private AuthResponse buildAuthResponse(
@@ -530,10 +364,7 @@ public class AuthService {
     ) {
 
         String token =
-                jwtService.generateToken(
-                        user
-                );
-
+                jwtService.generateToken(user);
 
         return new AuthResponse(
 
@@ -541,15 +372,11 @@ public class AuthService {
 
                 "Bearer",
 
-                jwtService
-                        .getExpirationMs(),
+                jwtService.getExpirationMs(),
 
-                toResponse(
-                        user
-                )
+                toResponse(user)
         );
     }
-
 
     // =====================================================
     // USER RESPONSE
@@ -581,7 +408,6 @@ public class AuthService {
         );
     }
 
-
     // =====================================================
     // NORMALIZE EMAIL
     // =====================================================
@@ -592,8 +418,8 @@ public class AuthService {
 
         if (
                 email == null
-                ||
-                email.isBlank()
+
+                || email.isBlank()
         ) {
 
             throw new BadRequestException(
@@ -601,14 +427,19 @@ public class AuthService {
             );
         }
 
+        String normalized =
+                email.trim()
+                        .toLowerCase(Locale.ROOT);
 
-        return email
-                .trim()
-                .toLowerCase(
-                        Locale.ROOT
-                );
+        if (normalized.length() > 150) {
+
+            throw new BadRequestException(
+                    "Email không hợp lệ"
+            );
+        }
+
+        return normalized;
     }
-
 
     // =====================================================
     // TRIM TO NULL
@@ -618,17 +449,12 @@ public class AuthService {
             String value
     ) {
 
-        if (
-                value == null
-        ) {
+        if (value == null) {
 
             return null;
         }
 
-
-        String trimmed =
-                value.trim();
-
+        String trimmed = value.trim();
 
         return trimmed.isEmpty()
 

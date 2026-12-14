@@ -15,6 +15,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,209 +26,125 @@ import lombok.Setter;
 @NoArgsConstructor
 public class PropertySearchRequest {
 
-    // ==========================================
-    // 1. TIM KIEM CO BAN
-    // ==========================================
+    // TIM KIEM CO BAN
 
-    // Ten BDS, ma BDS, ten du an...
+    @Size(max = 200)
     private String keyword;
 
-    // SALE = Ban
-    // RENT = Thue
     private TransactionType transactionType;
 
-    // Du an
     @Positive
     private Long projectId;
 
-    // Loai bat dong san
     @Positive
     private Long propertyTypeId;
 
-    // Tim kiem dia chi
+    @Size(max = 255)
     private String addressKeyword;
 
+    // GIA BAN / GIA THUE
 
-    // ==========================================
-    // 2. GIA BAN / GIA THUE
-    // ==========================================
-
-    @DecimalMin(
-            value = "0.0",
-            message = "Giá tối thiểu không được âm"
-    )
+    @DecimalMin("0.0")
     private BigDecimal minPrice;
 
-    @DecimalMin(
-            value = "0.0",
-            message = "Giá tối đa không được âm"
-    )
+    @DecimalMin("0.0")
     private BigDecimal maxPrice;
 
-    // Co thuong luong hay khong
     private Boolean priceNegotiable;
 
+    // DIEN TICH
 
-    // ==========================================
-    // 3. DIEN TICH
-    // ==========================================
-
-    @DecimalMin(
-            value = "0.0",
-            message = "Diện tích tối thiểu không được âm"
-    )
+    @DecimalMin("0.0")
     private BigDecimal minArea;
 
-    @DecimalMin(
-            value = "0.0",
-            message = "Diện tích tối đa không được âm"
-    )
+    @DecimalMin("0.0")
     private BigDecimal maxArea;
 
+    // PHONG NGU / PHONG TAM / TANG
 
-    // ==========================================
-    // 4. PHONG NGU / PHONG TAM / TANG
-    // ==========================================
-
-    @Min(
-            value = 0,
-            message = "Số phòng ngủ không được âm"
-    )
+    @Min(0)
     private Integer bedrooms;
 
-    @Min(
-            value = 0,
-            message = "Số phòng tắm không được âm"
-    )
+    @Min(0)
     private Integer bathrooms;
 
-    @Min(
-            value = 0,
-            message = "Số tầng không được âm"
-    )
+    @Min(0)
     private Integer floor;
 
-
-    // ==========================================
-    // 5. HUONG BAT DONG SAN
-    // ==========================================
+    // HUONG BAT DONG SAN
 
     private Direction direction;
 
-    // Huong ban cong
     private Direction balconyDirection;
 
-
-    // ==========================================
-    // 6. NOI THAT / PHAP LY
-    // ==========================================
+    // NOI THAT / PHAP LY
 
     private FurnitureStatus furnitureStatus;
 
     private LegalStatus legalStatus;
 
-    // Tim theo noi dung mo ta noi that
+    @Size(max = 200)
     private String interiorKeyword;
 
+    // TRANG THAI
 
-    // ==========================================
-    // 7. TRANG THAI BAT DONG SAN
-    // ==========================================
-
-    // Public chi hien thi trang thai duoc phep
     private PropertyStatus status;
 
-    // BDS noi bat
     private Boolean featured;
 
-    // BDS da xac minh
     private Boolean verified;
 
+    // KHONG GIAN VA MO TA
 
-    // ==========================================
-    // 8. KHONG GIAN VA MO TA
-    // ==========================================
-
-    // Tim theo tam nhin: bien, nui, song...
+    @Size(max = 200)
     private String propertyViewKeyword;
 
-    // Tim theo noi dung mo ta
+    @Size(max = 200)
     private String descriptionKeyword;
 
+    // TIEN ICH
 
-    // ==========================================
-    // 9. TIEN ICH
-    // ==========================================
-
-    // Chon mot tien ich trong danh sach
     @Positive
     private Long amenityId;
 
-    // Tim theo tien ich trong toa nha
+    @Size(max = 200)
     private String buildingAmenitiesKeyword;
 
-    // Tim theo tien ich ngoai khu
+    @Size(max = 200)
     private String externalAmenitiesKeyword;
 
+    // DIEU KIEN CHO THUE
 
-    // ==========================================
-    // 10. DIEU KIEN CHO THUE
-    // Chi su dung khi transactionType = RENT
-    // ==========================================
-
-    // Tien coc it nhat bao nhieu thang
-    @Min(
-            value = 0,
-            message = "Số tháng cọc không được âm"
-    )
+    @Min(0)
     private Integer minDepositMonths;
 
-    // Tien coc nhieu nhat bao nhieu thang
-    @Min(
-            value = 0,
-            message = "Số tháng cọc không được âm"
-    )
+    @Min(0)
     private Integer maxDepositMonths;
 
-    // Chu ky thanh toan
-    // Vi du: 1, 2, 3, 6, 12 thang/lan
-    @Min(
-            value = 1,
-            message = "Chu kỳ thanh toán phải lớn hơn 0"
-    )
+    @Min(1)
     private Integer paymentCycleMonths;
 
-    // Tim trong phan chi phi hang thang
-    // Vi du: phi quan ly, wifi, giu xe...
+    @Size(max = 200)
     private String monthlyCostsKeyword;
 
+    // DIEU KIEN MUA BAN
 
-    // ==========================================
-    // 11. DIEU KIEN MUA BAN
-    // Chi su dung khi transactionType = SALE
-    // ==========================================
-
-    // BOOK_TRANSFER = Sang so
-    // SALE_CONTRACT_TRANSFER = Sang HDMB
     private SaleTransferType saleTransferType;
 
-    // VACANT = De trong
-    // LONG_TERM_CONTRACT = HD dai han
-    // BUSINESS = Dang kinh doanh
-    // OCCUPIED = Dang o
     private PropertyOccupancyStatus occupancyStatus;
 
-    // Tim theo phi sang nhuong
+    @Size(max = 200)
     private String transferFeeKeyword;
 
-
-    // ==========================================
-    // 12. PHAN TRANG
-    // ==========================================
+    // PHAN TRANG
 
     @Min(
             value = 0,
             message = "Trang không được âm"
+    )
+    @Max(
+            value = 1000,
+            message = "Số trang vượt quá giới hạn"
     )
     private int page = 0;
 
@@ -241,12 +158,11 @@ public class PropertySearchRequest {
     )
     private int size = 12;
 
+    // SAP XEP
 
-    // ==========================================
-    // 13. SAP XEP
-    // ==========================================
-
+    @Size(max = 50)
     private String sortBy = "createdAt";
 
+    @Size(max = 4)
     private String sortDir = "desc";
 }

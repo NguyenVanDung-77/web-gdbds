@@ -1,3 +1,8 @@
+
+# =====================================================
+# STAGE 1: BUILD BACKEND
+# =====================================================
+
 FROM maven:3.9.11-eclipse-temurin-17 AS build
 
 WORKDIR /app
@@ -11,12 +16,67 @@ COPY src ./src
 RUN mvn -B -DskipTests clean package
 
 
+# =====================================================
+# STAGE 2: PRODUCTION RUNTIME
+# =====================================================
+
 FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
-COPY --from=build /app/target/*.jar app.jar
+# =====================================================
+# CREATE NON-ROOT USER
+# =====================================================
+
+RUN groupadd --gid 10001 appgroup \
+    && useradd \
+        --uid 10001 \
+        --gid 10001 \
+        --no-create-home \
+        --shell /usr/sbin/nologin \
+        appuser
+
+# =====================================================
+# COPY APPLICATION
+# =====================================================
+
+COPY --from=build /app/target/*.jar /app/app.jar
+
+# =====================================================
+# UPLOAD DIRECTORY
+# =====================================================
+
+RUN mkdir -p /app/uploads \
+    && chown appuser:appgroup /app/uploads \
+    && chmod 750 /app/uploads \
+    && chmod 644 /app/app.jar
+
+# =====================================================
+# PRODUCTION ENVIRONMENT
+# =====================================================
+
+ENV SPRING_PROFILES_ACTIVE=prod
+
+ENV PORT=10000
+
+ENV UPLOAD_DIR=/app/uploads
+
+# =====================================================
+# RUN AS NON-ROOT
+# =====================================================
+
+USER 10001:10001
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "java -XX:MaxRAMPercentage=70.0 -Dserver.port=${PORT:-10000} -jar app.jar"]
+# =====================================================
+# START APPLICATION
+# =====================================================
+
+ENTRYPOINT ["java", \
+    "-XX:MaxRAMPercentage=50.0", \
+    "-XX:+ExitOnOutOfMemoryError", \
+    "-Djava.awt.headless=true", \
+    "-Dspring.devtools.restart.enabled=false", \
+    "-jar", \
+    "/app/app.jar"]

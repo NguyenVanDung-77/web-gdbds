@@ -22,3 +22,25 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+
+
+
+# Environment secrets
+
+.env
+.env.*
+!.env.example
+
+# Private keys
+
+*.pem
+*.key
+*.p12
+*.jks
+
+# Local credentials
+
+secrets/
+credentials/

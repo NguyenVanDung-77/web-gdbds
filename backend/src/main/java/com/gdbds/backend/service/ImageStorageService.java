@@ -1,21 +1,27 @@
+
 package com.gdbds.backend.service;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 
 import com.gdbds.backend.exception.BadRequestException;
+import com.gdbds.backend.security.ImageUploadGuard;
+import com.gdbds.backend.security.ImageUploadGuard.SafeImage;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
+import java.net.URI;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.LinkOption;
 
 import java.util.Locale;
 import java.util.Map;
@@ -25,15 +31,34 @@ import java.util.UUID;
 @Service
 public class ImageStorageService {
 
-    private static final long MAX_FILE_SIZE =
-            10L * 1024L * 1024L;
-
-    private static final Set<String> ALLOWED_CONTENT_TYPES =
-            Set.of(
-                    "image/jpeg",
-                    "image/png",
-                    "image/webp"
+    private static final Logger logger =
+            LoggerFactory.getLogger(
+                    ImageStorageService.class
             );
+
+    private static final Set<String> ALLOWED_CATEGORIES =
+            Set.of(
+
+                    "properties",
+
+                    "projects",
+
+                    "consignments",
+
+                    "property-images",
+
+                    "project-images",
+
+                    "avatars"
+            );
+
+    private static final String UUID_PATTERN =
+
+            "[0-9a-fA-F]{8}-"
+            + "[0-9a-fA-F]{4}-"
+            + "[0-9a-fA-F]{4}-"
+            + "[0-9a-fA-F]{4}-"
+            + "[0-9a-fA-F]{12}";
 
     private final Path uploadRoot;
 
@@ -41,6 +66,11 @@ public class ImageStorageService {
 
     private final Cloudinary cloudinary;
 
+    private final String cloudName;
+
+    // =====================================================
+    // CONSTRUCTOR
+    // =====================================================
 
     public ImageStorageService(
 
@@ -61,69 +91,67 @@ public class ImageStorageService {
 
     ) {
 
-        this.uploadRoot =
-                Paths.get(uploadDir)
-                        .toAbsolutePath()
-                        .normalize();
-
         this.storageProvider =
+
                 storageProvider == null
+
                         ? "local"
-                        : storageProvider
-                                .trim()
-                                .toLowerCase(
-                                        Locale.ROOT
-                                );
 
+                        : storageProvider.trim()
+                                .toLowerCase(Locale.ROOT);
 
-        /*
-         * =========================================
-         * LOCAL STORAGE
-         * =========================================
-         *
-         * Localhost vẫn có thể lưu file vào:
-         *
-         * backend/uploads
-         *
-         * như project cũ.
-         */
+        this.cloudName =
+
+                cloudName == null
+
+                        ? ""
+
+                        : cloudName.trim();
+
         if (
-                !"cloudinary".equals(
+                !"local".equals(this.storageProvider)
+
+                && !"cloudinary".equals(
                         this.storageProvider
                 )
         ) {
 
+            throw new IllegalStateException(
+                    "Image storage provider không hợp lệ"
+            );
+        }
+
+        Path configuredRoot =
+                Paths.get(uploadDir)
+                        .toAbsolutePath()
+                        .normalize();
+
+        // LOCAL STORAGE
+
+        if ("local".equals(this.storageProvider)) {
+
             try {
 
-                Files.createDirectories(
-                        this.uploadRoot
-                );
+                Files.createDirectories(configuredRoot);
 
-            } catch (IOException e) {
+                this.uploadRoot =
+                        configuredRoot.toRealPath();
+
+            } catch (IOException exception) {
 
                 throw new IllegalStateException(
                         "Không thể tạo thư mục upload",
-                        e
+                        exception
                 );
             }
+
+        } else {
+
+            this.uploadRoot = configuredRoot;
         }
 
+        // CLOUDINARY STORAGE
 
-        /*
-         * =========================================
-         * CLOUDINARY
-         * =========================================
-         *
-         * Khi deploy Render:
-         *
-         * app.image-storage.provider=cloudinary
-         *
-         * và cung cấp:
-         *
-         * cloudinary.cloud-name
-         * cloudinary.api-key
-         * cloudinary.api-secret
-         */
         if (
                 "cloudinary".equals(
                         this.storageProvider
@@ -131,11 +159,11 @@ public class ImageStorageService {
         ) {
 
             if (
-                    isBlank(cloudName)
-                            ||
-                    isBlank(apiKey)
-                            ||
-                    isBlank(apiSecret)
+                    isBlank(this.cloudName)
+
+                    || isBlank(apiKey)
+
+                    || isBlank(apiSecret)
             ) {
 
                 throw new IllegalStateException(
@@ -144,14 +172,20 @@ public class ImageStorageService {
             }
 
             this.cloudinary =
+
                     new Cloudinary(
+
                             ObjectUtils.asMap(
+
                                     "cloud_name",
-                                    cloudName,
+                                    this.cloudName,
+
                                     "api_key",
                                     apiKey,
+
                                     "api_secret",
                                     apiSecret,
+
                                     "secure",
                                     true
                             )
@@ -163,24 +197,26 @@ public class ImageStorageService {
         }
     }
 
+    // =====================================================
+    // STORE IMAGE
+    // =====================================================
 
     public String store(
+
             MultipartFile file,
+
             String category,
+
             Long entityId
+
     ) {
 
-        validate(file);
-
         String safeCategory =
-                normalizeCategory(
-                        category
-                );
+                normalizeCategory(category);
 
         if (
                 entityId == null
-                        ||
-                entityId <= 0
+                || entityId <= 0
         ) {
 
             throw new BadRequestException(
@@ -188,6 +224,10 @@ public class ImageStorageService {
             );
         }
 
+        // Chỉ lưu dữ liệu ảnh đã được xử lý an toàn.
+
+        SafeImage safeImage =
+                ImageUploadGuard.sanitize(file);
 
         if (
                 "cloudinary".equals(
@@ -196,102 +236,108 @@ public class ImageStorageService {
         ) {
 
             return storeCloudinary(
-                    file,
+
+                    safeImage,
+
                     safeCategory,
+
                     entityId
             );
         }
 
-
         return storeLocal(
-                file,
+
+                safeImage,
+
                 safeCategory,
+
                 entityId
         );
     }
 
+    // =====================================================
+    // CLOUDINARY STORE
+    // =====================================================
 
-    /*
-     * =============================================
-     * CLOUDINARY STORE
-     * =============================================
-     */
     private String storeCloudinary(
-            MultipartFile file,
+
+            SafeImage image,
+
             String category,
+
             Long entityId
+
     ) {
 
         try {
 
             String publicId =
-                    UUID.randomUUID()
-                            .toString();
+                    UUID.randomUUID().toString();
 
             String folder =
                     "gdbds/"
-                            + category
-                            + "/"
-                            + entityId;
-
+                    + category
+                    + "/"
+                    + entityId;
 
             Map<?, ?> result =
-                    cloudinary
-                            .uploader()
-                            .upload(
-                                    file.getBytes(),
 
-                                    ObjectUtils.asMap(
-                                            "folder",
-                                            folder,
+                    cloudinary.uploader().upload(
 
-                                            "public_id",
-                                            publicId,
+                            image.bytes(),
 
-                                            "resource_type",
-                                            "image",
+                            ObjectUtils.asMap(
 
-                                            "overwrite",
-                                            false,
+                                    "folder",
+                                    folder,
 
-                                            "unique_filename",
-                                            false,
+                                    "public_id",
+                                    publicId,
 
-                                            "use_filename",
-                                            false
-                                    )
-                            );
+                                    "resource_type",
+                                    "image",
 
+                                    "overwrite",
+                                    false,
 
-            Object secureUrl =
-                    result.get(
-                            "secure_url"
+                                    "unique_filename",
+                                    false,
+
+                                    "use_filename",
+                                    false
+                            )
                     );
 
+            Object secureUrl =
+                    result.get("secure_url");
 
             if (
                     secureUrl == null
-                            ||
-                    secureUrl
-                            .toString()
-                            .isBlank()
+
+                    || secureUrl.toString().isBlank()
+
+                    || !secureUrl.toString()
+                            .startsWith(
+                                    cloudinaryUrlPrefix()
+                            )
             ) {
 
                 throw new BadRequestException(
-                        "Cloudinary không trả về URL ảnh"
+                        "Cloudinary không trả về URL ảnh hợp lệ"
                 );
             }
 
+            return secureUrl.toString();
 
-            return secureUrl
-                    .toString();
+        } catch (BadRequestException exception) {
 
+            throw exception;
 
-        } catch (BadRequestException e) {
+        } catch (Exception exception) {
 
-            throw e;
-
-        } catch (Exception e) {
+            logger.warn(
+                    "Cloudinary image upload failed"
+            );
 
             throw new BadRequestException(
                     "Không thể upload ảnh lên Cloudinary"
@@ -299,384 +345,384 @@ public class ImageStorageService {
         }
     }
 
+    // =====================================================
+    // LOCAL STORE
+    // =====================================================
 
-    /*
-     * =============================================
-     * LOCAL STORE
-     * =============================================
-     */
     private String storeLocal(
-            MultipartFile file,
+
+            SafeImage image,
+
             String category,
+
             Long entityId
+
     ) {
 
-        String extension =
-                resolveExtension(
-                        file
-                );
-
-
         String fileName =
+
                 UUID.randomUUID()
-                        + "."
-                        + extension;
+                + "."
+                + image.extension();
 
-
-        Path directory =
-                uploadRoot
-                        .resolve(category)
-                        .resolve(
-                                String.valueOf(
-                                        entityId
-                                )
-                        )
-                        .normalize();
-
-
-        /*
-         * Chống path traversal.
-         */
-        if (
-                !directory.startsWith(
-                        uploadRoot
-                )
-        ) {
-
-            throw new BadRequestException(
-                    "Đường dẫn upload không hợp lệ"
-            );
-        }
-
+        Path temporaryFile = null;
 
         try {
 
-            Files.createDirectories(
-                    directory
+            Path categoryDirectory =
+                    uploadRoot.resolve(category);
+
+            ensureSafeDirectory(
+                    categoryDirectory
             );
 
+            Path directory =
+                    categoryDirectory.resolve(
+                            String.valueOf(entityId)
+                    );
+
+            ensureSafeDirectory(directory);
 
             Path target =
-                    directory
-                            .resolve(fileName)
+                    directory.resolve(fileName)
                             .normalize();
 
-
-            if (
-                    !target.startsWith(
-                            uploadRoot
-                    )
-            ) {
+            if (!target.startsWith(uploadRoot)) {
 
                 throw new BadRequestException(
                         "Đường dẫn upload không hợp lệ"
                 );
             }
 
+            // Ghi vào file tạm trước.
+            // Tránh lưu ảnh chưa hoàn chỉnh.
 
-            try (
-                    InputStream inputStream =
-                            file.getInputStream()
-            ) {
+            temporaryFile =
+                    Files.createTempFile(
 
-                Files.copy(
-                        inputStream,
-                        target,
-                        StandardCopyOption
-                                .REPLACE_EXISTING
-                );
-            }
+                            directory,
 
+                            ".upload-",
+
+                            ".tmp"
+                    );
+
+            Files.write(
+                    temporaryFile,
+                    image.bytes()
+            );
+
+            // Không ghi đè file đã tồn tại.
+
+            Files.move(
+                    temporaryFile,
+                    target
+            );
 
             return "/uploads/"
+
                     + category
+
                     + "/"
+
                     + entityId
+
                     + "/"
+
                     + fileName;
 
+        } catch (IOException exception) {
 
-        } catch (IOException e) {
+            logger.warn(
+                    "Local image upload failed"
+            );
 
             throw new BadRequestException(
-                    "Không thể lưu file "
-                            + file.getOriginalFilename()
+                    "Không thể lưu ảnh"
+            );
+
+        } finally {
+
+            if (temporaryFile != null) {
+
+                try {
+
+                    Files.deleteIfExists(
+                            temporaryFile
+                    );
+
+                } catch (IOException exception) {
+
+                    logger.warn(
+                            "Temporary image cleanup failed"
+                    );
+                }
+            }
+        }
+    }
+
+    // =====================================================
+    // SAFE DIRECTORY
+    // =====================================================
+
+    private void ensureSafeDirectory(
+            Path directory
+    ) throws IOException {
+
+        Path normalized =
+                directory.toAbsolutePath()
+                        .normalize();
+
+        if (!normalized.startsWith(uploadRoot)) {
+
+            throw new BadRequestException(
+                    "Đường dẫn lưu ảnh không hợp lệ"
+            );
+        }
+
+        if (
+                !Files.exists(
+                        normalized,
+                        LinkOption.NOFOLLOW_LINKS
+                )
+        ) {
+
+            try {
+
+                Files.createDirectory(normalized);
+
+            } catch (
+                    java.nio.file.FileAlreadyExistsException
+                    ignored
+            ) {
+                // Request khác có thể vừa tạo thư mục.
+            }
+        }
+
+        if (
+                Files.isSymbolicLink(normalized)
+
+                || !Files.isDirectory(
+                        normalized,
+                        LinkOption.NOFOLLOW_LINKS
+                )
+
+                || !normalized.toRealPath()
+                        .startsWith(uploadRoot)
+        ) {
+
+            throw new BadRequestException(
+                    "Thư mục lưu ảnh không hợp lệ"
             );
         }
     }
 
+    // =====================================================
+    // DELETE IMAGE
+    // =====================================================
 
-    /*
-     * =============================================
-     * DELETE
-     * =============================================
-     */
     public void delete(
             String imageUrl
     ) {
 
-        if (
-                imageUrl == null
-                        ||
-                imageUrl.isBlank()
-        ) {
+        if (isBlank(imageUrl)) {
 
             return;
         }
 
-
-        /*
-         * Ảnh Cloudinary.
-         */
         if (
-                isCloudinaryUrl(
-                        imageUrl
+                imageUrl.startsWith(
+                        "https://res.cloudinary.com/"
                 )
         ) {
 
-            deleteCloudinary(
-                    imageUrl
-            );
+            deleteCloudinary(imageUrl);
 
             return;
         }
 
-
-        /*
-         * Ảnh local cũ.
-         */
-        deleteLocal(
-                imageUrl
-        );
+        deleteLocal(imageUrl);
     }
 
+    // =====================================================
+    // DELETE CLOUDINARY
+    // =====================================================
 
     private void deleteCloudinary(
             String imageUrl
     ) {
 
-        if (
-                cloudinary == null
-        ) {
+        if (cloudinary == null) {
 
             return;
         }
-
 
         String publicId =
                 extractCloudinaryPublicId(
                         imageUrl
                 );
 
-
-        if (
-                publicId == null
-                        ||
-                publicId.isBlank()
-        ) {
+        if (publicId == null) {
 
             return;
         }
 
-
         try {
 
-            cloudinary
-                    .uploader()
-                    .destroy(
-                            publicId,
+            cloudinary.uploader().destroy(
 
-                            ObjectUtils.asMap(
-                                    "resource_type",
-                                    "image",
-                                    "invalidate",
-                                    true
-                            )
-                    );
+                    publicId,
 
-        } catch (Exception ignored) {
+                    ObjectUtils.asMap(
 
-            /*
-             * Không làm transaction nghiệp vụ
-             * thất bại chỉ vì Cloudinary
-             * không xóa được file cũ.
-             */
+                            "resource_type",
+                            "image",
+
+                            "invalidate",
+                            true
+                    )
+            );
+
+        } catch (Exception exception) {
+
+            logger.warn(
+                    "Cloudinary image deletion failed"
+            );
         }
     }
 
+    // =====================================================
+    // DELETE LOCAL
+    // =====================================================
 
     private void deleteLocal(
             String imageUrl
     ) {
 
-        if (
-                !imageUrl.startsWith(
-                        "/uploads/"
-                )
-        ) {
+        if (!imageUrl.startsWith("/uploads/")) {
 
             return;
         }
-
 
         String relative =
                 imageUrl.substring(
                         "/uploads/".length()
                 );
 
-
-        Path target =
-                uploadRoot
-                        .resolve(relative)
-                        .normalize();
-
+        String[] parts =
+                relative.split("/", -1);
 
         if (
-                !target.startsWith(
-                        uploadRoot
+                parts.length != 3
+
+                || !ALLOWED_CATEGORIES.contains(
+                        parts[0]
                 )
+
+                || !parts[1].matches("[1-9][0-9]*")
+
+                || !isGeneratedImageName(parts[2])
         ) {
 
             return;
         }
 
+        Path target =
+                uploadRoot.resolve(relative)
+                        .normalize();
+
+        if (!target.startsWith(uploadRoot)) {
+
+            return;
+        }
 
         try {
 
-            Files.deleteIfExists(
-                    target
-            );
+            if (
+                    !Files.exists(
+                            target,
+                            LinkOption.NOFOLLOW_LINKS
+                    )
+            ) {
 
-        } catch (IOException ignored) {
-        }
-    }
+                return;
+            }
 
+            if (
+                    Files.isSymbolicLink(target)
 
-    /*
-     * =============================================
-     * VALIDATION
-     * =============================================
-     */
-    private void validate(
-            MultipartFile file
-    ) {
+                    || !Files.isRegularFile(
+                            target,
+                            LinkOption.NOFOLLOW_LINKS
+                    )
 
-        if (
-                file == null
-                        ||
-                file.isEmpty()
-        ) {
+                    || !target.toRealPath()
+                            .startsWith(uploadRoot)
 
-            throw new BadRequestException(
-                    "File ảnh không được rỗng"
-            );
-        }
+                    || !target.getParent()
+                            .toRealPath()
+                            .startsWith(uploadRoot)
+            ) {
 
+                return;
+            }
 
-        if (
-                file.getSize()
-                        > MAX_FILE_SIZE
-        ) {
+            Files.deleteIfExists(target);
 
-            throw new BadRequestException(
-                    "Mỗi ảnh không được vượt quá 10MB"
-            );
-        }
+        } catch (IOException exception) {
 
-
-        String contentType =
-                file.getContentType();
-
-
-        if (
-                contentType == null
-                        ||
-                !ALLOWED_CONTENT_TYPES
-                        .contains(
-                                contentType
-                                        .toLowerCase(
-                                                Locale.ROOT
-                                        )
-                        )
-        ) {
-
-            throw new BadRequestException(
-                    "Chỉ hỗ trợ JPG, PNG hoặc WEBP"
+            logger.warn(
+                    "Local image deletion failed"
             );
         }
     }
 
+    // =====================================================
+    // NORMALIZE CATEGORY
+    // =====================================================
 
-    /*
-     * =============================================
-     * CATEGORY
-     * =============================================
-     */
     private String normalizeCategory(
             String category
     ) {
 
-        if (
-                category == null
-                        ||
-                category.isBlank()
-        ) {
+        if (isBlank(category)) {
 
             throw new BadRequestException(
                     "Danh mục ảnh không hợp lệ"
             );
         }
 
-
         String normalized =
-                category
-                        .trim()
-                        .toLowerCase(
-                                Locale.ROOT
-                        );
 
+                category.trim()
+                        .toLowerCase(Locale.ROOT);
 
-        /*
-         * Chỉ cho:
-         *
-         * property-images
-         * project-images
-         * consignments
-         * avatars
-         *
-         * hoặc các category tương tự
-         * dùng chữ, số, dấu - và _.
-         */
         if (
-                !normalized.matches(
-                        "[a-z0-9_-]+"
+                !ALLOWED_CATEGORIES.contains(
+                        normalized
                 )
         ) {
 
             throw new BadRequestException(
-                    "Danh mục ảnh không hợp lệ"
+                    "Danh mục ảnh không được phép"
             );
         }
-
 
         return normalized;
     }
 
+    // =====================================================
+    // CLOUDINARY URL VALIDATION
+    // =====================================================
 
-    /*
-     * =============================================
-     * CLOUDINARY URL
-     * =============================================
-     */
-    private boolean isCloudinaryUrl(
-            String imageUrl
-    ) {
+    private String cloudinaryUrlPrefix() {
 
-        return imageUrl.startsWith(
-                "https://res.cloudinary.com/"
-        );
+        return "https://res.cloudinary.com/"
+
+                + cloudName
+
+                + "/image/upload/";
     }
-
 
     private String extractCloudinaryPublicId(
             String imageUrl
@@ -684,128 +730,98 @@ public class ImageStorageService {
 
         try {
 
-            String marker =
-                    "/upload/";
-
-            int uploadIndex =
-                    imageUrl.indexOf(
-                            marker
-                    );
-
-
             if (
-                    uploadIndex < 0
+                    !imageUrl.startsWith(
+                            cloudinaryUrlPrefix()
+                    )
             ) {
 
                 return null;
             }
 
+            URI uri = URI.create(imageUrl);
+
+            if (
+                    uri.getQuery() != null
+
+                    || uri.getFragment() != null
+
+                    || uri.getUserInfo() != null
+            ) {
+
+                return null;
+            }
 
             String path =
+
                     imageUrl.substring(
-                            uploadIndex
-                                    + marker.length()
+
+                            cloudinaryUrlPrefix()
+                                    .length()
                     );
 
+            // Loại bỏ version Cloudinary.
 
-            /*
-             * Cloudinary URL thường có dạng:
-             *
-             * /upload/v1234567890/gdbds/property/1/uuid.jpg
-             *
-             * Bỏ phần version v1234567890.
-             */
+            path = path.replaceFirst(
+                    "^v[0-9]+/",
+                    ""
+            );
+
+            String[] parts =
+                    path.split("/", -1);
+
             if (
-                    path.matches(
-                            "^v\\d+/.*"
+                    parts.length != 4
+
+                    || !"gdbds".equals(parts[0])
+
+                    || !ALLOWED_CATEGORIES.contains(
+                            parts[1]
                     )
+
+                    || !parts[2].matches("[1-9][0-9]*")
+
+                    || !isGeneratedImageName(parts[3])
             ) {
 
-                int slashIndex =
-                        path.indexOf(
-                                '/'
-                        );
-
-                path =
-                        path.substring(
-                                slashIndex + 1
-                        );
+                return null;
             }
-
 
             int extensionIndex =
-                    path.lastIndexOf(
-                            '.'
-                    );
+                    path.lastIndexOf('.');
 
+            return path.substring(
+                    0,
+                    extensionIndex
+            );
 
-            if (
-                    extensionIndex > 0
-            ) {
-
-                path =
-                        path.substring(
-                                0,
-                                extensionIndex
-                        );
-            }
-
-
-            return path;
-
-
-        } catch (Exception e) {
+        } catch (RuntimeException exception) {
 
             return null;
         }
     }
 
+    // =====================================================
+    // GENERATED FILE NAME
+    // =====================================================
 
-    /*
-     * =============================================
-     * EXTENSION
-     * =============================================
-     */
-    private String resolveExtension(
-            MultipartFile file
+    private boolean isGeneratedImageName(
+            String fileName
     ) {
 
-        String contentType =
-                file.getContentType();
+        return fileName.matches(
 
+                UUID_PATTERN
 
-        if (
-                "image/png"
-                        .equalsIgnoreCase(
-                                contentType
-                        )
-        ) {
-
-            return "png";
-        }
-
-
-        if (
-                "image/webp"
-                        .equalsIgnoreCase(
-                                contentType
-                        )
-        ) {
-
-            return "webp";
-        }
-
-
-        return "jpg";
+                + "\\.(jpg|jpeg|png|webp)"
+        );
     }
-
 
     private boolean isBlank(
             String value
     ) {
 
         return value == null
-                ||
-                value.isBlank();
+                || value.isBlank();
     }
 }

@@ -1,8 +1,8 @@
+
 package com.gdbds.backend.dto.request;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record ImageRequest(
@@ -13,10 +13,6 @@ public record ImageRequest(
         @Size(
                 max = 1000,
                 message = "URL ảnh không được vượt quá 1000 ký tự"
-        )
-        @Pattern(
-                regexp = "^https?://.+",
-                message = "URL ảnh phải bắt đầu bằng http:// hoặc https://"
         )
         String imageUrl,
 

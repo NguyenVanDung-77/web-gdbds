@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useRef,
@@ -6,6 +7,9 @@ import {
 
 import http from "../../api/http";
 
+import {
+  setAccessToken,
+} from "../../utils/authToken";
 
 function getRoleHome(role) {
 
@@ -25,7 +29,6 @@ function getRoleHome(role) {
   }
 }
 
-
 export default function GoogleSignInButton() {
 
   const buttonRef =
@@ -37,22 +40,27 @@ export default function GoogleSignInButton() {
   const [error, setError] =
     useState("");
 
-
   useEffect(() => {
 
     let interval = null;
 
     let timeout = null;
 
+    let active = true;
 
-    async function handleGoogleLogin(
-      response
-    ) {
+    let processing = false;
+
+    async function handleGoogleLogin(response) {
+
+      if (!active || processing) {
+        return;
+      }
+
+      processing = true;
 
       try {
 
         setError("");
-
 
         if (!response?.credential) {
 
@@ -61,26 +69,23 @@ export default function GoogleSignInButton() {
           );
         }
 
+        const result = await http.post(
 
-        const result =
-          await http.post(
-            "/auth/google",
-            {
-              credential:
-                response.credential,
-            }
-          );
+          "/auth/google",
 
+          {
+            credential: response.credential,
+          }
+        );
 
-        const data =
-          result.data;
+        if (!active) {
+          return;
+        }
 
+        const data = result.data;
 
         const accessToken =
-          data.accessToken
-          ??
-          data.token;
-
+          data.accessToken ?? data.token;
 
         if (!accessToken) {
 
@@ -89,47 +94,40 @@ export default function GoogleSignInButton() {
           );
         }
 
-
-        localStorage.setItem(
-          "accessToken",
-          accessToken
-        );
-
-
-        const role =
-          data.user?.role;
-
+        setAccessToken(accessToken);
 
         window.location.assign(
-          getRoleHome(role)
+          getRoleHome(data.user?.role)
         );
-
 
       } catch (err) {
 
-        console.error(
-          "Google Login Error:",
-          err
-        );
+        if (active) {
 
+          setError(
 
-        setError(
-          err?.response?.data?.message
-          ||
-          err?.message
-          ||
-          "Đăng nhập Google thất bại."
-        );
+            err?.response?.data?.message
+
+            || err?.message
+
+            || "Đăng nhập Google thất bại."
+          );
+        }
+
+      } finally {
+
+        processing = false;
       }
     }
 
-
     function initializeGoogle() {
 
-      const clientId =
-        import.meta.env
-          .VITE_GOOGLE_CLIENT_ID;
+      if (!active) {
+        return;
+      }
 
+      const clientId =
+        import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
       if (!clientId) {
 
@@ -142,181 +140,154 @@ export default function GoogleSignInButton() {
         return;
       }
 
-
       if (
-        !window.google
-        ||
-        !window.google.accounts
-        ||
-        !window.google.accounts.id
-        ||
-        !buttonRef.current
+        !window.google?.accounts?.id
+        || !buttonRef.current
       ) {
-
         return;
       }
 
+      window.clearInterval(interval);
 
-      window.google.accounts.id.initialize({
+      window.clearTimeout(timeout);
 
-        client_id:
-          clientId,
+      try {
 
-        callback:
-          handleGoogleLogin,
+        window.google.accounts.id.initialize({
 
-        auto_select:
-          false,
+          client_id: clientId,
 
-      });
+          callback: handleGoogleLogin,
 
+          auto_select: false,
+        });
 
-      buttonRef.current.innerHTML =
-        "";
+        buttonRef.current.replaceChildren();
 
+        window.google.accounts.id.renderButton(
 
-      window.google.accounts.id.renderButton(
+          buttonRef.current,
 
-        buttonRef.current,
+          {
 
-        {
-          type:
-            "standard",
+            type: "standard",
 
-          theme:
-            "outline",
+            theme: "outline",
 
-          size:
-            "large",
+            size: "large",
 
-          text:
-            "continue_with",
+            text: "continue_with",
 
-          shape:
-            "rectangular",
+            shape: "rectangular",
 
-          logo_alignment:
-            "left",
+            logo_alignment: "left",
 
-          width:
-            360,
-        }
-      );
+            width: 360,
+          }
+        );
 
+      } catch {
 
-      setLoading(false);
+        setError(
+          "Không thể khởi tạo Google Sign-In."
+        );
+
+      } finally {
+
+        setLoading(false);
+      }
     }
 
+    interval = window.setInterval(
 
-    interval =
-      window.setInterval(
-        () => {
+      initializeGoogle,
 
-          if (
-            window.google
-            &&
-            window.google.accounts
-          ) {
+      100
+    );
 
-            window.clearInterval(
-              interval
-            );
+    timeout = window.setTimeout(() => {
 
-            initializeGoogle();
-          }
+      window.clearInterval(interval);
 
-        },
-        100
-      );
+      if (active) {
 
+        setLoading(false);
 
-    timeout =
-      window.setTimeout(
-        () => {
+        setError(
+          "Không tải được Google Sign-In."
+        );
+      }
 
-          window.clearInterval(
-            interval
-          );
+    }, 8000);
 
-
-          if (!window.google) {
-
-            setLoading(false);
-
-            setError(
-              "Không tải được Google Sign-In."
-            );
-          }
-
-        },
-        8000
-      );
-
+    initializeGoogle();
 
     return () => {
 
-      if (interval) {
+      active = false;
 
-        window.clearInterval(
-          interval
-        );
-      }
+      window.clearInterval(interval);
 
-
-      if (timeout) {
-
-        window.clearTimeout(
-          timeout
-        );
-      }
+      window.clearTimeout(timeout);
     };
 
   }, []);
 
-
   return (
 
-    <div
-      style={{
-        width: "100%",
-      }}
-    >
+    <div style={{ width: "100%" }}>
 
       {loading && (
 
         <div
           style={{
+
             textAlign: "center",
+
             color: "#64748b",
+
             padding: "10px",
+
             fontSize: "14px",
           }}
         >
+
           Đang tải Google...
+
         </div>
       )}
 
-
       <div
+
         ref={buttonRef}
+
         style={{
+
           display: "flex",
+
           justifyContent: "center",
+
           minHeight: "44px",
         }}
       />
-
 
       {error && (
 
         <div
           style={{
+
             marginTop: "12px",
+
             padding: "10px 12px",
+
             borderRadius: "8px",
+
             color: "#b91c1c",
+
             background: "#fef2f2",
+
             fontSize: "13px",
+
             textAlign: "center",
           }}
         >

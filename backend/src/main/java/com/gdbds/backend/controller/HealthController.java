@@ -1,14 +1,18 @@
+
 package com.gdbds.backend.controller;
 
 import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.util.LinkedHashMap;
+import java.sql.SQLException;
 import java.util.Map;
 
 import javax.sql.DataSource;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,41 +21,60 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/health")
 public class HealthController {
 
+    private static final Logger logger =
+            LoggerFactory.getLogger(
+                    HealthController.class
+            );
+
     private final DataSource dataSource;
 
-    public HealthController(DataSource dataSource) {
+    public HealthController(
+            DataSource dataSource
+    ) {
+
         this.dataSource = dataSource;
     }
 
     @GetMapping
-    public ResponseEntity<Map<String, Object>> health() {
-
-        Map<String, Object> response = new LinkedHashMap<>();
+    public ResponseEntity<Map<String, String>> health() {
 
         try (
-                Connection connection = dataSource.getConnection()
+                Connection connection =
+                        dataSource.getConnection()
         ) {
 
-            DatabaseMetaData metaData = connection.getMetaData();
+            if (!connection.isValid(2)) {
 
-            response.put("status", "OK");
-            response.put("backend", "RUNNING");
-            response.put("database", "CONNECTED");
-            response.put("databaseName", connection.getCatalog());
-            response.put("databaseServer", metaData.getDatabaseProductName());
+                return ResponseEntity
+                        .status(HttpStatus.SERVICE_UNAVAILABLE)
+                        .body(
+                                Map.of(
+                                        "status", "ERROR"
+                                )
+                        );
+            }
 
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok(
+                    Map.of(
+                            "status", "OK"
+                    )
+            );
 
-        } catch (Exception e) {
+        } catch (SQLException exception) {
 
-            response.put("status", "ERROR");
-            response.put("backend", "RUNNING");
-            response.put("database", "DISCONNECTED");
-            response.put("message", e.getMessage());
+            // Chỉ ghi lỗi vào log nội bộ
+            logger.warn(
+                    "Health check failed: database unavailable"
+            );
 
+            // Không trả thông tin database ra Internet
             return ResponseEntity
                     .status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .body(response);
+                    .body(
+                            Map.of(
+                                    "status", "ERROR"
+                            )
+                    );
         }
     }
 }

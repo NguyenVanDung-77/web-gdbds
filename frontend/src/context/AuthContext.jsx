@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -6,6 +7,12 @@ import {
 } from "react";
 
 import { authApi } from "../api/authApi";
+
+import {
+  getAccessToken,
+  setAccessToken,
+  clearAccessToken,
+} from "../utils/authToken";
 
 const AuthContext = createContext(null);
 
@@ -26,171 +33,203 @@ export function AuthProvider({ children }) {
   const isAgent =
     user?.role === "AGENT";
 
-  // =====================================
+  // ====================================================
   // RESTORE LOGIN
-  // =====================================
+  // ====================================================
 
   useEffect(() => {
 
-    const initializeAuth =
-      async () => {
+    let active = true;
 
-        const token =
-          localStorage.getItem(
-            "accessToken"
-          );
+    async function initializeAuth() {
 
-        if (!token) {
-          setLoading(false);
-          return;
+      const token =
+        getAccessToken();
+
+      if (!token) {
+
+        setLoading(false);
+
+        return;
+      }
+
+      try {
+
+        const response =
+          await authApi.getMe();
+
+        if (
+          active
+          && getAccessToken() === token
+        ) {
+
+          setUser(response.data);
         }
 
-        try {
+      } catch (error) {
 
-          const response =
-            await authApi.getMe();
+        if (
+          active
+          && getAccessToken() === token
+        ) {
 
-          setUser(
-            response.data
-          );
+          if (
+            error.response?.status === 401
+          ) {
 
-        } catch (error) {
-
-          localStorage.removeItem(
-            "accessToken"
-          );
+            clearAccessToken();
+          }
 
           setUser(null);
+        }
 
-        } finally {
+      } finally {
+
+        if (active) {
 
           setLoading(false);
         }
-      };
+      }
+    }
 
     initializeAuth();
 
+    return () => {
+
+      active = false;
+    };
+
   }, []);
 
-  // =====================================
-  // LISTEN 401
-  // =====================================
+  // ====================================================
+  // HANDLE UNAUTHORIZED
+  // ====================================================
 
   useEffect(() => {
 
-    const handleUnauthorized =
-      () => {
+    function handleUnauthorized() {
 
-        localStorage.removeItem(
-          "accessToken"
-        );
+      clearAccessToken();
 
-        setUser(null);
-      };
+      setUser(null);
+    }
 
     window.addEventListener(
+
       "auth:unauthorized",
+
       handleUnauthorized
     );
 
     return () => {
 
       window.removeEventListener(
+
         "auth:unauthorized",
+
         handleUnauthorized
       );
     };
 
   }, []);
 
-  // =====================================
+  // ====================================================
   // LOGIN
-  // =====================================
+  // ====================================================
 
-  const login =
-  async (
+  const login = async (
+
     email,
+
     password
+
   ) => {
 
     const response =
       await authApi.login({
+
         email,
+
         password,
       });
 
     const {
-      accessToken,
-      user,
-    } =
-      response.data;
 
-    localStorage.setItem(
-      "accessToken",
-      accessToken
-    );
+      accessToken,
+
+      user,
+
+    } = response.data;
+
+    setAccessToken(accessToken);
 
     setUser(user);
 
     return user;
   };
-  // =====================================
+
+  // ====================================================
   // REGISTER
-  // =====================================
+  // ====================================================
 
   const register =
     async (formData) => {
 
       const response =
-        await authApi.register(
-          formData
-        );
+        await authApi.register(formData);
 
       return response.data;
     };
 
-  // =====================================
+  // ====================================================
   // LOGOUT
-  // =====================================
+  // ====================================================
 
-  const logout =
-    async () => {
+  const logout = async () => {
 
-      try {
+    try {
 
-        await authApi.logout();
+      await authApi.logout();
 
-      } catch (error) {
+    } catch {
 
-        console.error(
-          "Logout request failed",
-          error
-        );
+      console.warn(
+        "Không thể xác nhận đăng xuất tại máy chủ."
+      );
 
-      } finally {
+    } finally {
 
-        localStorage.removeItem(
-          "accessToken"
-        );
+      clearAccessToken();
 
-        setUser(null);
-      }
-    };
+      setUser(null);
+    }
+  };
 
   return (
 
     <AuthContext.Provider
+
       value={{
+
         user,
+
         loading,
+
         isAuthenticated,
+
         isAdmin,
+
         isAgent,
+
         login,
+
         register,
+
         logout,
+
         setUser,
       }}
+
     >
 
       {children}

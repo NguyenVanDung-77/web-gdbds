@@ -2,11 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import {
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-
-import {
   Building2,
   CheckCircle2,
   ChevronRight,
@@ -20,20 +15,18 @@ import {
   X,
 } from "lucide-react";
 
-import { useAuth } from "../context/AuthContext";
-
 import phoGiamDoc1Image from "../assets/phoGiamDoc1.png";
 import phoGiamDoc2Image from "../assets/phoGiamDoc2.png";
 
 // =====================================================
-// THONG TIN LIEN HE MAC DINH
-//
-// Hai nhan vien dung chung Hotline va Zalo.
+// THONG TIN LIEN HE
 // =====================================================
 
 const HOTLINE = "0931589777";
-
 const ZALO_URL = `https://zalo.me/${HOTLINE}`;
+
+const MINH_HANG_PHONE = "0938635186";
+const MINH_HANG_ZALO_URL = `https://zalo.me/${MINH_HANG_PHONE}`;
 
 // =====================================================
 // DANH SACH NHAN VIEN TU VAN
@@ -81,9 +74,9 @@ const CONSULTANTS = [
 
     icon: ShieldCheck,
 
-    phone: HOTLINE,
+    phone: MINH_HANG_PHONE,
 
-    zaloUrl: ZALO_URL,
+    zaloUrl: MINH_HANG_ZALO_URL,
   },
 ];
 
@@ -97,56 +90,14 @@ export default function ConsultantsPage() {
     setSelectedConsultant,
   ] = useState(null);
 
-  const {
-    isAuthenticated,
-    loading: authLoading,
-  } = useAuth();
-
-  const navigate = useNavigate();
-
-  const location = useLocation();
-
   // ===================================================
   // CHON NHAN VIEN TU VAN
-  //
-  // Chua dang nhap -> Chuyen trang Login.
-  // Da dang nhap -> Hien thong tin lien he.
+  // KHONG YEU CAU DANG NHAP
   // ===================================================
 
   const handleSelect = (consultant) => {
-    if (authLoading) {
-      return;
-    }
-
-    if (!isAuthenticated) {
-      navigate("/login", {
-        state: {
-          from: {
-            pathname: location.pathname,
-            search: location.search,
-            hash: location.hash,
-          },
-
-          message:
-            "Vui lòng đăng nhập để xem thông tin và liên hệ chuyên viên tư vấn.",
-        },
-      });
-
-      return;
-    }
-
     setSelectedConsultant(consultant);
   };
-
-  // ===================================================
-  // DONG MODAL NEU KHONG CON DANG NHAP
-  // ===================================================
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setSelectedConsultant(null);
-    }
-  }, [isAuthenticated]);
 
   // ===================================================
   // GIAO DIEN
@@ -292,7 +243,7 @@ export default function ConsultantsPage() {
               <p>
                 Chọn chuyên viên để xem thông tin,
                 gọi Hotline hoặc mở Zalo trò chuyện.
-                Bạn cần đăng nhập trước khi liên hệ.
+                Đội ngũ tư vấn luôn sẵn sàng hỗ trợ bạn.
               </p>
 
             </div>
@@ -346,10 +297,10 @@ export default function ConsultantsPage() {
 
       {/* ===========================================
           MODAL THONG TIN TU VAN
-          CHI HIEN THI KHI DA DANG NHAP
+          KHONG YEU CAU DANG NHAP
       =========================================== */}
 
-      {selectedConsultant && isAuthenticated && (
+      {selectedConsultant && (
         <ContactModal
           consultant={selectedConsultant}
           onClose={() =>
@@ -616,8 +567,8 @@ function ContactModal({
                 </strong>
 
                 <p>
-                  Hotline và Zalo đang dùng chung
-                  số 0931 589 777. Nhấn vào hình thức
+                  Hotline và Zalo của chuyên viên sử dụng
+                  số {consultant.phone}. Nhấn vào hình thức
                   liên hệ bạn muốn sử dụng.
                 </p>
               </div>

@@ -1,3 +1,4 @@
+
 package com.gdbds.backend.dto.response;
 
 public record GoogleProfile(
@@ -8,7 +9,9 @@ public record GoogleProfile(
 
         String fullName,
 
-        String avatarUrl
+        String avatarUrl,
+
+        boolean authoritativeEmail
 
 ) {
 }

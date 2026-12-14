@@ -132,3 +132,41 @@ backend/runtime/
 # Temporary source backups
 *.backup-*
 *.safe-*
+
+
+
+
+# ============================================================
+# PRODUCTION DEPLOYMENT
+# ============================================================
+
+# Environment variables / secrets
+.env
+.env.*
+
+# Allow environment templates
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Allow default database seed
+!backend/src/main/resources/property-types.sql
+
+# Backup files
+*.bak
+*.backup
+*.backup-*
+*.safe-*
+
+# Private keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Python virtual environment
+.venv/
+venv/
+__pycache__/
