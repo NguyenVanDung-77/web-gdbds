@@ -170,3 +170,11 @@ credentials/
 .venv/
 venv/
 __pycache__/
+
+
+
+# Allow frontend environment configuration
+!frontend/.env
+
+# Allow backend environment template
+!backend/.env.example
