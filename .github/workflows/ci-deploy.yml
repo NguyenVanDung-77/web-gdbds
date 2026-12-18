@@ -485,7 +485,7 @@ jobs:
           retention-days: 14
 
       - name: Export tested images for deployment
-        if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
+        if: vars.DEPLOY_ENABLED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
         run: |
           set -euo pipefail
           mkdir -p deploy-artifact
@@ -494,7 +494,7 @@ jobs:
           test -s "deploy-artifact/gdbds-images-${GITHUB_SHA}.tar.gz"
 
       - name: Upload tested images for deployment
-        if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
+        if: vars.DEPLOY_ENABLED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: deploy-images-${{ github.sha }}
@@ -517,7 +517,7 @@ jobs:
       - codeql-java
       - codeql-js
       - docker-smoke
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
+    if: vars.DEPLOY_ENABLED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
     environment:
       name: production
       url: ${{ vars.PROD_BASE_URL }}

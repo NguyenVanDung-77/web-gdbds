@@ -1,7 +1,11 @@
+# Automatic deployment
+
+Push to main runs all CI checks, then automatically deploys the tested images when DEPLOY_ENABLED=true. Pull requests never deploy. Manual workflow_dispatch with deploy=true remains available. Configure the production environment and VPS SSH secrets before enabling DEPLOY_ENABLED. The VPS currently uses /home/vu/apps/gdbds; do not initialize a new database or replace its .env. See the production setup section below for required secrets. Existing deployments must be backed up and bootstrapped into releases before enabling automatic deployment.
+
 # CI/CD và vận hành production (VPS `/opt/gdbds`)
 
 Tài liệu này mô tả quy trình CI/CD cho `NguyenVanDung-77/web-gdbds`:
-GitHub Actions kiểm tra pull request/push `main`; deploy production chỉ chạy thủ công
+GitHub Actions kiểm tra pull request/push `main`; deploy production tự chạy sau push main khi DEPLOY_ENABLED=true; cũng có thể chạy thủ công
 bằng **Run workflow** sau khi toàn bộ kiểm tra bắt buộc đạt.
 
 > Trạng thái hiện tại: workflow, cấu hình, fixture và script deploy đã được chuẩn bị
@@ -77,7 +81,7 @@ Dependabot: `.github/dependabot.yml`, hàng tuần cho npm (`/frontend`), Maven
    - `CodeQL JavaScript`
    - `Docker image scan and stack smoke test`
 
-   Deploy vẫn chỉ chạy bằng workflow thủ công; required checks không biến push
+   Deploy tự động sau push main khi bật DEPLOY_ENABLED; required checks kiểm tra push
    `main` thành deploy tự động.
 
 ## 3. Bootstrap VPS lần đầu
