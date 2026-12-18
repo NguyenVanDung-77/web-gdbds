@@ -62,7 +62,7 @@ export default function UserLayout() {
           <div>
 
             <strong>
-              VẠN TÍNH LAND
+              VẠN TÍN LAND
             </strong>
 
             <span>

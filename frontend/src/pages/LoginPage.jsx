@@ -332,7 +332,7 @@ export default function LoginPage({
         <div className="vt-auth-loading">
           <img
             src={logo}
-            alt="VẠN TÍNH LAND"
+            alt="VẠN TÍN LAND"
           />
 
           <span className="vt-auth-spinner" />
@@ -403,19 +403,19 @@ export default function LoginPage({
             >
               <img
                 src={logo}
-                alt="Logo VẠN TÍNH LAND"
+                alt="Logo VẠN TÍN LAND"
               />
             </Link>
 
             <div className="vt-auth-brand-copy">
               <span className="vt-auth-brand-caption">
-                VẠN TÍNH LAND 
+                VẠN TÍN LAND 
               </span>
 
               <h2>
                 {mode === "login"
-                  ? "Chào mừng bạn đến với VẠN TÍNH LAND"
-                  : "Cùng VẠN TÍNH LAND bắt đầu hành trình mới"}
+                  ? "Chào mừng bạn đến với VẠN TÍN LAND"
+                  : "Cùng VẠN TÍN LAND bắt đầu hành trình mới"}
               </h2>
 
               <p>
@@ -680,7 +680,7 @@ export default function LoginPage({
 
                     <p>
                       Thêm một bước để kết nối
-                      với VẠN TÍNH LAND.
+                      với VẠN TÍN LAND.
                     </p>
                   </div>
 
@@ -890,7 +890,7 @@ export default function LoginPage({
             </div>
 
             <div className="vt-auth-copyright">
-              © 2026 VẠN TÍNH LAND
+              © 2026 VẠN TÍN LAND
             </div>
 
           </section>

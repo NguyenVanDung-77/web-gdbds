@@ -72,7 +72,7 @@ public class InquiryMailService {
             @Value("${BREVO_SENDER_EMAIL:}")
             String brevoSenderEmail,
 
-            @Value("${BREVO_SENDER_NAME:VẠN TÍNH LAND}")
+            @Value("${BREVO_SENDER_NAME:VẠN TÍN LAND}")
             String brevoSenderName,
 
             @Value("${spring.mail.username:}")
@@ -91,7 +91,7 @@ public class InquiryMailService {
         this.brevoSenderEmail = trimOrEmpty(brevoSenderEmail);
         this.brevoSenderName = safeText(
                 brevoSenderName,
-                "VẠN TÍNH LAND"
+                "VẠN TÍN LAND"
         );
 
         this.smtpUsername = trimOrEmpty(smtpUsername);
@@ -210,7 +210,7 @@ public class InquiryMailService {
             try {
                 String receiverName = safeText(
                         agent.getFullName(),
-                        "Chuyên viên VẠN TÍNH LAND"
+                        "Chuyên viên VẠN TÍN LAND"
                 );
 
                 String subject = buildSubject(inquiry);
@@ -481,7 +481,7 @@ public class InquiryMailService {
                         ? "BDS"
                         : safeText(property.getCode(), "BDS");
 
-        return "[VAN TINH LAND] Yeu cau tu van moi #"
+        return "[VAN TIN LAND] Yeu cau tu van moi #"
                 + inquiry.getId()
                 + " - "
                 + propertyCode;
@@ -510,7 +510,7 @@ public class InquiryMailService {
                 .append(",\n\n");
 
         body.append(
-                "Hệ thống VẠN TÍNH LAND vừa nhận được một yêu cầu tư vấn bất động sản mới.\n"
+                "Hệ thống VẠN TÍN LAND vừa nhận được một yêu cầu tư vấn bất động sản mới.\n"
         );
 
         body.append(
@@ -657,7 +657,7 @@ public class InquiryMailService {
         );
 
         body.append(
-                "Email được gửi tự động từ VẠN TÍNH LAND."
+                "Email được gửi tự động từ VẠN TÍN LAND."
         );
 
         return body.toString();

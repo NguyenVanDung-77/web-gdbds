@@ -90,7 +90,7 @@ export default function AgentLayout() {
                 src={
                   vanTinLandLogo
                 }
-                alt="VẠN TÍNH LAND"
+                alt="VẠN TÍN LAND"
                 className="agent-brand-logo"
               />
 
@@ -100,7 +100,7 @@ export default function AgentLayout() {
             <div className="agent-brand-text">
 
               <strong>
-                VẠN TÍNH LAND
+                VẠN TÍN LAND
               </strong>
 
 
@@ -401,7 +401,7 @@ export default function AgentLayout() {
 
                 <span>
 
-                  Agent VẠN TÍNH LAND
+                  Agent VẠN TÍN LAND
 
                 </span>
 

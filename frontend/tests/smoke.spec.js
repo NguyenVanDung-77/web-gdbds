@@ -110,7 +110,7 @@ test.beforeEach(async ({ page }) => {
 test("homepage renders without external services", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveTitle("VẠN TÍNH LAND");
+  await expect(page).toHaveTitle("VẠN TÍN LAND");
   await expect(page.locator("main.vt-home-page")).toBeVisible();
   await expect(page.locator(".vt-home-search-button")).toBeVisible();
   await expect(page.locator("h1").first()).toBeVisible();
@@ -137,6 +137,6 @@ test("login page signs in through mocked API", async ({ page }) => {
   await page.locator("form.vt-auth-form button[type='submit']").click();
 
   await expect(page).toHaveURL(`${LOCAL_ORIGIN}/`);
-  await expect(page).toHaveTitle("VẠN TÍNH LAND");
+  await expect(page).toHaveTitle("VẠN TÍN LAND");
   await expect(page.locator("main.vt-home-page")).toBeVisible();
 });

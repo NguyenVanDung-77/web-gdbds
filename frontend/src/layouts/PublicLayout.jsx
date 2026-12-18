@@ -65,7 +65,7 @@ const LAYOUT_EXTRA_TEXT = {
     officeLocation: "VỊ TRÍ VĂN PHÒNG",
     findOffice: "Tìm chúng tôi trên Google Maps",
     openMaps: "Mở Google Maps",
-    officeMapTitle: "Vị trí văn phòng VẠN TÍNH LAND",
+    officeMapTitle: "Vị trí văn phòng VẠN TÍN LAND",
     copyright: "Đã đăng ký bản quyền.",
   },
 
@@ -82,7 +82,7 @@ const LAYOUT_EXTRA_TEXT = {
     officeLocation: "OUR OFFICE LOCATION",
     findOffice: "Find us on Google Maps",
     openMaps: "Open Google Maps",
-    officeMapTitle: "VẠN TÍNH LAND office location",
+    officeMapTitle: "VẠN TÍN LAND office location",
     copyright: "All rights reserved.",
   },
 
@@ -99,7 +99,7 @@ const LAYOUT_EXTRA_TEXT = {
     officeLocation: "办公室位置",
     findOffice: "在 Google 地图上找到我们",
     openMaps: "打开 Google 地图",
-    officeMapTitle: "VẠN TÍNH LAND 办公室位置",
+    officeMapTitle: "VẠN TÍN LAND 办公室位置",
     copyright: "保留所有权利。",
   },
 
@@ -116,7 +116,7 @@ const LAYOUT_EXTRA_TEXT = {
     officeLocation: "사무실 위치",
     findOffice: "Google 지도에서 찾아보기",
     openMaps: "Google 지도 열기",
-    officeMapTitle: "VẠN TÍNH LAND 사무실 위치",
+    officeMapTitle: "VẠN TÍN LAND 사무실 위치",
     copyright: "모든 권리 보유.",
   },
 
@@ -133,7 +133,7 @@ const LAYOUT_EXTRA_TEXT = {
     officeLocation: "オフィス所在地",
     findOffice: "Google マップで所在地を見る",
     openMaps: "Google マップを開く",
-    officeMapTitle: "VẠN TÍNH LAND オフィスの所在地",
+    officeMapTitle: "VẠN TÍN LAND オフィスの所在地",
     copyright: "無断転載を禁じます。",
   },
 
@@ -150,7 +150,7 @@ const LAYOUT_EXTRA_TEXT = {
     officeLocation: "LOCALISATION DU BUREAU",
     findOffice: "Retrouvez-nous sur Google Maps",
     openMaps: "Ouvrir Google Maps",
-    officeMapTitle: "Emplacement du bureau VẠN TÍNH LAND",
+    officeMapTitle: "Emplacement du bureau VẠN TÍN LAND",
     copyright: "Tous droits réservés.",
   },
 };
@@ -236,17 +236,17 @@ export default function PublicLayout() {
           <Link
             to="/"
             className="vt-public-brand"
-            aria-label="VẠN TÍNH LAND"
+            aria-label="VẠN TÍN LAND"
           >
             <div className="vt-public-brand-logo">
               <img
                 src={vanTinLandLogo}
-                alt="VẠN TÍNH LAND"
+                alt="VẠN TÍN LAND"
               />
             </div>
 
             <div className="vt-public-brand-text">
-              <strong>VẠN TÍNH LAND</strong>
+              <strong>VẠN TÍN LAND</strong>
             </div>
           </Link>
 
@@ -575,12 +575,12 @@ export default function PublicLayout() {
                 <div className="vt-footer-logo">
                   <img
                     src={vanTinLandLogo}
-                    alt="VẠN TÍNH LAND"
+                    alt="VẠN TÍN LAND"
                   />
                 </div>
 
                 <div>
-                  <strong>VẠN TÍNH LAND</strong>
+                  <strong>VẠN TÍN LAND</strong>
                 </div>
               </Link>
 
@@ -724,7 +724,7 @@ export default function PublicLayout() {
           <div className="vt-footer-bottom-wrap">
             <div className="container vt-footer-bottom">
               <p>
-                © 2026 VẠN TÍNH LAND.{" "}
+                © 2026 VẠN TÍN LAND.{" "}
                 {extra("copyright")}
               </p>
 

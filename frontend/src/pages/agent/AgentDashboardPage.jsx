@@ -90,7 +90,7 @@ export default function AgentDashboardPage() {
             <p className="agent-dashboard-description">
 
               Quản lý các nghiệp vụ bất động sản thuộc quyền
-              Agent trên hệ thống VẠN TÍNH LAND.
+              Agent trên hệ thống VẠN TÍN LAND.
 
             </p>
 
@@ -142,7 +142,7 @@ export default function AgentDashboardPage() {
           <div className="agent-dashboard-welcome-content">
 
             <span className="agent-dashboard-welcome-label">
-              VẠN TÍNH LAND AGENT
+              VẠN TÍN LAND AGENT
             </span>
 
 
