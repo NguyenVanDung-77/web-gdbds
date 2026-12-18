@@ -20,7 +20,9 @@ RUN mvn -B -DskipTests clean package
 # STAGE 2: PRODUCTION RUNTIME
 # =====================================================
 
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:17-jre-jammy
+
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 

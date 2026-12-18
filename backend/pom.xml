@@ -34,6 +34,12 @@
     </properties>
 
     <dependencies>
+        <!-- Pin the patched version used transitively by Google API Client. -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>33.8.0-jre</version>
+        </dependency>
 
         <!-- SPRING BOOT -->
 
