@@ -1,0 +1,700 @@
+name: CI and production deploy
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the tested main commit to production
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "24"
+  JAVA_VERSION: "17"
+
+jobs:
+  frontend:
+    name: Frontend lint, build and Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          npm run lint 2>&1 | tee lint.log
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: /api
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          npm run build 2>&1 | tee build.log
+
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright smoke tests
+        working-directory: frontend
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          npm run test:e2e 2>&1 | tee e2e.log
+
+      - name: Upload Playwright reports and failure artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-playwright-${{ github.run_attempt }}
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+            frontend/lint.log
+            frontend/build.log
+            frontend/e2e.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  backend:
+    name: Backend verify with MariaDB
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: web_gdbds
+          MARIADB_USER: gdbds
+          MARIADB_PASSWORD: ci_db_password
+          MARIADB_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      DB_URL: jdbc:mariadb://127.0.0.1:3306/web_gdbds
+      DB_USERNAME: gdbds
+      DB_PASSWORD: ci_db_password
+      JWT_SECRET: ciTestJwtSecretciTestJwtSecretciTestJwtSecretciTest
+      FRONTEND_BASE_URL: https://example.test
+      TURNSTILE_SECRET: ci_turnstile_secret
+      GOOGLE_CLIENT_ID: ""
+      APP_BUILD_SHA: ${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 17 and Maven cache
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Load synthetic MariaDB fixture
+        run: |
+          set -euo pipefail
+          for file in \
+            backend/src/test/resources/fixtures/schema.sql \
+            backend/src/test/resources/fixtures/seed.sql; do
+            docker run --rm -i --network host \
+              -e MYSQL_PWD=ci_root_password mariadb:10.11 \
+              mariadb --protocol=TCP -h127.0.0.1 -P3306 -uroot web_gdbds \
+              < "$file"
+          done
+
+      - name: Run Maven verify (Maven 3.9 wrapper)
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          chmod +x ./mvnw
+          ./mvnw -B --no-transfer-progress verify 2>&1 | tee ../backend-verify.log
+
+      - name: Capture MariaDB failure logs
+        if: failure()
+        run: |
+          docker logs "${{ job.services.mariadb.id }}" > mariadb-failure.log 2>&1 || true
+
+      - name: Upload backend test reports and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-reports-${{ github.run_attempt }}
+          path: |
+            backend/target/surefire-reports
+            backend/target/failsafe-reports
+            backend-verify.log
+            mariadb-failure.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  dependency-scan:
+    name: Dependency vulnerability scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Scan npm and Maven dependencies (blocking HIGH/CRITICAL with fixes)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          hide-progress: true
+
+  secret-scan:
+    name: Secret scan (current tree)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned gitleaks
+        run: |
+          set -euo pipefail
+          version=8.30.1
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" \
+            | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks" gitleaks
+
+      - name: Scan current source tree for secrets
+        run: |
+          "$RUNNER_TEMP/gitleaks/gitleaks" detect \
+            --no-git \
+            --source . \
+            --config .gitleaks.toml \
+            --redact \
+            --no-banner \
+            --exit-code 1 \
+            --report-format json \
+            --report-path gitleaks-current.json
+
+      - name: Upload redacted secret scan report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: secret-scan-${{ github.run_attempt }}
+          path: gitleaks-current.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  codeql-java:
+    name: CodeQL Java
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Initialize CodeQL (Java)
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: java-kotlin
+          build-mode: manual
+
+      - name: Build backend for CodeQL
+        working-directory: backend
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B --no-transfer-progress -DskipTests compile
+
+      - name: Analyze CodeQL (Java)
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+
+  codeql-js:
+    name: CodeQL JavaScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialize CodeQL (JavaScript)
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+
+      - name: Analyze CodeQL (JavaScript)
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+
+  docker-smoke:
+    name: Docker image scan and stack smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build backend image
+        run: docker build --tag "gdbds-backend:${GITHUB_SHA}" ./backend
+
+      - name: Build frontend image
+        env:
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        run: |
+          docker build \
+            --build-arg "VITE_TURNSTILE_SITE_KEY=${VITE_TURNSTILE_SITE_KEY}" \
+            --build-arg "VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}" \
+            --tag "gdbds-web:${GITHUB_SHA}" \
+            ./frontend
+
+      - name: Scan backend image (blocking HIGH/CRITICAL with fixes)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: gdbds-backend:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          hide-progress: true
+
+      - name: Scan web image (blocking HIGH/CRITICAL with fixes)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: gdbds-web:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          hide-progress: true
+
+      - name: Prepare ephemeral test env and synthetic database
+        run: |
+          set -euo pipefail
+          umask 077
+          cat > .env <<'EOF'
+          APP_PORT=18763
+          FRONTEND_BASE_URL=http://127.0.0.1:18763
+          DB_PASSWORD=ci_db_password
+          DB_ROOT_PASSWORD=ci_root_password
+          JWT_SECRET=ciTestJwtSecretciTestJwtSecretciTestJwtSecretciTest
+          TURNSTILE_SECRET=ci_turnstile_secret
+          VITE_TURNSTILE_SITE_KEY=
+          GOOGLE_CLIENT_ID=
+          MAIL_USERNAME=
+          MAIL_PASSWORD=
+          BREVO_API_KEY=
+          BREVO_SENDER_EMAIL=
+          BREVO_SENDER_NAME=
+          NEWS_API_KEY=
+          GOOGLE_TRANSLATE_API_KEY=
+          IMAGE_STORAGE_PROVIDER=local
+          EOF
+          mkdir -p deploy/db
+          cp backend/src/test/resources/fixtures/schema.sql deploy/db/001-web_gdbds.sql
+          printf '\n' >> deploy/db/001-web_gdbds.sql
+          cat backend/src/test/resources/fixtures/seed.sql >> deploy/db/001-web_gdbds.sql
+
+      - name: Start Docker Compose stack
+        env:
+          BACKEND_IMAGE: gdbds-backend:${{ github.sha }}
+          WEB_IMAGE: gdbds-web:${{ github.sha }}
+          APP_BUILD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker compose up -d --no-build
+          ready=0
+          for _ in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:18763/api/health \
+              > /tmp/gdbds-health.json 2>/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Stack did not become healthy in time" >&2
+            exit 1
+          fi
+
+      - name: Verify stack endpoints and health revision
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:18763
+          curl -fsS "$base/" | grep -q '<div id="root">'
+          curl -fsS "$base/api/health" > /tmp/gdbds-health.json
+          cat /tmp/gdbds-health.json
+          grep -Eq '"status"[[:space:]]*:[[:space:]]*"OK"' /tmp/gdbds-health.json
+          grep -Eq '"sha"[[:space:]]*:[[:space:]]*"'"$GITHUB_SHA"'"' /tmp/gdbds-health.json
+          curl -fsS "$base/api/properties" > /tmp/gdbds-properties.json
+          grep -q '"content"' /tmp/gdbds-properties.json
+          grep -q 'Fixture Property' /tmp/gdbds-properties.json
+          curl -fsS "$base/api/projects" > /tmp/gdbds-projects.json
+          grep -q 'Fixture Project' /tmp/gdbds-projects.json
+
+      - name: Verify 503 when database is unavailable and data survives restart
+        env:
+          BACKEND_IMAGE: gdbds-backend:${{ github.sha }}
+          WEB_IMAGE: gdbds-web:${{ github.sha }}
+          APP_BUILD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker compose stop db
+          unavailable=0
+          for _ in $(seq 1 15); do
+            code="$(curl -sS --max-time 15 -o /tmp/gdbds-health-down.json -w '%{http_code}' \
+              http://127.0.0.1:18763/api/health || true)"
+            if [ "$code" = "503" ] \
+              && grep -Eq '"status"[[:space:]]*:[[:space:]]*"ERROR"' /tmp/gdbds-health-down.json; then
+              unavailable=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$unavailable" -ne 1 ]; then
+            echo "Expected 503 from /api/health while database was stopped" >&2
+            exit 1
+          fi
+          docker compose start db
+          ready=0
+          for _ in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:18763/api/health \
+              > /tmp/gdbds-health-recovered.json 2>/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Stack did not recover after database restart" >&2
+            exit 1
+          fi
+          curl -fsS http://127.0.0.1:18763/api/properties | grep -q 'Fixture Property'
+          curl -fsS http://127.0.0.1:18763/api/projects | grep -q 'Fixture Project'
+
+      - name: Restart stack containers and verify recovery
+        env:
+          BACKEND_IMAGE: gdbds-backend:${{ github.sha }}
+          WEB_IMAGE: gdbds-web:${{ github.sha }}
+          APP_BUILD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker compose restart
+          ready=0
+          for _ in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:18763/api/health \
+              > /tmp/gdbds-health-restart.json 2>/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Stack did not recover after restart" >&2
+            exit 1
+          fi
+          grep -Eq '"status"[[:space:]]*:[[:space:]]*"OK"' /tmp/gdbds-health-restart.json
+          grep -Eq '"sha"[[:space:]]*:[[:space:]]*"'"$GITHUB_SHA"'"' /tmp/gdbds-health-restart.json
+          curl -fsS http://127.0.0.1:18763/api/properties | grep -q 'Fixture Property'
+          curl -fsS http://127.0.0.1:18763/api/projects | grep -q 'Fixture Project'
+
+      - name: Collect stack failure logs
+        if: failure()
+        run: |
+          {
+            echo "--- docker compose ps ---"
+            docker compose ps || true
+            echo "--- docker compose logs ---"
+            docker compose logs --no-color --tail=500 || true
+          } > stack-failure.log 2>&1
+
+      - name: Upload stack failure logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-smoke-failure-${{ github.run_attempt }}
+          path: stack-failure.log
+          retention-days: 14
+
+      - name: Export tested images for deployment
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
+        run: |
+          set -euo pipefail
+          mkdir -p deploy-artifact
+          docker save "gdbds-backend:${GITHUB_SHA}" "gdbds-web:${GITHUB_SHA}" \
+            | gzip -9 > "deploy-artifact/gdbds-images-${GITHUB_SHA}.tar.gz"
+          test -s "deploy-artifact/gdbds-images-${GITHUB_SHA}.tar.gz"
+
+      - name: Upload tested images for deployment
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deploy-images-${{ github.sha }}
+          path: deploy-artifact/gdbds-images-${{ github.sha }}.tar.gz
+          retention-days: 1
+
+      - name: Stop smoke stack
+        if: always()
+        run: docker compose down -v || true
+
+  deploy:
+    name: Deploy production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs:
+      - frontend
+      - backend
+      - dependency-scan
+      - secret-scan
+      - codeql-java
+      - codeql-js
+      - docker-smoke
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
+    environment:
+      name: production
+      url: ${{ vars.PROD_BASE_URL }}
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Validate deployment guard and configuration
+        env:
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR }}
+          PROD_BASE_URL: ${{ vars.PROD_BASE_URL }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+          [ "${GITHUB_REF}" = "refs/heads/main" ] \
+            || fail "Deployment is only allowed from main (got ${GITHUB_REF})"
+          [ "${DEPLOY_ENABLED:-}" = "true" ] \
+            || fail "Repository variable DEPLOY_ENABLED must be true"
+          [ -n "${VPS_APP_DIR:-}" ] \
+            || fail "Repository variable VPS_APP_DIR is required (use /opt/gdbds)"
+          case "$VPS_APP_DIR" in
+            /*) ;;
+            *) fail "VPS_APP_DIR must be an absolute path" ;;
+          esac
+          [ -n "${PROD_BASE_URL:-}" ] \
+            || fail "Repository variable PROD_BASE_URL is required"
+          case "$PROD_BASE_URL" in
+            https://*) ;;
+            *) fail "PROD_BASE_URL must start with https://" ;;
+          esac
+          [ -n "${VITE_TURNSTILE_SITE_KEY:-}" ] \
+            || fail "Repository variable VITE_TURNSTILE_SITE_KEY is required"
+          [ -n "${GOOGLE_CLIENT_ID:-}" ] \
+            || fail "Repository variable GOOGLE_CLIENT_ID is required"
+          [ -n "${VPS_HOST:-}" ] || fail "Production secret VPS_HOST is required"
+          [ -n "${VPS_USER:-}" ] || fail "Production secret VPS_USER is required"
+          [ -n "${VPS_PORT:-}" ] || fail "Production secret VPS_PORT is required"
+          [ -n "${VPS_SSH_KEY:-}" ] || fail "Production secret VPS_SSH_KEY is required"
+          [ -n "${VPS_KNOWN_HOSTS:-}" ] \
+            || fail "Production secret VPS_KNOWN_HOSTS is required"
+          [[ "$PROD_BASE_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$ ]] \
+            || fail "PROD_BASE_URL must be https://host without a path"
+          [[ "$VPS_APP_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] \
+            || fail "VPS_APP_DIR contains invalid characters"
+          case "$VPS_APP_DIR" in
+            *..*) fail "VPS_APP_DIR must not contain .." ;;
+          esac
+          [[ "$VPS_HOST" =~ ^[A-Za-z0-9.-]+$ ]] \
+            || fail "VPS_HOST contains invalid characters"
+          [[ "$VPS_USER" =~ ^[A-Za-z0-9._-]+$ ]] \
+            || fail "VPS_USER contains invalid characters"
+          case "$VPS_PORT" in
+            ''|*[!0-9]*) fail "VPS_PORT must be numeric" ;;
+          esac
+          [ "$VPS_PORT" -ge 1 ] && [ "$VPS_PORT" -le 65535 ] \
+            || fail "VPS_PORT is out of range"
+          echo "Deployment guard passed for ${GITHUB_SHA} (${PROD_BASE_URL})"
+
+      - name: Checkout tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download tested images
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: deploy-images-${{ github.sha }}
+          path: deploy-artifact
+
+      - name: Prepare SSH key and verified known hosts
+        id: ssh
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ssh_dir="$RUNNER_TEMP/deploy-ssh"
+          rm -rf "$ssh_dir"
+          mkdir -p "$ssh_dir"
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$ssh_dir/id_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" | tr -d '\r' > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/id_key" "$ssh_dir/known_hosts"
+          host_entry="$VPS_HOST"
+          if [ "$VPS_PORT" != "22" ]; then
+            host_entry="[$VPS_HOST]:$VPS_PORT"
+          fi
+          if ! ssh-keygen -F "$host_entry" -f "$ssh_dir/known_hosts" >/dev/null; then
+            echo "::error::VPS_KNOWN_HOSTS does not contain a host key for $host_entry"
+            exit 1
+          fi
+          echo "ssh_dir=$ssh_dir" >> "$GITHUB_OUTPUT"
+
+      - name: Package release configuration
+        run: |
+          set -euo pipefail
+          rm -rf release
+          mkdir -p release
+          cp deploy/compose.release.yaml release/compose.yaml
+          cp deploy/release.sh release/release.sh
+          chmod +x release/release.sh
+          printf '%s\n' "$GITHUB_SHA" > release/REVISION
+          tar -czf "release-${GITHUB_SHA}.tar.gz" -C release .
+          if tar -tzf "release-${GITHUB_SHA}.tar.gz" \
+            | grep -E '(^|/)\.env($|\.)|\.sql($|\.gz$)|\.bak$|\.pem$|\.key$|id_rsa|id_ed25519|backup|uploads'; then
+            echo "::error::Forbidden file found in release bundle"
+            exit 1
+          fi
+          test -s "deploy-artifact/gdbds-images-${GITHUB_SHA}.tar.gz"
+          sha256sum "release-${GITHUB_SHA}.tar.gz" \
+            "deploy-artifact/gdbds-images-${GITHUB_SHA}.tar.gz"
+
+      - name: Transfer and deploy over verified SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR }}
+          PROD_BASE_URL: ${{ vars.PROD_BASE_URL }}
+          SSH_DIR: ${{ steps.ssh.outputs.ssh_dir }}
+        run: |
+          set -euo pipefail
+          target="${VPS_USER}@${VPS_HOST}"
+          ssh_opts=(
+            -p "$VPS_PORT"
+            -i "$SSH_DIR/id_key"
+            -o "UserKnownHostsFile=$SSH_DIR/known_hosts"
+            -o StrictHostKeyChecking=yes
+            -o PasswordAuthentication=no
+            -o BatchMode=yes
+          )
+          scp \
+            -P "$VPS_PORT" \
+            -i "$SSH_DIR/id_key" \
+            -o "UserKnownHostsFile=$SSH_DIR/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o PasswordAuthentication=no \
+            -o BatchMode=yes \
+            "deploy-artifact/gdbds-images-${GITHUB_SHA}.tar.gz" \
+            "release-${GITHUB_SHA}.tar.gz" \
+            "${target}:/tmp/"
+
+          ssh "${ssh_opts[@]}" "$target" \
+            bash -s -- "$GITHUB_SHA" "$PROD_BASE_URL" "$VPS_APP_DIR" <<'REMOTE'
+          set -Eeuo pipefail
+          SHA="$1"
+          PUBLIC_URL="$2"
+          APP_DIR="$3"
+          images="/tmp/gdbds-images-${SHA}.tar.gz"
+          release="/tmp/release-${SHA}.tar.gz"
+          cleanup() {
+            rm -f "$images" "$release"
+          }
+          trap cleanup EXIT
+          [ -f "$images" ] && [ -f "$release" ]
+          mkdir -p "$APP_DIR/releases"
+          incoming="$APP_DIR/releases/.incoming-${SHA}-$$"
+          rm -rf "$incoming"
+          mkdir -p "$incoming"
+          tar -xzf "$release" -C "$incoming"
+          docker load -i "$images"
+          release_dir="$APP_DIR/releases/${SHA}"
+          rm -rf "$release_dir"
+          mv "$incoming" "$release_dir"
+          chmod +x "$release_dir/release.sh"
+          bash "$release_dir/release.sh" "$SHA" "$PUBLIC_URL" "$APP_DIR"
+          REMOTE
+
+      - name: Remove SSH key material
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/deploy-ssh"
+          rm -f "release-${GITHUB_SHA}.tar.gz" "deploy-artifact/gdbds-images-${GITHUB_SHA}.tar.gz"

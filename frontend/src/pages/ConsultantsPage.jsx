@@ -40,7 +40,7 @@ const CONSULTANTS = [
 
     role: "PHÓ GIÁM ĐỐC",
 
-    position: "Phó Giám đốc Vạn Tín Land",
+    position: "Phó Giám đốc VẠN TÍNH LAND",
 
     specialty: "Tư vấn đầu tư & thị trường",
 
@@ -63,7 +63,7 @@ const CONSULTANTS = [
 
     role: "PHÓ GIÁM ĐỐC",
 
-    position: "Phó Giám đốc Vạn Tín Land",
+    position: "Phó Giám đốc VẠN TÍNH LAND",
 
     specialty: "Tư vấn khách hàng & dịch vụ",
 
@@ -138,7 +138,7 @@ export default function ConsultantsPage() {
 
               <div className="vt-consult-eyebrow">
                 <Building2 size={16} />
-                VẠN TÍN LAND
+                VẠN TÍNH LAND
               </div>
 
               <h1>
@@ -282,7 +282,7 @@ export default function ConsultantsPage() {
                 <p>
                   Cả hai chuyên viên đều có thể hỗ trợ
                   thông tin về dự án, sản phẩm và ký gửi
-                  bất động sản tại Vạn Tín Land.
+                  bất động sản tại VẠN TÍNH LAND.
                   Bạn có thể chọn bất kỳ chuyên viên nào
                   để được hỗ trợ.
                 </p>
@@ -367,7 +367,7 @@ function ConsultantCard({
       <div className="vt-consult-card-content">
 
         <span className="vt-consult-company">
-          VẠN TÍN LAND
+          VẠN TÍNH LAND
         </span>
 
         <h3>
@@ -563,7 +563,7 @@ function ContactModal({
 
               <div>
                 <strong>
-                  Kết nối cùng Vạn Tín Land
+                  Kết nối cùng VẠN TÍNH LAND
                 </strong>
 
                 <p>
@@ -685,7 +685,7 @@ function ContactModal({
             <div className="vt-consult-modal-footer">
               <CheckCircle2 size={16} />
 
-              Kết nối với Vạn Tín Land.
+              Kết nối với VẠN TÍNH LAND.
             </div>
 
           </section>

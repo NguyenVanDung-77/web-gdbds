@@ -55,7 +55,7 @@ export default function AdminLayout() {
 
               <img
                 src={logo}
-                alt="Vạn Tín Land"
+                alt="VẠN TÍNH LAND"
               />
 
             </div>
@@ -64,7 +64,7 @@ export default function AdminLayout() {
             <div className="admin-logo-text">
 
               <strong>
-                Vạn Tín Land
+                VẠN TÍNH LAND
               </strong>
 
               <span>

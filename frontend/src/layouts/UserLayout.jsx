@@ -62,7 +62,7 @@ export default function UserLayout() {
           <div>
 
             <strong>
-              GDBDS
+              VẠN TÍNH LAND
             </strong>
 
             <span>

@@ -44,13 +44,13 @@ const LEADERS = [
       "LƯU CAO TRÍ",
 
     position:
-      "Tổng Giám đốc Vạn Tín Land",
+      "Tổng Giám đốc VẠN TÍNH LAND",
 
     image:
       giamDocImage,
 
     description:
-      "Định hướng chiến lược phát triển, xây dựng hệ thống vận hành và dẫn dắt Vạn Tín Land phát triển bền vững.",
+      "Định hướng chiến lược phát triển, xây dựng hệ thống vận hành và dẫn dắt VẠN TÍNH LAND phát triển bền vững.",
 
     highlight:
       "Leadership",
@@ -69,7 +69,7 @@ const LEADERS = [
       "TRẦN QUỐC TÀU",
 
     position:
-      "Phó Giám đốc Vạn Tín Land",
+      "Phó Giám đốc VẠN TÍNH LAND",
 
     image:
       phoGiamDoc1Image,
@@ -94,7 +94,7 @@ const LEADERS = [
       "MINH HẰNG",
 
     position:
-      "Phó Giám đốc Vạn Tín Land",
+      "Phó Giám đốc VẠN TÍNH LAND",
 
     image:
       phoGiamDoc2Image,
@@ -185,7 +185,7 @@ export default function TeamPage() {
                   size={15}
                 />
 
-                VẠN TÍN LAND
+                VẠN TÍNH LAND
 
               </div>
 
@@ -205,7 +205,7 @@ export default function TeamPage() {
 
                 Một tập thể tận tâm, chuyên nghiệp
                 và không ngừng phát triển.
-                Vạn Tín Land đồng hành cùng khách hàng
+                VẠN TÍNH LAND đồng hành cùng khách hàng
                 bằng kiến thức, trách nhiệm và sự minh bạch
                 trong từng quyết định bất động sản.
 
@@ -260,7 +260,7 @@ export default function TeamPage() {
                 className="vt-team-hero-button"
               >
 
-                Kết nối với Vạn Tín Land
+                Kết nối với VẠN TÍNH LAND
 
                 <span>
                   →
@@ -286,7 +286,7 @@ export default function TeamPage() {
                   src={
                     phoGiamDoc1Image
                   }
-                  alt="Phó Giám đốc Vạn Tín Land"
+                  alt="Phó Giám đốc VẠN TÍNH LAND"
                 />
 
               </div>
@@ -298,7 +298,7 @@ export default function TeamPage() {
                   src={
                     giamDocImage
                   }
-                  alt="Tổng Giám đốc Vạn Tín Land"
+                  alt="Tổng Giám đốc VẠN TÍNH LAND"
                 />
 
               </div>
@@ -310,7 +310,7 @@ export default function TeamPage() {
                   src={
                     phoGiamDoc2Image
                   }
-                  alt="Phó Giám đốc Vạn Tín Land"
+                  alt="Phó Giám đốc VẠN TÍNH LAND"
                 />
 
               </div>
@@ -328,7 +328,7 @@ export default function TeamPage() {
 
 
                 <span>
-                  VẠN TÍN LAND
+                  VẠN TÍNH LAND
                 </span>
 
 
@@ -367,7 +367,7 @@ export default function TeamPage() {
                   Những người dẫn dắt{" "}
 
                   <em>
-                    Vạn Tín Land
+                    VẠN TÍNH LAND
                   </em>
 
                 </h2>
@@ -377,7 +377,7 @@ export default function TeamPage() {
 
               <p>
 
-                Ban lãnh đạo Vạn Tín Land
+                Ban lãnh đạo VẠN TÍNH LAND
                 định hướng chiến lược,
                 xây dựng văn hóa doanh nghiệp
                 và phát triển đội ngũ kinh doanh
@@ -451,7 +451,7 @@ export default function TeamPage() {
                 <div className="vt-team-divider-text">
 
                   <span>
-                    VẠN TÍN LAND
+                    VẠN TÍNH LAND
                   </span>
 
                   <strong>
@@ -501,7 +501,7 @@ export default function TeamPage() {
 
                 <p>
 
-                  Đội ngũ chuyên viên Vạn Tín Land
+                  Đội ngũ chuyên viên VẠN TÍNH LAND
                   luôn sẵn sàng lắng nghe nhu cầu,
                   cung cấp thông tin và hỗ trợ khách hàng
                   tìm kiếm sản phẩm phù hợp.
@@ -588,7 +588,7 @@ export default function TeamPage() {
               <div className="vt-team-cta-content">
 
                 <span>
-                  VẠN TÍN LAND
+                  VẠN TÍNH LAND
                 </span>
 
 
@@ -605,7 +605,7 @@ export default function TeamPage() {
 
                 <p>
 
-                  Hãy để đội ngũ Vạn Tín Land
+                  Hãy để đội ngũ VẠN TÍNH LAND
                   đồng hành cùng bạn trong hành trình
                   tìm kiếm và khai thác giá trị
                   bất động sản phù hợp.
@@ -910,7 +910,7 @@ function SalesCard({
       <div className="vt-sales-info">
 
         <span>
-          VẠN TÍN LAND
+          VẠN TÍNH LAND
         </span>
 
 

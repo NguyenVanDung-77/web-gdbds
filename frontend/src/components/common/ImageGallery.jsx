@@ -30,7 +30,7 @@ export default function ImageGallery({
         return [];
       }
 
-      return [...images].sort(
+      return images.filter((image) => image && resolveImageUrl(image.imageUrl)).sort(
         (a, b) => {
 
           if (
@@ -67,6 +67,13 @@ export default function ImageGallery({
 
   }, [sortedImages.length]);
 
+
+  const handleImageError = (event) => {
+    const image = event.currentTarget;
+    if (image.dataset.fallback === "true") return;
+    image.dataset.fallback = "true";
+    image.src = "/image-unavailable.svg";
+  };
 
   const selectedImage =
     sortedImages[selectedIndex]
@@ -236,7 +243,7 @@ export default function ImageGallery({
             }
           >
 
-            <img
+            <img onError={handleImageError}
               src={
                 selectedImageUrl
               }
@@ -352,7 +359,7 @@ export default function ImageGallery({
                     }
                   >
 
-                    <img
+                    <img onError={handleImageError}
                       src={
                         imageUrl
                       }
@@ -455,7 +462,7 @@ export default function ImageGallery({
             }
           >
 
-            <img
+            <img onError={handleImageError}
               src={
                 selectedImageUrl
               }
@@ -543,7 +550,7 @@ export default function ImageGallery({
                       }
                     >
 
-                      <img
+                      <img onError={handleImageError}
                         src={
                           imageUrl
                         }

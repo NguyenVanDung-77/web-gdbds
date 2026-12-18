@@ -1,0 +1,54 @@
+name: gdbds
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: web_gdbds
+      MARIADB_USER: gdbds
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in /opt/gdbds/.env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is required in /opt/gdbds/.env}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ${GDBDS_INITDB_DIR:-/opt/gdbds/db}:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  backend:
+    image: gdbds-backend:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: never
+    restart: unless-stopped
+    env_file: ${GDBDS_ENV_FILE:-/opt/gdbds/.env}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mariadb://db:3306/web_gdbds
+      DB_USERNAME: gdbds
+      PORT: 10000
+      UPLOAD_DIR: /app/uploads
+      IMAGE_STORAGE_PROVIDER: local
+      SPRING_SQL_INIT_MODE: never
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      APP_BUILD_SHA: ${APP_BUILD_SHA:?APP_BUILD_SHA is required}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: gdbds-web:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-18763}:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+  uploads:

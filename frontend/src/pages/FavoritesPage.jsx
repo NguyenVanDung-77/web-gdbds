@@ -425,7 +425,7 @@ export default function FavoritesPage() {
                 <div>
 
                   <strong>
-                    Vạn Tín Land
+                    VẠN TÍNH LAND
                   </strong>
 
                   <span>

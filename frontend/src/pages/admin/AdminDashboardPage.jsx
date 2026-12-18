@@ -284,7 +284,7 @@ export default function AdminDashboardPage() {
 
             <p>
               Theo dõi nhanh số liệu, tình trạng bất động sản
-              và hoạt động chính của hệ thống Vạn Tín Land.
+              và hoạt động chính của hệ thống VẠN TÍNH LAND.
             </p>
 
           </div>
@@ -598,7 +598,7 @@ export default function AdminDashboardPage() {
           <div className="ad-summary-content">
 
             <strong>
-              Tổng quan quản trị Vạn Tín Land
+              Tổng quan quản trị VẠN TÍNH LAND
             </strong>
 
 

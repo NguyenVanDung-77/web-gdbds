@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Repository templates and synthetic test fixtures"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)backend/\.env\.example$''',
+  '''(^|/)frontend/\.env\.example$''',
+  '''(^|/)backend/src/test/resources/fixtures/''',
+  '''(^|/)frontend/tests/''',
+]

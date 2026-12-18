@@ -294,7 +294,7 @@ export default function HomePage() {
 
                   <span />
 
-                  VẠN TÍN LAND
+                  VẠN TÍNH LAND
 
                 </div>
 
@@ -409,14 +409,14 @@ export default function HomePage() {
                       src={
                         vanTinLandLogo
                       }
-                      alt="Vạn Tín Land"
+                      alt="VẠN TÍNH LAND"
                     />
 
                   </div>
 
 
                   <span>
-                    VẠN TÍN LAND
+                    VẠN TÍNH LAND
                   </span>
 
 
@@ -639,7 +639,7 @@ export default function HomePage() {
               <div className="vt-home-why-copy">
 
                 <span>
-                  VẠN TÍN LAND
+                  VẠN TÍNH LAND
                 </span>
 
 
@@ -756,7 +756,7 @@ export default function HomePage() {
               <div className="vt-home-cta-content">
 
                 <span>
-                  VẠN TÍN LAND
+                  VẠN TÍNH LAND
                 </span>
 
 

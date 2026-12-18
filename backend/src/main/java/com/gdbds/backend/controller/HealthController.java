@@ -10,6 +10,7 @@ import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -28,11 +29,15 @@ public class HealthController {
 
     private final DataSource dataSource;
 
+    private final String buildSha;
+
     public HealthController(
-            DataSource dataSource
+            DataSource dataSource,
+            @Value("${app.build.sha:unknown}") String buildSha
     ) {
 
         this.dataSource = dataSource;
+        this.buildSha = buildSha;
     }
 
     @GetMapping
@@ -49,14 +54,16 @@ public class HealthController {
                         .status(HttpStatus.SERVICE_UNAVAILABLE)
                         .body(
                                 Map.of(
-                                        "status", "ERROR"
+                                        "status", "ERROR",
+                                        "sha", buildSha
                                 )
                         );
             }
 
             return ResponseEntity.ok(
                     Map.of(
-                            "status", "OK"
+                            "status", "OK",
+                            "sha", buildSha
                     )
             );
 
@@ -72,7 +79,8 @@ public class HealthController {
                     .status(HttpStatus.SERVICE_UNAVAILABLE)
                     .body(
                             Map.of(
-                                    "status", "ERROR"
+                                    "status", "ERROR",
+                                    "sha", buildSha
                             )
                     );
         }

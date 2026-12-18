@@ -173,12 +173,23 @@ __pycache__/
 
 
 
-# Allow frontend environment configuration
-!frontend/.env
-
-# Allow backend environment template
+# Allow environment templates only.
+!.env.example
 !backend/.env.example
+!frontend/.env.example
+!frontend/.env.e2e
 
-# Allow deployment environment configuration
-!frontend/.env
-!backend/.env
+# Allow synthetic test fixtures (never real database dumps).
+!backend/src/test/resources/fixtures/*.sql
+
+/deploy/db/*.sql
+/.env
+/frontend/playwright-report/
+/frontend/test-results/
+/frontend/blob-report/
+
+
+/deploy/*-check*
+/deploy/lint-check.log
+/deploy/runtime-check.log
+

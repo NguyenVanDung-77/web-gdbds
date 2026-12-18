@@ -1,0 +1,35 @@
+name: Production uptime check
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-uptime
+  cancel-in-progress: true
+
+jobs:
+  uptime:
+    name: Check production health endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: vars.PROD_BASE_URL != '' && vars.DEPLOY_ENABLED == 'true'
+    steps:
+      - name: Verify production health endpoint and revision
+        env:
+          PROD_BASE_URL: ${{ vars.PROD_BASE_URL }}
+        run: |
+          set -euo pipefail
+          case "$PROD_BASE_URL" in
+            https://*) ;;
+            *) echo "::error::PROD_BASE_URL must start with https://"; exit 1 ;;
+          esac
+          url="${PROD_BASE_URL%/}/api/health"
+          body="$(curl -fsS --max-time 15 "$url")"
+          printf '%s\n' "$body"
+          printf '%s' "$body" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"OK"'
+          printf '%s' "$body" | grep -Eq '"sha"[[:space:]]*:[[:space:]]*"[0-9a-f]{40}"'

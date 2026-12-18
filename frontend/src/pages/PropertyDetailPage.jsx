@@ -572,7 +572,7 @@ export default function PropertyDetailPage() {
 
                   <div>
                     <span className="vtd-overline">
-                      VẠN TÍN LAND · HỖ TRỢ KHÁCH HÀNG
+                      VẠN TÍNH LAND · HỖ TRỢ KHÁCH HÀNG
                     </span>
 
                     <h2>
@@ -581,7 +581,7 @@ export default function PropertyDetailPage() {
 
                     <p>
                       Để lại thông tin để đội ngũ
-                      Vạn Tín Land liên hệ và
+                      VẠN TÍNH LAND liên hệ và
                       tư vấn chi tiết cho bạn.
                     </p>
                   </div>
@@ -756,7 +756,7 @@ export default function PropertyDetailPage() {
     )}
 
   <span className="vtd-price-description">
-    Thông tin giá do Vạn Tín Land cập nhật
+    Thông tin giá do VẠN TÍNH LAND cập nhật
   </span>
 </div>
 {isSale && (
@@ -875,7 +875,7 @@ export default function PropertyDetailPage() {
 
                 <p className="vtd-assurance">
                   <ShieldCheck size={17} />
-                  Thông tin được cung cấp bởi Vạn Tín Land.
+                  Thông tin được cung cấp bởi VẠN TÍNH LAND.
                 </p>
               </div>
             </aside>

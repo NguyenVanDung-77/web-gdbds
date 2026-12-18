@@ -90,7 +90,7 @@ export default function AgentDashboardPage() {
             <p className="agent-dashboard-description">
 
               Quản lý các nghiệp vụ bất động sản thuộc quyền
-              Agent trên hệ thống GDBDS.
+              Agent trên hệ thống VẠN TÍNH LAND.
 
             </p>
 
@@ -142,7 +142,7 @@ export default function AgentDashboardPage() {
           <div className="agent-dashboard-welcome-content">
 
             <span className="agent-dashboard-welcome-label">
-              GDBDS AGENT
+              VẠN TÍNH LAND AGENT
             </span>
 
 

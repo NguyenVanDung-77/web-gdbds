@@ -85,13 +85,18 @@ export default function EntityCoverImage({
            * Nếu không có thì lấy
            * ảnh đầu tiên.
            */
+          const coverImages = type === "project"
+            ? images.filter((item) => item.imageType === "COVER" && resolveImageUrl(item.imageUrl))
+            : [];
+          const candidates = coverImages.length ? coverImages
+            : images.filter((item) => resolveImageUrl(item.imageUrl));
           const primaryImage =
-            images.find(
+            candidates.find(
               (item) =>
                 item.primary === true
             )
             ||
-            images[0]
+            candidates[0]
             ||
             null;
 
