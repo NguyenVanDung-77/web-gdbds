@@ -354,10 +354,14 @@ jobs:
           GOOGLE_TRANSLATE_API_KEY=
           IMAGE_STORAGE_PROVIDER=local
           EOF
+          # Keep .env private; synthetic fixtures must be readable by MariaDB's mysql user.
+          umask 022
           mkdir -p deploy/db
           cp backend/src/test/resources/fixtures/schema.sql deploy/db/001-web_gdbds.sql
           printf '\n' >> deploy/db/001-web_gdbds.sql
           cat backend/src/test/resources/fixtures/seed.sql >> deploy/db/001-web_gdbds.sql
+          chmod 755 deploy/db
+          chmod 644 deploy/db/001-web_gdbds.sql
 
       - name: Start Docker Compose stack
         env:
